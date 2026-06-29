@@ -15,11 +15,21 @@ export function buildScreenUrl(url: string, queryParams?: QueryParam[]) {
 }
 
 /**
- * テストケースが対応する画面のフル URL を 1 行で表示し、ワンクリックでコピーできるバー。
- * クエリパラメータがある場合は「パラメータ N」トグルを出し、開くと各パラメータの
- * key=value と説明を一覧表示する（既定は閉じ）。url が無ければ何も描画しない。
+ * テストケースが対応する画面のフル URL を表示し、ワンクリックでコピーできるバー。
+ * PC は 1 行（truncate＋ホバーで全文）。スマホはホバー不可なので、パラメータが
+ * ある場合はバーにパスだけ出し、展開部にフル URL 全文（折返し）とパラメータ詳細を
+ * 入れる。パラメータが無い場合はバー内でフル URL を折返し表示する。
+ * url が無ければ何も描画しない。
  */
-export function ScreenInfo({ url, queryParams }: { url?: string; queryParams?: QueryParam[] }) {
+export function ScreenInfo({
+  url,
+  queryParams,
+  isMobile,
+}: {
+  url?: string;
+  queryParams?: QueryParam[];
+  isMobile?: boolean;
+}) {
   const [copied, setCopied] = useState(false);
   const [open, setOpen] = useState(false);
   if (!url) return null;
@@ -32,16 +42,24 @@ export function ScreenInfo({ url, queryParams }: { url?: string; queryParams?: Q
     window.setTimeout(() => setCopied(false), 1200);
   };
 
+  // スマホ＋パラメータありはバーにパスのみ。それ以外はフル URL。
+  const barUrl = isMobile && hasParams ? url : fullUrl;
+  // スマホ＋パラメータ無しはバー内でフル URL を折返し表示。
+  const wrapBarUrl = isMobile && !hasParams;
+  const iconSize = isMobile ? 16 : 14;
+
   const iconBtn = {
     flex: "0 0 auto" as const,
     display: "inline-flex",
     alignItems: "center",
+    justifyContent: "center" as const,
     background: "transparent",
     border: "none",
     borderRadius: "var(--radius-sm)",
     color: "var(--text-muted)",
     cursor: "pointer",
   };
+  const tapSize = isMobile ? { width: 40, height: 40 } : undefined;
 
   return (
     <div
@@ -65,32 +83,33 @@ export function ScreenInfo({ url, queryParams }: { url?: string; queryParams?: Q
             fontFamily: "var(--font-mono)",
             fontSize: 13,
             color: "var(--accent-text)",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
+            overflow: wrapBarUrl ? "visible" : "hidden",
+            textOverflow: wrapBarUrl ? "clip" : "ellipsis",
+            whiteSpace: wrapBarUrl ? "normal" : "nowrap",
+            wordBreak: wrapBarUrl ? "break-all" : "normal",
           }}
         >
-          {fullUrl}
+          {barUrl}
         </code>
         <button
           type="button"
           onClick={onCopy}
           title="URL をコピー"
           aria-label="URL をコピー"
-          style={{ ...iconBtn, padding: 4 }}
+          style={{ ...iconBtn, padding: isMobile ? 0 : 4, ...tapSize }}
         >
-          {copied ? <Check size={14} /> : <Copy size={14} />}
+          {copied ? <Check size={iconSize} /> : <Copy size={iconSize} />}
         </button>
         {hasParams && (
           <button
             type="button"
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
-            style={{ ...iconBtn, gap: 4, padding: "2px 6px", fontSize: 11, fontWeight: 600 }}
+            aria-label="クエリパラメータを開閉"
+            style={{ ...iconBtn, padding: isMobile ? 0 : "2px 6px", ...tapSize }}
           >
-            パラメータ {queryParams!.length}
             <ChevronDown
-              size={13}
+              size={iconSize}
               style={{ transform: open ? "rotate(180deg)" : "none", transition: "transform 0.12s" }}
             />
           </button>
@@ -106,6 +125,31 @@ export function ScreenInfo({ url, queryParams }: { url?: string; queryParams?: Q
             borderTop: "1px solid var(--border)",
           }}
         >
+          {isMobile && (
+            <div style={{ marginBottom: 5 }}>
+              <div
+                style={{
+                  fontSize: 11,
+                  fontWeight: 600,
+                  color: "var(--text-muted)",
+                  marginBottom: 4,
+                }}
+              >
+                完全な URL
+              </div>
+              <code
+                style={{
+                  display: "block",
+                  wordBreak: "break-all",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: 13,
+                  color: "var(--accent-text)",
+                }}
+              >
+                {fullUrl}
+              </code>
+            </div>
+          )}
           {queryParams!.map((q) => (
             <div
               key={q.key}
