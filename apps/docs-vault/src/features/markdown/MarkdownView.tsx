@@ -261,56 +261,28 @@ export function parseCardItems(bodyLines: string[]): CardItem[] | null {
 }
 
 function SectionCardGrid({ items }: { items: CardItem[] }) {
-  // 既定は全カード折り畳み（名前だけ表示）。説明を持つカードはクリックでインライン展開。
-  const [open, setOpen] = useState<Set<number>>(() => new Set());
-
-  const toggle = (index: number) => {
-    setOpen((prev) => {
-      const next = new Set(prev);
-      if (next.has(index)) next.delete(index);
-      else next.add(index);
-      return next;
-    });
-  };
-
+  // 名前 + 説明を常時表示するカードを auto-fill グリッドで並べる。
+  // 縦に長い箇条書きを横方向へ圧縮しつつ、詳細（説明）はクリック不要で一目で読める。
   return (
     <div
       className="my-1"
       style={{
         display: "grid",
-        gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))",
+        gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))",
         gap: 10,
       }}
     >
-      {items.map((item, index) => {
-        const isOpen = open.has(index);
-        const hasDesc = item.desc.trim() !== "";
-        return (
-          <button
-            key={`${item.name}-${index}`}
-            type="button"
-            onClick={() => hasDesc && toggle(index)}
-            aria-expanded={hasDesc ? isOpen : undefined}
-            className="rounded-app-sm border border-app-border bg-app-card px-3 py-2 text-left"
-            style={{ cursor: hasDesc ? "pointer" : "default" }}
-          >
-            <span className="flex items-center justify-between gap-2">
-              <span className="truncate text-sm font-semibold text-app-text">{item.name}</span>
-              {hasDesc &&
-                (isOpen ? (
-                  <ChevronDown size={14} className="shrink-0 text-app-dim" />
-                ) : (
-                  <ChevronRight size={14} className="shrink-0 text-app-dim" />
-                ))}
-            </span>
-            {isOpen && hasDesc && (
-              <span className="mt-1.5 block text-xs leading-5 text-app-muted">
-                {parseInline(item.desc)}
-              </span>
-            )}
-          </button>
-        );
-      })}
+      {items.map((item, index) => (
+        <div
+          key={`${item.name}-${index}`}
+          className="rounded-app-sm border border-app-border bg-app-card px-3 py-2"
+        >
+          <div className="text-sm font-semibold text-app-text">{item.name}</div>
+          {item.desc.trim() !== "" && (
+            <div className="mt-1 text-xs leading-5 text-app-muted">{parseInline(item.desc)}</div>
+          )}
+        </div>
+      ))}
     </div>
   );
 }
