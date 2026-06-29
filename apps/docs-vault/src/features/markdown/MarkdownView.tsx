@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { ReactNode } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 
@@ -287,39 +286,26 @@ function SectionCardGrid({ items }: { items: CardItem[] }) {
   );
 }
 
-function AccordionView({ sections, preamble }: { sections: Section[]; preamble: string[] }) {
-  // 初期状態は先頭セクション（概要）のみ開く。spec 切替時は親が key で再マウントしてリセットする。
-  const [open, setOpen] = useState<Set<number>>(() => new Set([0]));
-  const allOpen = open.size === sections.length;
-
-  const toggle = (index: number) => {
-    setOpen((prev) => {
-      const next = new Set(prev);
-      if (next.has(index)) next.delete(index);
-      else next.add(index);
-      return next;
-    });
-  };
-
-  const toggleAll = () => {
-    setOpen(allOpen ? new Set() : new Set(sections.map((_, index) => index)));
-  };
-
+/**
+ * 開閉状態は親（SpecDetail）が制御する controlled component。
+ * 「すべて展開／畳む」操作はヘッダー側に移したため、ここでは描画と個別トグルのみ担う。
+ */
+function AccordionView({
+  sections,
+  preamble,
+  open,
+  onToggle,
+}: {
+  sections: Section[];
+  preamble: string[];
+  open: Set<number>;
+  onToggle: (index: number) => void;
+}) {
   return (
     <div className="mx-auto max-w-5xl">
       {preamble.some((line) => line.trim() !== "") && (
         <div className="mb-3">{renderBlocks(preamble)}</div>
       )}
-
-      <div className="mb-2 flex justify-end">
-        <button
-          type="button"
-          onClick={toggleAll}
-          className="rounded-full border border-app-border bg-app-card px-3 py-1 text-xs font-medium text-app-muted transition-colors hover:text-app-accent-text"
-        >
-          {allOpen ? "すべて畳む" : "すべて展開"}
-        </button>
-      </div>
 
       <div className="space-y-2">
         {sections.map((section, index) => {
@@ -332,7 +318,7 @@ function AccordionView({ sections, preamble }: { sections: Section[]; preamble: 
             >
               <button
                 type="button"
-                onClick={() => toggle(index)}
+                onClick={() => onToggle(index)}
                 aria-expanded={isOpen}
                 className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left"
               >
@@ -375,13 +361,23 @@ function AccordionView({ sections, preamble }: { sections: Section[]; preamble: 
   );
 }
 
-export function MarkdownView({ text }: { text: string }) {
+export function MarkdownView({
+  text,
+  open,
+  onToggle,
+}: {
+  text: string;
+  open?: Set<number>;
+  onToggle?: (index: number) => void;
+}) {
   const { preamble, sections } = splitSections(text);
 
-  // セクションが 0〜1 個なら折りたたむ意味がないため従来通り全文を縦に描画（後方互換）。
-  if (sections.length <= 1) {
+  // セクションが 0〜1 個、または開閉状態が渡されない場合は従来通り全文を縦に描画（後方互換）。
+  if (sections.length <= 1 || !open || !onToggle) {
     return <div className="mx-auto max-w-5xl">{renderBlocks(text.split("\n"))}</div>;
   }
 
-  return <AccordionView sections={sections} preamble={preamble} />;
+  return (
+    <AccordionView sections={sections} preamble={preamble} open={open} onToggle={onToggle} />
+  );
 }

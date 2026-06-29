@@ -1,8 +1,9 @@
 import { ArrowLeft } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { statuses } from "../../constants";
 import type { Spec } from "../../types";
 import { c, tabStyle } from "../../ui/glass";
-import { MarkdownView } from "../markdown";
+import { MarkdownView, splitSections } from "../markdown";
 import { FlowView } from "../flow";
 
 const MONO = "'JetBrains Mono',monospace";
@@ -23,6 +24,25 @@ export function SpecDetail({
   onBack?: () => void;
 }) {
   const status = statuses[spec.status];
+
+  // アコーディオンの開閉状態をヘッダーの「すべて展開」操作と共有するため親で保持する。
+  const sections = useMemo(() => splitSections(spec.content).sections, [spec.content]);
+  const isAccordion = sections.length > 1;
+  const [open, setOpen] = useState<Set<number>>(() => new Set([0]));
+  // spec 切替時は「概要のみ開く」へリセット。
+  useEffect(() => setOpen(new Set([0])), [spec.id]);
+
+  const allOpen = sections.length > 0 && open.size === sections.length;
+  const toggleSection = (index: number) =>
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(index)) next.delete(index);
+      else next.add(index);
+      return next;
+    });
+  const toggleAll = () =>
+    setOpen(allOpen ? new Set() : new Set(sections.map((_, index) => index)));
+
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}>
       <div
@@ -103,6 +123,15 @@ export function SpecDetail({
               flex: "0 0 auto",
             }}
           >
+            {activeTab === "content" && isAccordion && (
+              <button
+                type="button"
+                onClick={toggleAll}
+                className="rounded-full border border-app-border bg-app-card px-3 py-1 text-xs font-medium text-app-muted transition-colors hover:text-app-accent-text"
+              >
+                {allOpen ? "すべて畳む" : "すべて展開"}
+              </button>
+            )}
             <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
               <span
                 style={{ width: 7, height: 7, borderRadius: "50%", background: status.color }}
@@ -123,7 +152,7 @@ export function SpecDetail({
       <div style={{ flex: 1, minHeight: 0, display: "flex" }}>
         {activeTab === "content" ? (
           <div style={{ flex: 1, minWidth: 0, overflow: "auto", padding: "20px 16px" }}>
-            <MarkdownView key={spec.id} text={spec.content} />
+            <MarkdownView text={spec.content} open={open} onToggle={toggleSection} />
           </div>
         ) : (
           <FlowView spec={spec} updateSpec={updateSpec} />
