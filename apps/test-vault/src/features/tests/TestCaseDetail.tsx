@@ -34,6 +34,8 @@ type Props = {
   runningId: string | null;
   ranIds: Record<string, boolean>;
   signature: boolean;
+  onCheckAll: () => void;
+  onCheckScenario: (id: string) => void;
   onRunAll: () => void;
   onRunScenario: (id: string) => void;
   onToggleStep: (id: string, stepIndex: number) => void;
@@ -146,6 +148,9 @@ export function TestCaseDetail(props: Props) {
             onEditorFocus={props.onEditorFocus}
             onEditorBlur={props.onEditorBlur}
             doSave={props.doSave}
+            scenarios={props.scenarios}
+            onCheckAll={props.onCheckAll}
+            onCheckScenario={props.onCheckScenario}
           />
         )}
         {activeTab === "runner" && (

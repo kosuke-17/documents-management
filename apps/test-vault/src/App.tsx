@@ -322,6 +322,44 @@ export function App() {
     tick();
   };
 
+  // ---- チェック（即時・アニメーションなし） ----
+  // Gherkin プレビューのボタン用。クリックでシナリオ/Feature の確認状態をトグルする。
+  const checkScenario = (scId: string) => {
+    if (runningId) return;
+    const sc = scenariosRef.current.find((s) => s.id === scId);
+    if (!sc || sc.steps.length === 0) return;
+    const checked = scenarioStatus(sc.steps) === "pass";
+    const nextStatus: StepResult["status"] = checked ? "pending" : "pass";
+    const next = scenariosRef.current.map((s) =>
+      s.id === scId ? { ...s, steps: s.steps.map((st) => ({ ...st, status: nextStatus })) } : s,
+    );
+    setScenariosSynced(next);
+    setRanIds((r) => {
+      const n = { ...r };
+      if (checked) delete n[scId];
+      else n[scId] = true;
+      return n;
+    });
+    if (!checked) saveRun("scenario", [toScenarioResult(next.find((s) => s.id === scId)!)]);
+    setSignature(false);
+  };
+
+  const checkAll = () => {
+    if (runningId) return;
+    const all = scenariosRef.current;
+    if (!all.length) return;
+    const allChecked = all.every((s) => scenarioStatus(s.steps) === "pass");
+    const nextStatus: StepResult["status"] = allChecked ? "pending" : "pass";
+    const next = all.map((s) => ({
+      ...s,
+      steps: s.steps.map((st) => ({ ...st, status: nextStatus })),
+    }));
+    setScenariosSynced(next);
+    setRanIds(allChecked ? {} : Object.fromEntries(next.map((s) => [s.id, true])));
+    if (!allChecked) saveRun("all", next.map(toScenarioResult));
+    setSignature(false);
+  };
+
   const onToggleStep = (scId: string, stepIdx: number) => {
     if (runningId || !ranIds[scId]) return;
     setScenariosSynced(
@@ -456,6 +494,8 @@ export function App() {
       runningId={runningId}
       ranIds={ranIds}
       signature={signature}
+      onCheckAll={checkAll}
+      onCheckScenario={checkScenario}
       onRunAll={runAll}
       onRunScenario={runScenario}
       onToggleStep={onToggleStep}

@@ -1,4 +1,6 @@
-import type { CSSProperties, KeyboardEvent, RefObject, UIEvent } from "react";
+import type { CSSProperties, KeyboardEvent, ReactNode, RefObject, UIEvent } from "react";
+import { scenarioStatus } from "../../constants";
+import type { ScenarioRun } from "../../types";
 import { highlightLine } from "./gherkinParser";
 
 type Props = {
@@ -17,6 +19,10 @@ type Props = {
   onEditorFocus: () => void;
   onEditorBlur: () => void;
   doSave: () => void;
+  // 閲覧プレビューに埋め込むチェックコントロール（確認状態を共有）
+  scenarios: ScenarioRun[];
+  onCheckAll: () => void;
+  onCheckScenario: (id: string) => void;
 };
 
 const segTab = (active: boolean): CSSProperties => ({
@@ -47,28 +53,176 @@ const legendItem = (color: string, label: string) => (
   </span>
 );
 
-function Preview({ text }: { text: string }) {
+// チェックボックスの3状態（未チェック / 一部チェック / チェック済み）
+type CheckState = "unchecked" | "partial" | "checked";
+
+/** Feature 内の全シナリオのチェック集計。 */
+function featureCheckState(scenarios: ScenarioRun[]): CheckState {
+  if (scenarios.length === 0) return "unchecked";
+  const checked = scenarios.filter((s) => scenarioStatus(s.steps) === "pass").length;
+  if (checked === 0) return "unchecked";
+  if (checked === scenarios.length) return "checked";
+  return "partial";
+}
+
+const CHECKED_COLOR = "#16A34A";
+
+/** クリックで確認状態をトグルするチェックボックス（即時・アニメーションなし）。 */
+function CheckBox({
+  label,
+  state,
+  disabled,
+  title,
+  onClick,
+}: {
+  label: string;
+  state: CheckState;
+  disabled: boolean;
+  title: string;
+  onClick: () => void;
+}) {
+  const on = state === "checked";
+  const partial = state === "partial";
+  const active = on || partial;
+  return (
+    <button
+      onClick={(e) => {
+        e.stopPropagation();
+        if (!disabled) onClick();
+      }}
+      disabled={disabled}
+      title={title}
+      style={{
+        flex: "0 0 auto",
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 5,
+        background: active ? `${CHECKED_COLOR}14` : "transparent",
+        border: `1px solid ${active ? `${CHECKED_COLOR}66` : "rgba(20,20,35,0.18)"}`,
+        color: active ? CHECKED_COLOR : "#71717A",
+        fontFamily: "'JetBrains Mono',monospace",
+        fontSize: 11,
+        fontWeight: 600,
+        padding: "2px 9px",
+        borderRadius: 6,
+        cursor: disabled ? "default" : "pointer",
+        opacity: disabled ? 0.45 : 1,
+      }}
+    >
+      <span
+        style={{
+          width: 13,
+          height: 13,
+          flex: "0 0 auto",
+          boxSizing: "border-box",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          borderRadius: 3,
+          fontSize: 10,
+          lineHeight: 1,
+          color: active ? "#FFFFFF" : "transparent",
+          background: on ? CHECKED_COLOR : partial ? `${CHECKED_COLOR}80` : "transparent",
+          border: `1.5px solid ${active ? CHECKED_COLOR : "rgba(20,20,35,0.30)"}`,
+        }}
+      >
+        {on ? "✓" : partial ? "–" : ""}
+      </span>
+      {label}
+    </button>
+  );
+}
+
+const FEATURE_RE = /^Feature:/;
+const SCENARIO_RE = /^(Scenario:|Scenario Outline:)/;
+
+function Preview({
+  text,
+  scenarios,
+  dirty,
+  onCheckAll,
+  onCheckScenario,
+}: {
+  text: string;
+  scenarios: ScenarioRun[];
+  dirty: boolean;
+  onCheckAll: () => void;
+  onCheckScenario: (id: string) => void;
+}) {
   const lines = text.split("\n");
+  const fState = featureCheckState(scenarios);
+  // Scenario / Scenario Outline 見出し行は、パース順（sc-0, sc-1 …）と1:1で対応する。
+  let scIdx = -1;
+
   return (
     <div>
       {lines.map((ln, i) => {
         const { indent, segs } = highlightLine(ln);
+        const trimmed = ln.trim();
+        let control: ReactNode = null;
+        if (FEATURE_RE.test(trimmed) && scenarios.length > 0) {
+          control = (
+            <CheckBox
+              label="全体"
+              state={fState}
+              disabled={dirty}
+              title={
+                dirty ? "保存してからチェックできます" : "Feature 内の全シナリオをまとめてチェック"
+              }
+              onClick={onCheckAll}
+            />
+          );
+        } else if (SCENARIO_RE.test(trimmed)) {
+          scIdx += 1;
+          const sc = scenarios[scIdx];
+          if (sc) {
+            const checked = scenarioStatus(sc.steps) === "pass";
+            control = (
+              <CheckBox
+                label="チェック"
+                state={checked ? "checked" : "unchecked"}
+                disabled={dirty}
+                title={dirty ? "保存してからチェックできます" : "このシナリオをチェック"}
+                onClick={() => onCheckScenario(sc.id)}
+              />
+            );
+          }
+        }
         return (
-          <div key={i} style={{ paddingLeft: `${indent}ch`, minHeight: 22 }}>
-            {segs.length === 0
-              ? " "
-              : segs.map((s, j) => (
-                  <span
-                    key={j}
-                    style={{
-                      color: s.color,
-                      fontWeight: s.bold ? 700 : 400,
-                      fontStyle: s.italic ? "italic" : "normal",
-                    }}
-                  >
-                    {s.text}
-                  </span>
-                ))}
+          <div
+            key={i}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 10,
+              paddingLeft: `${indent}ch`,
+              minHeight: 22,
+            }}
+          >
+            <span
+              style={{
+                flex: control ? "0 1 auto" : "1 1 auto",
+                minWidth: 0,
+                whiteSpace: "pre-wrap",
+                wordBreak: "break-word",
+              }}
+            >
+              {segs.length === 0
+                ? " "
+                : segs.map((s, j) => (
+                    <span
+                      key={j}
+                      style={{
+                        color: s.color,
+                        fontWeight: s.bold ? 700 : 400,
+                        fontStyle: s.italic ? "italic" : "normal",
+                      }}
+                    >
+                      {s.text}
+                    </span>
+                  ))}
+            </span>
+            {control}
           </div>
         );
       })}
@@ -92,6 +246,9 @@ export function GherkinEditor({
   onEditorFocus,
   onEditorBlur,
   doSave,
+  scenarios,
+  onCheckAll,
+  onCheckScenario,
 }: Props) {
   const lineCount = draftGherkin.split("\n").length;
   const lineNumbers = Array.from({ length: lineCount }, (_, i) => i + 1).join("\n");
@@ -257,7 +414,13 @@ export function GherkinEditor({
             wordBreak: "break-word",
           }}
         >
-          <Preview text={draftGherkin} />
+          <Preview
+            text={draftGherkin}
+            scenarios={scenarios}
+            dirty={dirty}
+            onCheckAll={onCheckAll}
+            onCheckScenario={onCheckScenario}
+          />
         </div>
       )}
     </div>
