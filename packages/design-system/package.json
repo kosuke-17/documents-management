@@ -1,0 +1,25 @@
+{
+  "name": "@specvault/design-system",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./src/index.ts"
+    },
+    "./tokens": {
+      "types": "./dist/tokens.d.ts",
+      "default": "./src/tokens.ts"
+    },
+    "./semantic": {
+      "types": "./dist/semantic.d.ts",
+      "default": "./src/semantic.ts"
+    },
+    "./preset": {
+      "types": "./dist/preset.d.ts",
+      "default": "./src/preset.ts"
+    },
+    "./theme.css": "./src/theme.css"
+  }
+}

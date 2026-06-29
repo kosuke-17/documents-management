@@ -141,6 +141,7 @@ function ScenarioCard({
   return (
     <div
       style={{
+        flex: "0 0 auto",
         borderRadius: 10,
         border: `1px solid ${isRunning ? col + "66" : "rgba(20,20,35,0.08)"}`,
         background: "rgba(255,255,255,0.55)",
@@ -448,8 +449,9 @@ export function TestRunner({
           flex: 1,
           overflow: "auto",
           padding: "12px 16px",
-          display: "flex",
-          flexDirection: "column",
+          display: "grid",
+          gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+          alignItems: "start",
           gap: 12,
         }}
       >

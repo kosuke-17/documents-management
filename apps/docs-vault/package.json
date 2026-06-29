@@ -4,12 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vp dev --host 127.0.0.1",
+    "dev": "vp dev --host 127.0.0.1 --port 5173 --strictPort",
     "build": "tsc -b && vp build",
-    "preview": "vp preview --host 127.0.0.1",
+    "preview": "vp preview --host 127.0.0.1 --port 5173 --strictPort",
     "typecheck": "tsc -b"
   },
   "dependencies": {
+    "@specvault/design-system": "workspace:*",
     "@vitejs/plugin-react": "^5.1.1",
     "lucide-react": "^0.561.0",
     "react": "^19.2.3",

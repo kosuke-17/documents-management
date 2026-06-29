@@ -24,6 +24,9 @@ importers:
 
   apps/docs-vault:
     dependencies:
+      '@specvault/design-system':
+        specifier: workspace:*
+        version: link:../../packages/design-system
       '@vitejs/plugin-react':
         specifier: ^5.1.1
         version: 5.2.0(@voidzero-dev/vite-plus-core@0.2.1(esbuild@0.28.1)(jiti@1.21.7)(typescript@5.9.3))
@@ -64,6 +67,9 @@ importers:
 
   apps/test-vault:
     dependencies:
+      '@specvault/design-system':
+        specifier: workspace:*
+        version: link:../../packages/design-system
       '@vitejs/plugin-react':
         specifier: ^5.1.1
         version: 5.2.0(@voidzero-dev/vite-plus-core@0.2.1(esbuild@0.28.1)(jiti@1.21.7)(typescript@5.9.3))
@@ -101,6 +107,8 @@ importers:
       vite-plus:
         specifier: 'catalog:'
         version: 0.2.1(@voidzero-dev/vite-plus-core@0.2.1(esbuild@0.28.1)(jiti@1.21.7)(typescript@5.9.3))(esbuild@0.28.1)(jiti@1.21.7)(typescript@5.9.3)
+
+  packages/design-system: {}
 
 packages:
 

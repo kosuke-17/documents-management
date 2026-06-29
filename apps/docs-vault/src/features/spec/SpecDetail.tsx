@@ -21,7 +21,7 @@ export function SpecDetail({
 }) {
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      <header className="border-b border-app-border bg-app-surface px-4 pt-3">
+      <header className="glass border-b border-app-border px-4 pt-3">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="font-mono text-[0.64rem] uppercase tracking-[0.14em] text-app-muted">

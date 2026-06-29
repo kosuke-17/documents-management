@@ -8,9 +8,7 @@
  * name: Aurora
  * description: ミニマルなBtoCアプリ
  * icon: "✦"
- * tokens:
- *   bg: "#0A0A0F"
- *   ...
+ * # デザイントークンは持たない（root の @specvault/design-system が唯一の正）
  *
  * # {spec-id}.ts
  * title: 認証フロー設計書
@@ -40,7 +38,7 @@
  *         label: ""
  */
 
-import type { NodeType, ProductTokens, SpecStatus } from "./types";
+import type { NodeType, SpecStatus } from "./types";
 
 export type SpecFileNode = {
   id: string;
@@ -82,5 +80,4 @@ export type ProductFile = {
   name: string;
   description: string;
   icon: string;
-  tokens: ProductTokens;
 };
