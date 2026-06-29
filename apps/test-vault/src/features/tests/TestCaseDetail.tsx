@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import type { ScenarioRun, TestCase, TestRun } from "../../types";
 import { GherkinEditor } from "./GherkinEditor";
 import { TestRunHistory } from "./TestRunHistory";
+import { ScreenInfo } from "./ScreenInfo";
 
 export type Tab = "gherkin" | "history";
 
@@ -120,26 +121,37 @@ export function TestCaseDetail(props: Props) {
 
       <div style={{ flex: 1, minHeight: 0, display: "flex" }}>
         {activeTab === "gherkin" && (
-          <GherkinEditor
-            draftGherkin={props.draftGherkin}
-            mode={props.gherkinMode}
-            dirty={props.dirty}
-            saved={props.saved}
-            editorFocused={props.editorFocused}
-            taRef={props.taRef}
-            gutRef={props.gutRef}
-            setViewMode={props.setViewMode}
-            setEditMode={props.setEditMode}
-            onGherkin={props.onGherkin}
-            onGherkinKey={props.onGherkinKey}
-            onEditorScroll={props.onEditorScroll}
-            onEditorFocus={props.onEditorFocus}
-            onEditorBlur={props.onEditorBlur}
-            doSave={props.doSave}
-            scenarios={props.scenarios}
-            onCheckAll={props.onCheckAll}
-            onCheckScenario={props.onCheckScenario}
-          />
+          <div
+            style={{
+              flex: 1,
+              minWidth: 0,
+              display: "flex",
+              flexDirection: "column",
+              minHeight: 0,
+            }}
+          >
+            <ScreenInfo url={testcase.url} queryParams={testcase.queryParams} />
+            <GherkinEditor
+              draftGherkin={props.draftGherkin}
+              mode={props.gherkinMode}
+              dirty={props.dirty}
+              saved={props.saved}
+              editorFocused={props.editorFocused}
+              taRef={props.taRef}
+              gutRef={props.gutRef}
+              setViewMode={props.setViewMode}
+              setEditMode={props.setEditMode}
+              onGherkin={props.onGherkin}
+              onGherkinKey={props.onGherkinKey}
+              onEditorScroll={props.onEditorScroll}
+              onEditorFocus={props.onEditorFocus}
+              onEditorBlur={props.onEditorBlur}
+              doSave={props.doSave}
+              scenarios={props.scenarios}
+              onCheckAll={props.onCheckAll}
+              onCheckScenario={props.onCheckScenario}
+            />
+          </div>
         )}
         {activeTab === "history" && (
           <TestRunHistory

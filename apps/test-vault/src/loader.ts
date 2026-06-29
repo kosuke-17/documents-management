@@ -32,5 +32,7 @@ export const testcases: TestCase[] = Object.entries(testcaseModules)
       createdAt: tc.createdAt,
       updatedAt: tc.updatedAt,
       runs: (tc.runs ?? []) as TestCase["runs"],
+      url: tc.url,
+      queryParams: tc.queryParams,
     };
   });

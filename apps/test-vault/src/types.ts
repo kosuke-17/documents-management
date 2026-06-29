@@ -46,6 +46,13 @@ export type Product = {
   icon?: string;
 };
 
+// 対応画面のクエリパラメータ1件（key・値/例・説明）
+export type QueryParam = {
+  key: string;
+  value?: string;
+  description?: string;
+};
+
 export type TestCase = {
   id: string;
   productId: string;
@@ -57,4 +64,7 @@ export type TestCase = {
   updatedAt?: string;
   runs: TestRun[]; // 過去の実行履歴
   checkedIds?: string[]; // チェック済みシナリオの id（サイドバーの完了/実行中表示に連動）
+  // 任意: 対応画面の URL（パス）とクエリパラメータ
+  url?: string;
+  queryParams?: QueryParam[];
 };
