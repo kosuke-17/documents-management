@@ -56,4 +56,5 @@ export type TestCase = {
   createdAt?: string;
   updatedAt?: string;
   runs: TestRun[]; // 過去の実行履歴
+  checkedIds?: string[]; // チェック済みシナリオの id（サイドバーの完了/実行中表示に連動）
 };

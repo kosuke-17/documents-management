@@ -1,5 +1,7 @@
+import { useEffect, useState } from "react";
 import type { CSSProperties, KeyboardEvent, ReactNode, RefObject, UIEvent } from "react";
-import { scenarioStatus } from "../../constants";
+import { ChevronDown, ChevronRight } from "lucide-react";
+import { kwColor, scenarioStatus, scenarioStatusColor } from "../../constants";
 import type { ScenarioRun } from "../../types";
 import { highlightLine } from "./gherkinParser";
 
@@ -27,7 +29,7 @@ type Props = {
 
 const segTab = (active: boolean): CSSProperties => ({
   background: active ? "#FFFFFF" : "transparent",
-  color: active ? "#1A1A22" : "#71717A",
+  color: active ? "var(--text)" : "var(--text-dim)",
   border: "none",
   borderRadius: 6,
   fontSize: 12,
@@ -44,7 +46,7 @@ const legendItem = (color: string, label: string) => (
       alignItems: "center",
       gap: 4,
       fontSize: 10,
-      fontFamily: "'JetBrains Mono',monospace",
+      fontFamily: "var(--font-mono)",
       color,
     }}
   >
@@ -65,7 +67,7 @@ function featureCheckState(scenarios: ScenarioRun[]): CheckState {
   return "partial";
 }
 
-const CHECKED_COLOR = "#16A34A";
+const CHECKED_COLOR = scenarioStatusColor("pass");
 
 /** クリックで確認状態をトグルするチェックボックス（即時・アニメーションなし）。 */
 function CheckBox({
@@ -99,8 +101,8 @@ function CheckBox({
         gap: 5,
         background: active ? `${CHECKED_COLOR}14` : "transparent",
         border: `1px solid ${active ? `${CHECKED_COLOR}66` : "rgba(20,20,35,0.18)"}`,
-        color: active ? CHECKED_COLOR : "#71717A",
-        fontFamily: "'JetBrains Mono',monospace",
+        color: active ? CHECKED_COLOR : "var(--text-dim)",
+        fontFamily: "var(--font-mono)",
         fontSize: 11,
         fontWeight: 600,
         padding: "2px 9px",
@@ -135,6 +137,50 @@ function CheckBox({
 
 const FEATURE_RE = /^Feature:/;
 const SCENARIO_RE = /^(Scenario:|Scenario Outline:)/;
+const BACKGROUND_RE = /^Background:/;
+
+type LineKind = "feature" | "section" | "body";
+
+/** 各行に「属する Feature 見出し / Section 見出し」と Scenario index を割り当てる。 */
+function analyzeLines(lines: string[]) {
+  const kind: LineKind[] = [];
+  const featureOf: (number | null)[] = [];
+  const sectionOf: (number | null)[] = [];
+  const scIdxOf: (number | null)[] = []; // Scenario 見出し行のみ scenarios[] の index
+  let curF: number | null = null;
+  let curS: number | null = null;
+  let scCounter = -1;
+
+  lines.forEach((ln, i) => {
+    const t = ln.trim();
+    if (FEATURE_RE.test(t)) {
+      kind[i] = "feature";
+      featureOf[i] = null;
+      sectionOf[i] = null;
+      scIdxOf[i] = null;
+      curF = i;
+      curS = null;
+    } else if (SCENARIO_RE.test(t) || BACKGROUND_RE.test(t)) {
+      kind[i] = "section";
+      featureOf[i] = curF;
+      sectionOf[i] = null;
+      curS = i;
+      if (SCENARIO_RE.test(t)) {
+        scCounter += 1;
+        scIdxOf[i] = scCounter;
+      } else {
+        scIdxOf[i] = null;
+      }
+    } else {
+      kind[i] = "body";
+      featureOf[i] = curF;
+      sectionOf[i] = curS;
+      scIdxOf[i] = null;
+    }
+  });
+
+  return { kind, featureOf, sectionOf, scIdxOf };
+}
 
 function Preview({
   text,
@@ -150,17 +196,57 @@ function Preview({
   onCheckScenario: (id: string) => void;
 }) {
   const lines = text.split("\n");
+  const [collapsed, setCollapsed] = useState<Record<number, boolean>>({});
+  // テスト切り替え・編集で行番号が変わるため、折りたたみ状態はリセット
+  useEffect(() => setCollapsed({}), [text]);
+
   const fState = featureCheckState(scenarios);
-  // Scenario / Scenario Outline 見出し行は、パース順（sc-0, sc-1 …）と1:1で対応する。
-  let scIdx = -1;
+  const { kind, featureOf, sectionOf, scIdxOf } = analyzeLines(lines);
+
+  // Feature ごとの Scenario セクション見出し行（Feature トグルで一括開閉する対象）
+  const scenarioSectionsByFeature: Record<number, number[]> = {};
+  lines.forEach((_, i) => {
+    if (kind[i] === "section" && scIdxOf[i] != null && featureOf[i] != null) {
+      const f = featureOf[i] as number;
+      (scenarioSectionsByFeature[f] ??= []).push(i);
+    }
+  });
+
+  const toggleSection = (i: number) => setCollapsed((c) => ({ ...c, [i]: !c[i] }));
+  // Feature トグル: 配下の全 Scenario をまとめて畳む / 開く
+  const toggleFeature = (sections: number[], collapseAll: boolean) =>
+    setCollapsed((c) => {
+      const next = { ...c };
+      sections.forEach((s) => {
+        next[s] = collapseAll;
+      });
+      return next;
+    });
+
+  // Scenario セクションが畳まれていれば、その body 行を隠す（Feature 説明・見出しは常に表示）
+  const visible = (i: number) => sectionOf[i] == null || !collapsed[sectionOf[i] as number];
 
   return (
     <div>
       {lines.map((ln, i) => {
+        if (!visible(i)) return null;
         const { indent, segs } = highlightLine(ln);
-        const trimmed = ln.trim();
+        const isFeature = kind[i] === "feature";
+        const isHeading = isFeature || kind[i] === "section";
+        const featureSections = isFeature ? (scenarioSectionsByFeature[i] ?? []) : [];
+        const isCollapsed = isFeature
+          ? featureSections.length > 0 && featureSections.every((s) => collapsed[s])
+          : !!collapsed[i];
+        const toggleTitle = isFeature
+          ? isCollapsed
+            ? "全シナリオを開く"
+            : "全シナリオを畳む"
+          : isCollapsed
+            ? "展開"
+            : "折りたたみ";
+
         let control: ReactNode = null;
-        if (FEATURE_RE.test(trimmed) && scenarios.length > 0) {
+        if (kind[i] === "feature" && scenarios.length > 0) {
           control = (
             <CheckBox
               label="全体"
@@ -172,9 +258,8 @@ function Preview({
               onClick={onCheckAll}
             />
           );
-        } else if (SCENARIO_RE.test(trimmed)) {
-          scIdx += 1;
-          const sc = scenarios[scIdx];
+        } else if (kind[i] === "section" && scIdxOf[i] != null) {
+          const sc = scenarios[scIdxOf[i] as number];
           if (sc) {
             const checked = scenarioStatus(sc.steps) === "pass";
             control = (
@@ -194,11 +279,37 @@ function Preview({
             style={{
               display: "flex",
               alignItems: "center",
-              gap: 10,
+              gap: isHeading ? 6 : 10,
               paddingLeft: `${indent}ch`,
-              minHeight: 22,
+              minHeight: segs.length === 0 ? 18 : 22,
             }}
           >
+            {isHeading && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (isFeature) toggleFeature(featureSections, !isCollapsed);
+                  else toggleSection(i);
+                }}
+                aria-label={toggleTitle}
+                title={toggleTitle}
+                style={{
+                  flex: "0 0 auto",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: 16,
+                  height: 16,
+                  padding: 0,
+                  border: "none",
+                  background: "transparent",
+                  cursor: "pointer",
+                  color: "var(--text-dim)",
+                }}
+              >
+                {isCollapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
+              </button>
+            )}
             <span
               style={{
                 flex: control ? "0 1 auto" : "1 1 auto",
@@ -265,7 +376,7 @@ export function GherkinEditor({
           gap: 12,
           padding: "0 12px 0 16px",
           borderBottom: "1px solid rgba(20,20,35,0.07)",
-          background: "rgba(255,255,255,0.35)",
+          background: "var(--bg-card)",
         }}
       >
         <div
@@ -287,16 +398,12 @@ export function GherkinEditor({
         </div>
 
         {editMode && (
-          <span
-            style={{ fontSize: 10, fontFamily: "'JetBrains Mono',monospace", color: "#A0A0AC" }}
-          >
+          <span style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#A0A0AC" }}>
             {lineCount} 行
           </span>
         )}
         {editMode && dirty && (
-          <span
-            style={{ fontSize: 10, fontFamily: "'JetBrains Mono',monospace", color: "#D97706" }}
-          >
+          <span style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#D97706" }}>
             ● 未保存
           </span>
         )}
@@ -305,9 +412,9 @@ export function GherkinEditor({
 
         {!editMode && (
           <>
-            {legendItem("#2F8F5B", "Given")}
-            {legendItem("#3B6FA8", "When")}
-            {legendItem("#8A6D2E", "Then")}
+            {legendItem(kwColor("Given"), "Given")}
+            {legendItem(kwColor("When"), "When")}
+            {legendItem(kwColor("Then"), "Then")}
           </>
         )}
         {editMode && (
@@ -315,7 +422,7 @@ export function GherkinEditor({
             <span
               style={{
                 fontSize: 12,
-                color: "#16A34A",
+                color: CHECKED_COLOR,
                 transition: "opacity 0.2s",
                 opacity: saved ? 1 : 0,
               }}
@@ -325,8 +432,8 @@ export function GherkinEditor({
             <button
               onClick={doSave}
               style={{
-                background: "#1A1A22",
-                border: "1px solid #1A1A22",
+                background: "var(--accent)",
+                border: "1px solid var(--accent)",
                 color: "#FFFFFF",
                 fontSize: 12,
                 padding: "4px 14px",
@@ -347,7 +454,7 @@ export function GherkinEditor({
             flex: 1,
             minHeight: 0,
             display: "flex",
-            background: "rgba(255,255,255,0.92)",
+            background: "var(--bg-elevated)",
             transition: "box-shadow 0.15s",
             boxShadow: editorFocused
               ? "inset 0 0 0 2px rgba(20,20,35,0.42)"
@@ -362,7 +469,7 @@ export function GherkinEditor({
               overflow: "hidden",
               textAlign: "right",
               padding: "14px 8px",
-              fontFamily: "'JetBrains Mono',monospace",
+              fontFamily: "var(--font-mono)",
               fontSize: 13,
               lineHeight: 1.8,
               color: "#C4C4CC",
@@ -390,8 +497,8 @@ export function GherkinEditor({
               background: "transparent",
               border: "none",
               outline: "none",
-              color: "#2A2A33",
-              fontFamily: "'JetBrains Mono',monospace",
+              color: "var(--accent)",
+              fontFamily: "var(--font-mono)",
               fontSize: 13,
               lineHeight: 1.8,
               padding: "14px 12px",
@@ -405,9 +512,9 @@ export function GherkinEditor({
             flex: 1,
             minHeight: 0,
             overflow: "auto",
-            background: "rgba(250,250,251,0.4)",
+            background: "var(--bg-card)",
             padding: "16px 20px",
-            fontFamily: "'JetBrains Mono',monospace",
+            fontFamily: "var(--font-mono)",
             fontSize: 13,
             lineHeight: 1.8,
             whiteSpace: "pre-wrap",
