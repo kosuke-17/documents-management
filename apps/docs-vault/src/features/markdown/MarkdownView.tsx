@@ -212,10 +212,11 @@ function renderBlocks(lines: string[]): ReactNode[] {
   return blocks;
 }
 
-type Section = { heading: string; bodyLines: string[] };
+export type Section = { heading: string; bodyLines: string[] };
+export type CardItem = { name: string; desc: string };
 
 /** `## ` 見出しを境界に Markdown をセクション分割する。先頭見出し前はプリアンブルとして返す。 */
-function splitSections(text: string): { preamble: string[]; sections: Section[] } {
+export function splitSections(text: string): { preamble: string[]; sections: Section[] } {
   const lines = text.split("\n");
   const preamble: string[] = [];
   const sections: Section[] = [];
@@ -241,6 +242,77 @@ function countItems(section: Section): number {
     return section.bodyLines.filter((line) => line.trimStart().startsWith("Scenario")).length;
   }
   return section.bodyLines.filter((line) => line.startsWith("- ")).length;
+}
+
+/**
+ * セクション本体が `- **名前**: 説明` 形式の箇条書きのみで構成されるときに限り、
+ * 名前/説明に分解した配列を返す（カードグリッド化の対象判定を兼ねる）。それ以外は null。
+ */
+export function parseCardItems(bodyLines: string[]): CardItem[] | null {
+  const meaningful = bodyLines.filter((line) => line.trim() !== "");
+  if (meaningful.length === 0 || !meaningful.every((line) => line.startsWith("- "))) return null;
+
+  return meaningful.map((line) => {
+    const body = line.slice(2);
+    const match = body.match(/^\*\*([^*]+)\*\*\s*[:：]?\s*(.*)$/);
+    if (match) return { name: match[1], desc: match[2] };
+    return { name: body, desc: "" };
+  });
+}
+
+function SectionCardGrid({ items }: { items: CardItem[] }) {
+  // 既定は全カード折り畳み（名前だけ表示）。説明を持つカードはクリックでインライン展開。
+  const [open, setOpen] = useState<Set<number>>(() => new Set());
+
+  const toggle = (index: number) => {
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(index)) next.delete(index);
+      else next.add(index);
+      return next;
+    });
+  };
+
+  return (
+    <div
+      className="my-1"
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))",
+        gap: 10,
+      }}
+    >
+      {items.map((item, index) => {
+        const isOpen = open.has(index);
+        const hasDesc = item.desc.trim() !== "";
+        return (
+          <button
+            key={`${item.name}-${index}`}
+            type="button"
+            onClick={() => hasDesc && toggle(index)}
+            aria-expanded={hasDesc ? isOpen : undefined}
+            className="rounded-app-sm border border-app-border bg-app-card px-3 py-2 text-left"
+            style={{ cursor: hasDesc ? "pointer" : "default" }}
+          >
+            <span className="flex items-center justify-between gap-2">
+              <span className="truncate text-sm font-semibold text-app-text">{item.name}</span>
+              {hasDesc &&
+                (isOpen ? (
+                  <ChevronDown size={14} className="shrink-0 text-app-dim" />
+                ) : (
+                  <ChevronRight size={14} className="shrink-0 text-app-dim" />
+                ))}
+            </span>
+            {isOpen && hasDesc && (
+              <span className="mt-1.5 block text-xs leading-5 text-app-muted">
+                {parseInline(item.desc)}
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
 function AccordionView({ sections, preamble }: { sections: Section[]; preamble: string[] }) {
@@ -314,11 +386,15 @@ function AccordionView({ sections, preamble }: { sections: Section[]; preamble: 
                   </span>
                 )}
               </button>
-              {isOpen && (
-                <div className="border-t border-app-border px-4 pb-3 pt-1">
-                  {renderBlocks(section.bodyLines)}
-                </div>
-              )}
+              {isOpen &&
+                (() => {
+                  const cards = parseCardItems(section.bodyLines);
+                  return (
+                    <div className="border-t border-app-border px-4 pb-3 pt-2">
+                      {cards ? <SectionCardGrid items={cards} /> : renderBlocks(section.bodyLines)}
+                    </div>
+                  );
+                })()}
             </div>
           );
         })}

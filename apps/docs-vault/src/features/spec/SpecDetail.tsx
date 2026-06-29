@@ -1,10 +1,42 @@
 import { ArrowLeft } from "lucide-react";
+import { statuses } from "../../constants";
 import type { Spec } from "../../types";
 import { c, tabStyle } from "../../ui/glass";
-import { MarkdownView } from "../markdown";
+import { MarkdownView, parseCardItems, splitSections } from "../markdown";
 import { FlowView } from "../flow";
 
 export type Tab = "content" | "flow";
+
+/** 概要ファーストの俯瞰バンド。箇条書きセクションの件数 + ステータス + 更新日を一目で示す。 */
+function SpecSummary({ spec }: { spec: Spec }) {
+  const counts = splitSections(spec.content)
+    .sections.map((section) => ({
+      heading: section.heading,
+      n: parseCardItems(section.bodyLines)?.length ?? 0,
+    }))
+    .filter((item) => item.n > 0);
+  const status = statuses[spec.status];
+
+  return (
+    <div className="mx-auto mb-4 max-w-5xl">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-app border border-app-border bg-app-card px-4 py-3">
+        {counts.map((item) => (
+          <span key={item.heading} className="flex items-baseline gap-1.5 text-sm text-app-muted">
+            {item.heading}
+            <span className="font-mono text-base font-semibold text-app-text">{item.n}</span>
+          </span>
+        ))}
+        <span className="ml-auto flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-full" style={{ background: status.color }} />
+          <span className="font-mono text-xs font-semibold" style={{ color: status.color }}>
+            {status.label}
+          </span>
+        </span>
+        <span className="font-mono text-xs text-app-dim">更新 {spec.updatedAt}</span>
+      </div>
+    </div>
+  );
+}
 
 export function SpecDetail({
   spec,
@@ -83,6 +115,7 @@ export function SpecDetail({
       <div style={{ flex: 1, minHeight: 0, display: "flex" }}>
         {activeTab === "content" ? (
           <div style={{ flex: 1, minWidth: 0, overflow: "auto", padding: "20px 16px" }}>
+            <SpecSummary spec={spec} />
             <MarkdownView key={spec.id} text={spec.content} />
           </div>
         ) : (
