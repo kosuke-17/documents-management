@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useMatch, useNavigate } from "react-router-dom";
 import { products, specs as initialSpecs } from "./loader";
 import { useIsMobile } from "./hooks/useIsMobile";
 import { usePersistedState } from "./hooks/usePersistedState";
@@ -7,11 +8,15 @@ import { c, panelStyle, shellStyle } from "./ui/glass";
 import { FirstView, SpecDetail, SpecList } from "./features/spec";
 import type { Tab } from "./features/spec";
 
-type MobileScreen = "list" | "detail";
-
 const productList = Object.values(products);
 
 export function App() {
+  const navigate = useNavigate();
+  // URL からの id 起点ルーティング。/spec/:specId と /spec/:specId/flow を扱う。
+  const match = useMatch("/spec/:specId/*");
+  const routeSpecId = match?.params.specId ?? null;
+  const activeTab: Tab = match?.params["*"] === "flow" ? "flow" : "content";
+
   // 既定は読み込まれた最初のプロダクト。特定 id を直書きすると、その
   // プロダクトが未同梱の環境（公開リポジトリのデモ等）で参照エラーになる。
   // 選択中プロダクトはユーザー設定として localStorage に保存する。
@@ -22,16 +27,27 @@ export function App() {
   );
   // 保存済み id が現環境に存在しない場合はフォールバックする。
   const activeProductId = products[storedProductId] ? storedProductId : fallbackProductId;
+
   const [specs, setSpecs] = useState<Spec[]>(initialSpecs);
-  const [selectedSpecId, setSelectedSpecId] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<Tab>("content");
   const [search, setSearch] = useState("");
   const [activeTag, setActiveTag] = useState<string | null>(null);
-  const [mobileScreen, setMobileScreen] = useState<MobileScreen>("list");
   const isMobile = useIsMobile();
 
   const product = products[activeProductId];
-  const selectedSpec = specs.find((spec) => spec.id === selectedSpecId) ?? null;
+  const selectedSpec = specs.find((spec) => spec.id === routeSpecId) ?? null;
+
+  // 不正な id への直リンクはトップへ戻す。
+  useEffect(() => {
+    if (routeSpecId && !selectedSpec) navigate("/", { replace: true });
+  }, [routeSpecId, selectedSpec, navigate]);
+
+  // 別プロダクトの Spec に直リンクされたら、そのプロダクトへ自動で切り替える。
+  useEffect(() => {
+    if (selectedSpec && selectedSpec.productId !== activeProductId) {
+      setActiveProductId(selectedSpec.productId);
+    }
+  }, [selectedSpec, activeProductId, setActiveProductId]);
+
   const productSpecs = specs.filter((spec) => spec.productId === activeProductId);
   const tags = useMemo(
     () => [...new Set(productSpecs.flatMap((spec) => spec.tags))],
@@ -54,14 +70,14 @@ export function App() {
     setActiveProductId(id);
     setSearch("");
     setActiveTag(null);
-    setSelectedSpecId(null);
-    setMobileScreen("list");
+    navigate("/");
   };
 
-  const selectSpec = (id: string) => {
-    setSelectedSpecId(id);
-    setActiveTab("content");
-    if (isMobile) setMobileScreen("detail");
+  const selectSpec = (id: string) => navigate(`/spec/${id}`);
+
+  const setActiveTab = (tab: Tab) => {
+    if (!routeSpecId) return;
+    navigate(tab === "flow" ? `/spec/${routeSpecId}/flow` : `/spec/${routeSpecId}`);
   };
 
   const updateSpec = (updated: Spec) => {
@@ -76,7 +92,7 @@ export function App() {
       search={search}
       onSearch={setSearch}
       specs={filteredSpecs}
-      selectedSpecId={selectedSpecId}
+      selectedSpecId={routeSpecId}
       onSelect={selectSpec}
       isMobile={isMobile}
     />
@@ -124,11 +140,7 @@ export function App() {
   if (isMobile) {
     return (
       <div style={shellStyle(true)}>
-        {mobileScreen === "list" ? (
-          list
-        ) : (
-          <div style={panelStyle}>{detailContent(() => setMobileScreen("list"))}</div>
-        )}
+        {selectedSpec ? <div style={panelStyle}>{detailContent(() => navigate("/"))}</div> : list}
       </div>
     );
   }
