@@ -1,0 +1,22 @@
+{
+  "name": "specvault-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --filter specvault dev",
+    "build": "pnpm --filter specvault build",
+    "preview": "pnpm --filter specvault preview",
+    "typecheck": "pnpm --filter specvault typecheck",
+    "check": "vp check",
+    "check:fix": "vp check --fix",
+    "lint": "vp lint",
+    "lint:fix": "vp lint --fix",
+    "fmt": "vp fmt",
+    "fmt:fix": "vp fmt --fix",
+    "prepare": "vp config"
+  },
+  "devDependencies": {
+    "vite-plus": "catalog:"
+  },
+  "packageManager": "pnpm@11.7.0"
+}

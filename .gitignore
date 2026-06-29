@@ -1,0 +1,15 @@
+node_modules
+dist
+.vite
+.vite-hooks
+.pnpm-store
+.DS_Store
+*.log
+*.tsbuildinfo
+apps/docs-vault/specs/
+apps/test-vault/testcases/
+
+# Claude Code local config (machine-specific paths / permission allowlist)
+**/.claude/settings.local.json
+.claude/scheduled_tasks.lock
+.claude/scheduled_tasks.json
