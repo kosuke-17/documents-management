@@ -1,0 +1,102 @@
+/**
+ * SpecVault 共有グローバルスタイル（SSoT）。
+ * 各アプリの styles.css はこのファイルを @import し、その後で
+ * `@tailwind base/components/utilities` を展開する。
+ *
+ * `:root` の値は tokens.ts と一致させること（実値の正は design-system）。
+ */
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap");
+
+:root {
+  --bg: #e9ecf1;
+  --bg-surface: rgba(255, 255, 255, 0.85);
+  --bg-card: rgba(255, 255, 255, 0.62);
+  --border: rgba(20, 20, 35, 0.1);
+  --accent: #2a2a33;
+  --accent-soft: rgba(20, 20, 35, 0.08);
+  --accent-text: #1a1a22;
+  --text: #1a1a22;
+  --text-muted: #52525e;
+  --text-dim: #71717a;
+  --tag-bg: rgba(20, 20, 35, 0.06);
+  --tag-text: #3a3a44;
+  --node-start: #2a2a33;
+  --node-end: #16a34a;
+  --node-error: #dc2626;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --font-display: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --shadow: 0 4px 24px rgba(20, 20, 35, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  overflow: hidden;
+  background: linear-gradient(140deg, #e6e9ef 0%, #f0efec 52%, #e8ebf0 100%);
+  color: var(--text);
+  font-family: var(--font-display);
+}
+
+::selection {
+  background: rgba(20, 20, 35, 0.12);
+}
+
+::placeholder {
+  color: #9a9aa4;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(20, 20, 35, 0.18);
+  border-radius: 999px;
+}
+
+@keyframes tv-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(20, 20, 35, 0.22);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(20, 20, 35, 0);
+  }
+}
+
+@keyframes tv-fade {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

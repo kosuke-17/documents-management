@@ -4,5 +4,6 @@
     "composite": true,
     "types": ["vite-plus/client"]
   },
-  "include": ["src"]
+  "include": ["src"],
+  "references": [{ "path": "../../packages/design-system" }]
 }

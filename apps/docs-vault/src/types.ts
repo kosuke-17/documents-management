@@ -2,35 +2,14 @@ export type ProductId = "aurora" | "forge" | "lumis" | "okamu-agent" | "tamusite
 export type SpecStatus = "approved" | "review" | "draft";
 export type NodeType = "start" | "screen" | "decision" | "end" | "error";
 
-export type ProductTokens = {
-  bg: string;
-  bgSurface: string;
-  bgCard: string;
-  border: string;
-  accent: string;
-  accentSoft: string;
-  accentText: string;
-  text: string;
-  textMuted: string;
-  textDim: string;
-  radius: string;
-  radiusSm: string;
-  fontDisplay: string;
-  fontMono: string;
-  tagBg: string;
-  tagText: string;
-  shadow: string;
-  nodeStart: string;
-  nodeEnd: string;
-  nodeError: string;
-};
-
+// デザイントークンはプロダクト単位ではなく、root の共有デザインシステム
+// (@specvault/design-system) が唯一の正となる。Product はスペックの
+// グルーピング情報（id / 表示名 / アイコン）のみを持つ。
 export type Product = {
   id: ProductId;
   name: string;
   description: string;
   icon: string;
-  tokens: ProductTokens;
 };
 
 export type FlowNode = {

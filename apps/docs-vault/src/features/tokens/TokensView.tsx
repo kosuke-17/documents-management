@@ -1,18 +1,21 @@
-import type { Product } from "../../types";
+import { tokens } from "@specvault/design-system/tokens";
 
-export function TokensView({ product }: { product: Product }) {
+export function TokensView() {
   return (
     <div className="flex-1 overflow-auto p-6">
       <div className="mb-6">
         <div className="font-mono text-xs uppercase tracking-[0.14em] text-app-muted">
           Design Tokens
         </div>
-        <h2 className="mt-2 text-xl font-semibold text-app-text">{product.name}</h2>
-        <p className="mt-1 font-mono text-sm text-app-muted">{product.description}</p>
+        <h2 className="mt-2 text-xl font-semibold text-app-text">SpecVault Design System</h2>
+        <p className="mt-1 font-mono text-sm text-app-muted">
+          root の @specvault/design-system が唯一の正。全プロダクト共通のトークンを表示しています。
+        </p>
       </div>
       <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
-        {Object.entries(product.tokens).map(([key, value]) => {
-          const isColor = value.startsWith("#") || value.startsWith("rgb");
+        {Object.entries(tokens).map(([key, value]) => {
+          const isColor =
+            value.startsWith("#") || value.startsWith("rgb") || value.startsWith("hsl");
           return (
             <div
               key={key}

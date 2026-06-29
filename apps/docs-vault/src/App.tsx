@@ -3,7 +3,7 @@ import { ArrowLeft, Palette, PanelLeftClose, PanelLeftOpen, Search, X } from "lu
 import { products, specs as initialSpecs } from "./loader";
 import { useIsMobile } from "./hooks/useIsMobile";
 import type { Product, ProductId, Spec } from "./types";
-import { cx, themeStyle } from "./utils/theme";
+import { cx } from "./utils/theme";
 import { FirstView, MobileSpecCards, SpecDetail, SpecList } from "./features/spec";
 import type { Tab } from "./features/spec";
 import { TokensView } from "./features/tokens";
@@ -74,10 +74,7 @@ export function App() {
 
   if (isMobile) {
     return (
-      <div
-        className="flex h-screen flex-col bg-app-bg font-display text-app-text"
-        style={themeStyle(product.tokens)}
-      >
+      <div className="flex h-screen flex-col bg-app-bg font-display text-app-text">
         <header className="flex shrink-0 items-center gap-3 border-b border-app-border bg-app-surface px-4 py-3">
           {mobileScreen === "detail" && (
             <button
@@ -181,10 +178,7 @@ export function App() {
   }
 
   return (
-    <div
-      className="flex h-screen bg-app-bg font-display text-app-text transition-colors duration-300"
-      style={themeStyle(product.tokens)}
-    >
+    <div className="flex h-screen bg-app-bg font-display text-app-text transition-colors duration-300">
       <aside
         className={cx(
           "flex shrink-0 flex-col overflow-hidden border-r border-app-border bg-app-surface transition-[width] duration-200",
@@ -267,7 +261,7 @@ export function App() {
       </aside>
       <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
         {showTokens ? (
-          <TokensView product={product} />
+          <TokensView />
         ) : selectedSpec ? (
           <SpecDetail
             spec={selectedSpec}
