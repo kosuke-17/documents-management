@@ -4,16 +4,21 @@ import type { FlowNode } from "../../types";
 
 export function NodePanel({
   node,
+  specUrl,
   editMode,
   onUpdate,
 }: {
   node: FlowNode;
+  specUrl?: string;
   editMode: boolean;
   onUpdate: (node: FlowNode) => void;
 }) {
   const [draft, setDraft] = useState(node);
 
   useEffect(() => setDraft(node), [node]);
+
+  // 画面ノードの対応URL（個別指定が無ければ Spec の url を使う）
+  const effectiveUrl = node.type === "screen" ? (node.url ?? specUrl) : undefined;
 
   return (
     <aside className="glass hidden w-72 shrink-0 border-l border-app-border md:flex md:flex-col">
@@ -42,6 +47,19 @@ export function NodePanel({
                 onChange={(event) => setDraft({ ...draft, description: event.target.value })}
               />
             </label>
+            {draft.type === "screen" && (
+              <label className="block">
+                <span className="mb-1 block font-mono text-[0.68rem] text-app-muted">
+                  対応URL{specUrl ? `（既定: ${specUrl}）` : ""}
+                </span>
+                <input
+                  className="w-full rounded-app-sm border border-app-border bg-app-bg px-3 py-2 font-mono text-xs text-app-text outline-none focus:border-app-accent"
+                  value={draft.url ?? ""}
+                  placeholder={specUrl ?? "/path"}
+                  onChange={(event) => setDraft({ ...draft, url: event.target.value })}
+                />
+              </label>
+            )}
             <label className="block">
               <span className="mb-1 block font-mono text-[0.68rem] text-app-muted">画像URL</span>
               <input
@@ -58,7 +76,19 @@ export function NodePanel({
             </button>
           </div>
         ) : (
-          <p className="text-sm leading-7 text-app-muted">{node.description || "説明なし"}</p>
+          <div className="space-y-3">
+            {effectiveUrl && (
+              <div>
+                <div className="mb-1 font-mono text-[0.68rem] uppercase tracking-wider text-app-muted">
+                  対応URL
+                </div>
+                <code className="block break-all rounded-app-sm border border-app-border bg-app-bg px-2 py-1 font-mono text-xs text-app-accent-text">
+                  {effectiveUrl}
+                </code>
+              </div>
+            )}
+            <p className="text-sm leading-7 text-app-muted">{node.description || "説明なし"}</p>
+          </div>
         )}
       </div>
     </aside>

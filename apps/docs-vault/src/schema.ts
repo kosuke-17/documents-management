@@ -48,6 +48,8 @@ export type SpecFileNode = {
   y: number;
   description: string;
   imageUrl?: string;
+  // 任意: この画面ノードに対応する URL（パス）。未指定の画面ノードは Spec の url が使われる
+  url?: string;
 };
 
 export type SpecFileEdge = {

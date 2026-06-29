@@ -20,6 +20,8 @@ export type FlowNode = {
   y: number;
   description: string;
   imageUrl?: string;
+  // 任意: この画面ノードに対応する URL（パス）。未指定の画面ノードは Spec の url を表示する
+  url?: string;
 };
 
 export type FlowEdge = {

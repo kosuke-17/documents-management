@@ -130,6 +130,7 @@ export function FlowView({ spec, updateSpec }: { spec: Spec; updateSpec: (spec: 
           <>
             <FlowCanvas
               usecase={activeUc}
+              specUrl={spec.url}
               selectedNodeId={selectedNodeId}
               editMode={editMode}
               orientation={orientation}
@@ -158,6 +159,7 @@ export function FlowView({ spec, updateSpec }: { spec: Spec; updateSpec: (spec: 
             {selectedNode && (
               <NodePanel
                 node={selectedNode}
+                specUrl={spec.url}
                 editMode={editMode}
                 onUpdate={(node) =>
                   updateUsecase(activeUc.id, (uc) => ({

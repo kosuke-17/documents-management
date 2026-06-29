@@ -75,8 +75,20 @@ function nodeColors(type: NodeType, selected: boolean) {
   return byType[type];
 }
 
+// 画面ノードに表示する URL。ノード個別の url を優先し、無ければ Spec の url を使う
+function screenUrl(node: FlowNode, specUrl?: string) {
+  if (node.type !== "screen") return undefined;
+  return node.url ?? specUrl;
+}
+
+// ノード幅(140px)・等幅フォントに収まるよう URL を切り詰める
+function truncateUrl(url: string, max = 20) {
+  return url.length > max ? `${url.slice(0, max - 1)}…` : url;
+}
+
 export function FlowCanvas({
   usecase,
+  specUrl,
   selectedNodeId,
   editMode,
   orientation = "horizontal",
@@ -86,6 +98,7 @@ export function FlowCanvas({
   onDeleteEdge,
 }: {
   usecase: Usecase;
+  specUrl?: string;
   selectedNodeId: string | null;
   editMode: boolean;
   orientation?: Orientation;
@@ -223,6 +236,7 @@ export function FlowCanvas({
           const x = pos.cx - NODE_W / 2;
           const y = pos.cy - NODE_H / 2;
           const label = node.label.length > 12 ? `${node.label.slice(0, 12)}...` : node.label;
+          const url = screenUrl(node, specUrl);
           return (
             <g
               key={node.id}
@@ -274,7 +288,7 @@ export function FlowCanvas({
               </text>
               <text
                 x={pos.cx}
-                y={pos.cy + 6}
+                y={url ? pos.cy - 1 : pos.cy + 6}
                 textAnchor="middle"
                 fontSize="11"
                 fontWeight="600"
@@ -283,6 +297,18 @@ export function FlowCanvas({
               >
                 {label}
               </text>
+              {url && (
+                <text
+                  x={pos.cx}
+                  y={pos.cy + 14}
+                  textAnchor="middle"
+                  fontSize="8.5"
+                  fill="var(--text-muted)"
+                  fontFamily="var(--font-mono)"
+                >
+                  {truncateUrl(url)}
+                </text>
+              )}
               {editMode && (
                 <>
                   <g
