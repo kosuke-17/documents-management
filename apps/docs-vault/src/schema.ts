@@ -38,7 +38,7 @@
  *         label: ""
  */
 
-import type { NodeType, SpecStatus } from "./types";
+import type { NodeType, QueryParam, SpecStatus } from "./types";
 
 export type SpecFileNode = {
   id: string;
@@ -73,6 +73,9 @@ export type SpecFile = {
   updatedAt: string;
   content: string;
   usecases: SpecFileUsecase[];
+  // 任意: 対応画面の URL（パス）とクエリパラメータ
+  url?: string;
+  queryParams?: QueryParam[];
 };
 
 export type ProductFile = {

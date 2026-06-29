@@ -5,6 +5,7 @@ import type { Spec } from "../../types";
 import { c, tabStyle } from "../../ui/glass";
 import { MarkdownView, splitSections } from "../markdown";
 import { FlowView } from "../flow";
+import { ScreenInfo } from "./ScreenInfo";
 
 const MONO = "'JetBrains Mono',monospace";
 
@@ -152,6 +153,7 @@ export function SpecDetail({
       <div style={{ flex: 1, minHeight: 0, display: "flex" }}>
         {activeTab === "content" ? (
           <div style={{ flex: 1, minWidth: 0, overflow: "auto", padding: "20px 16px" }}>
+            <ScreenInfo url={spec.url} queryParams={spec.queryParams} />
             <MarkdownView text={spec.content} open={open} onToggle={toggleSection} />
           </div>
         ) : (
