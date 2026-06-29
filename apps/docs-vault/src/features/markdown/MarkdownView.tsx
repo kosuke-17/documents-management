@@ -377,7 +377,5 @@ export function MarkdownView({
     return <div className="mx-auto max-w-5xl">{renderBlocks(text.split("\n"))}</div>;
   }
 
-  return (
-    <AccordionView sections={sections} preamble={preamble} open={open} onToggle={onToggle} />
-  );
+  return <AccordionView sections={sections} preamble={preamble} open={open} onToggle={onToggle} />;
 }

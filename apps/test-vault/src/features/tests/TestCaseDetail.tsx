@@ -1,11 +1,22 @@
 import type { CSSProperties, KeyboardEvent, RefObject, UIEvent } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, FileText } from "lucide-react";
 import type { ScenarioRun, TestCase, TestRun } from "../../types";
 import { GherkinEditor } from "./GherkinEditor";
 import { TestRunHistory } from "./TestRunHistory";
 import { ScreenInfo } from "./ScreenInfo";
 
 export type Tab = "gherkin" | "history";
+
+// 対応する docs-vault（仕様）アプリのオリジン。dev/preview とも固定ポート。
+const DOCS_VAULT_ORIGIN = "http://127.0.0.1:5173";
+
+// docs-vault の Spec id（`${productId}-${fileId}`）を、プロダクト名が動的な
+// URL パス `/spec/${productId}/${fileId}` に変換する。productId は testcase の
+// ものと一致する前提。前置詞が一致しなければ id をそのまま末尾に置く。
+const specPath = (productId: string, specId: string) =>
+  specId.startsWith(`${productId}-`)
+    ? `/spec/${productId}/${specId.slice(productId.length + 1)}`
+    : `/spec/${productId}/${specId}`;
 
 type Props = {
   testcase: TestCase;
@@ -96,16 +107,28 @@ export function TestCaseDetail(props: Props) {
             }}
           />
           {testcase.specId && (
-            <span
+            <a
+              href={`${DOCS_VAULT_ORIGIN}${specPath(testcase.productId, testcase.specId)}`}
+              title={`仕様を開く: ${testcase.specId}`}
               style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 4,
                 fontSize: 10,
                 fontFamily: "var(--font-mono)",
-                color: "var(--text-dim)",
+                fontWeight: 600,
+                color: "var(--accent)",
+                textDecoration: "none",
                 whiteSpace: "nowrap",
+                border: "1px solid var(--border)",
+                borderRadius: 6,
+                padding: "3px 8px",
+                flex: "0 0 auto",
               }}
             >
-              → {testcase.specId}
-            </span>
+              <FileText size={12} />
+              仕様を見る
+            </a>
           )}
         </div>
         <div style={{ display: "flex", gap: 20, marginTop: 12 }}>

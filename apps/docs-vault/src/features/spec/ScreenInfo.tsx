@@ -26,9 +26,7 @@ export function ScreenInfo({ url, queryParams }: { url?: string; queryParams?: Q
                   <code className="font-mono text-sm font-semibold text-app-accent-text">
                     {q.key}
                   </code>
-                  {q.value && (
-                    <span className="font-mono text-xs text-app-muted">= {q.value}</span>
-                  )}
+                  {q.value && <span className="font-mono text-xs text-app-muted">= {q.value}</span>}
                   {q.description && <span className="text-xs text-app-dim">{q.description}</span>}
                 </div>
               ))}

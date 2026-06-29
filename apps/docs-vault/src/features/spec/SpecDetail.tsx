@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, FlaskConical } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { statuses } from "../../constants";
 import type { Spec } from "../../types";
@@ -8,6 +8,17 @@ import { FlowView } from "../flow";
 import { ScreenInfo } from "./ScreenInfo";
 
 const MONO = "'JetBrains Mono',monospace";
+
+// 対応する test-vault（テスト）アプリのオリジン。dev/preview とも固定ポート。
+const TEST_VAULT_ORIGIN = "http://127.0.0.1:5174";
+
+// spec.id から test-vault のテストケースURL（basename "/test" 配下の /:product/:shortId）を組み立てる。
+const testVaultUrl = (spec: Spec) => {
+  const shortId = spec.id.startsWith(`${spec.productId}-`)
+    ? spec.id.slice(spec.productId.length + 1)
+    : spec.id;
+  return `${TEST_VAULT_ORIGIN}/test/${spec.productId}/${shortId}`;
+};
 
 export type Tab = "content" | "flow";
 
@@ -41,8 +52,7 @@ export function SpecDetail({
       else next.add(index);
       return next;
     });
-  const toggleAll = () =>
-    setOpen(allOpen ? new Set() : new Set(sections.map((_, index) => index)));
+  const toggleAll = () => setOpen(allOpen ? new Set() : new Set(sections.map((_, index) => index)));
 
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}>
@@ -133,6 +143,15 @@ export function SpecDetail({
                 {allOpen ? "すべて畳む" : "すべて展開"}
               </button>
             )}
+            <a
+              href={testVaultUrl(spec)}
+              title="対応するテストを開く"
+              style={{ textDecoration: "none" }}
+              className="inline-flex items-center gap-1 rounded-full border border-app-border bg-app-card px-3 py-1 text-xs font-medium text-app-muted transition-colors hover:text-app-accent-text"
+            >
+              <FlaskConical size={12} />
+              テストを見る
+            </a>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
               <span
                 style={{ width: 7, height: 7, borderRadius: "50%", background: status.color }}

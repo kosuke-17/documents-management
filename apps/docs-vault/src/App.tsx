@@ -12,9 +12,13 @@ const productList = Object.values(products);
 
 export function App() {
   const navigate = useNavigate();
-  // URL からの id 起点ルーティング。/spec/:specId と /spec/:specId/flow を扱う。
-  const match = useMatch("/spec/:specId/*");
-  const routeSpecId = match?.params.specId ?? null;
+  // URL からの id 起点ルーティング。プロダクト名を動的セグメントに持つ
+  // /spec/:productId/:fileId と /spec/:productId/:fileId/flow を扱う。
+  // Spec の内部 id は `${productId}-${fileId}`（loader.ts 参照）なので相互変換する。
+  const match = useMatch("/spec/:productId/:fileId/*");
+  const routeProductId = match?.params.productId ?? null;
+  const routeFileId = match?.params.fileId ?? null;
+  const routeSpecId = routeProductId && routeFileId ? `${routeProductId}-${routeFileId}` : null;
   const activeTab: Tab = match?.params["*"] === "flow" ? "flow" : "content";
 
   // 既定は読み込まれた最初のプロダクト。特定 id を直書きすると、その
@@ -73,11 +77,20 @@ export function App() {
     navigate("/");
   };
 
-  const selectSpec = (id: string) => navigate(`/spec/${id}`);
+  // Spec の内部 id（`${productId}-${fileId}`）から URL パスを生成する。
+  // productId 自体にハイフンを含んでも壊れないよう、長さで前置詞を除去する。
+  const specPath = (spec: Spec) =>
+    `/spec/${spec.productId}/${spec.id.slice(spec.productId.length + 1)}`;
+
+  const selectSpec = (id: string) => {
+    const spec = specs.find((s) => s.id === id);
+    if (spec) navigate(specPath(spec));
+  };
 
   const setActiveTab = (tab: Tab) => {
-    if (!routeSpecId) return;
-    navigate(tab === "flow" ? `/spec/${routeSpecId}/flow` : `/spec/${routeSpecId}`);
+    if (!routeProductId || !routeFileId) return;
+    const base = `/spec/${routeProductId}/${routeFileId}`;
+    navigate(tab === "flow" ? `${base}/flow` : base);
   };
 
   const updateSpec = (updated: Spec) => {
