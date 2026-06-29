@@ -3,28 +3,34 @@ import { GitBranch } from "lucide-react";
 import { nodeTypes } from "../../constants";
 import type { FlowNode, NodeType, Usecase } from "../../types";
 
+export type Orientation = "horizontal" | "vertical";
+
 export const NODE_W = 140;
 export const NODE_H = 56;
 export const COL_GAP = 82;
 export const ROW_GAP = 78;
 export const PAD = 42;
 
-export function layoutNodes(nodes: FlowNode[]) {
+export function layoutNodes(nodes: FlowNode[], orientation: Orientation = "horizontal") {
   if (!nodes.length)
     return {
       positions: {} as Record<string, { cx: number; cy: number }>,
       canvasW: 420,
       canvasH: 220,
     };
-  const maxCol = Math.max(...nodes.map((node) => node.x));
-  const maxRow = Math.max(...nodes.map((node) => node.y));
+  const horizontal = orientation !== "vertical";
+  // 縦向きでは flow の進行軸(node.x)を縦に、枝分かれ(node.y)を横に割り当てる
+  const colOf = (node: FlowNode) => (horizontal ? node.x : node.y);
+  const rowOf = (node: FlowNode) => (horizontal ? node.y : node.x);
+  const maxCol = Math.max(...nodes.map(colOf));
+  const maxRow = Math.max(...nodes.map(rowOf));
   return {
     positions: Object.fromEntries(
       nodes.map((node) => [
         node.id,
         {
-          cx: PAD + node.x * (NODE_W + COL_GAP) + NODE_W / 2,
-          cy: PAD + node.y * (NODE_H + ROW_GAP) + NODE_H / 2,
+          cx: PAD + colOf(node) * (NODE_W + COL_GAP) + NODE_W / 2,
+          cy: PAD + rowOf(node) * (NODE_H + ROW_GAP) + NODE_H / 2,
         },
       ]),
     ) as Record<string, { cx: number; cy: number }>,
@@ -33,10 +39,13 @@ export function layoutNodes(nodes: FlowNode[]) {
   };
 }
 
-function edgePath(x1: number, y1: number, x2: number, y2: number) {
-  const dx = x2 - x1;
-  const c = Math.max(Math.abs(dx) * 0.5, 38);
-  return `M${x1},${y1} C${x1 + c},${y1} ${x2 - c},${y2} ${x2},${y2}`;
+function edgePath(x1: number, y1: number, x2: number, y2: number, horizontal: boolean) {
+  if (horizontal) {
+    const c = Math.max(Math.abs(x2 - x1) * 0.5, 38);
+    return `M${x1},${y1} C${x1 + c},${y1} ${x2 - c},${y2} ${x2},${y2}`;
+  }
+  const c = Math.max(Math.abs(y2 - y1) * 0.5, 38);
+  return `M${x1},${y1} C${x1},${y1 + c} ${x2},${y2 - c} ${x2},${y2}`;
 }
 
 function nodeColors(type: NodeType, selected: boolean) {
@@ -70,6 +79,7 @@ export function FlowCanvas({
   usecase,
   selectedNodeId,
   editMode,
+  orientation = "horizontal",
   onSelectNode,
   onAddEdge,
   onDeleteNode,
@@ -78,15 +88,17 @@ export function FlowCanvas({
   usecase: Usecase;
   selectedNodeId: string | null;
   editMode: boolean;
+  orientation?: Orientation;
   onSelectNode: (id: string | null) => void;
   onAddEdge: (from: string, to: string) => void;
   onDeleteNode: (id: string) => void;
   onDeleteEdge: (id: string) => void;
 }) {
+  const horizontal = orientation !== "vertical";
   const [pendingFrom, setPendingFrom] = useState<string | null>(null);
   const { positions, canvasW, canvasH } = useMemo(
-    () => layoutNodes(usecase.nodes),
-    [usecase.nodes],
+    () => layoutNodes(usecase.nodes, orientation),
+    [usecase.nodes, orientation],
   );
 
   const handleNodeClick = (id: string) => {
@@ -102,7 +114,9 @@ export function FlowCanvas({
     <div className="relative flex-1 overflow-auto bg-transparent">
       <div className="glass sticky left-0 top-0 z-10 flex items-center gap-2 border-b border-app-border px-4 py-2 font-mono text-[0.68rem] text-app-dim">
         <GitBranch size={14} />
-        横に長いフローはスクロールして全体を確認できます
+        {horizontal
+          ? "横に長いフローはスクロールして全体を確認できます"
+          : "縦に長いフローはスクロールして全体を確認できます"}
         {pendingFrom && (
           <span className="ml-2 text-app-accent-text">
             接続元: {usecase.nodes.find((node) => node.id === pendingFrom)?.label}
@@ -134,15 +148,17 @@ export function FlowCanvas({
           const from = positions[edge.from];
           const to = positions[edge.to];
           if (!from || !to) return null;
-          const x1 = from.cx + NODE_W / 2;
-          const x2 = to.cx - NODE_W / 2;
+          const x1 = horizontal ? from.cx + NODE_W / 2 : from.cx;
+          const y1 = horizontal ? from.cy : from.cy + NODE_H / 2;
+          const x2 = horizontal ? to.cx - NODE_W / 2 : to.cx;
+          const y2 = horizontal ? to.cy : to.cy - NODE_H / 2;
           const hi = selectedNodeId === edge.from || selectedNodeId === edge.to;
           const mx = (x1 + x2) / 2;
-          const my = (from.cy + to.cy) / 2;
+          const my = (y1 + y2) / 2;
           return (
             <g key={edge.id}>
               <path
-                d={edgePath(x1, from.cy, x2, to.cy)}
+                d={edgePath(x1, y1, x2, y2, horizontal)}
                 fill="none"
                 stroke={hi ? "var(--accent)" : "var(--text-dim)"}
                 strokeWidth={hi ? 2 : 1.4}

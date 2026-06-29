@@ -1,15 +1,16 @@
 import { useEffect, useState } from "react";
-import { Pencil, Plus } from "lucide-react";
+import { MoveHorizontal, MoveVertical, Pencil, Plus } from "lucide-react";
 import { nodeTypes } from "../../constants";
 import type { FlowNode, NodeType, Spec, Usecase } from "../../types";
 import { cx } from "../../utils/theme";
-import { FlowCanvas } from "./FlowCanvas";
+import { FlowCanvas, type Orientation } from "./FlowCanvas";
 import { NodePanel } from "./NodePanel";
 
 export function FlowView({ spec, updateSpec }: { spec: Spec; updateSpec: (spec: Spec) => void }) {
   const [activeUcId, setActiveUcId] = useState(spec.usecases[0]?.id ?? null);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [editMode, setEditMode] = useState(false);
+  const [orientation, setOrientation] = useState<Orientation>("horizontal");
   const [addLabel, setAddLabel] = useState("");
   const [addType, setAddType] = useState<NodeType>("screen");
   const activeUc = spec.usecases.find((uc) => uc.id === activeUcId) ?? null;
@@ -60,8 +61,26 @@ export function FlowView({ spec, updateSpec }: { spec: Spec; updateSpec: (spec: 
           </button>
         ))}
         <button
+          className="ml-auto inline-flex items-center gap-1 rounded-app-sm border border-app-border px-3 py-1.5 font-mono text-xs text-app-muted"
+          onClick={() =>
+            setOrientation((prev) => (prev === "horizontal" ? "vertical" : "horizontal"))
+          }
+          title={orientation === "horizontal" ? "縦向きに切り替え" : "横向きに切り替え"}
+          aria-label={orientation === "horizontal" ? "縦向きに切り替え" : "横向きに切り替え"}
+        >
+          {orientation === "horizontal" ? (
+            <>
+              <MoveHorizontal size={13} />横
+            </>
+          ) : (
+            <>
+              <MoveVertical size={13} />縦
+            </>
+          )}
+        </button>
+        <button
           className={cx(
-            "ml-auto inline-flex items-center gap-1 rounded-app-sm border px-3 py-1.5 font-mono text-xs",
+            "inline-flex items-center gap-1 rounded-app-sm border px-3 py-1.5 font-mono text-xs",
             editMode
               ? "border-app-accent/50 bg-app-accent-soft text-app-accent-text"
               : "border-app-border text-app-muted",
@@ -109,6 +128,7 @@ export function FlowView({ spec, updateSpec }: { spec: Spec; updateSpec: (spec: 
               usecase={activeUc}
               selectedNodeId={selectedNodeId}
               editMode={editMode}
+              orientation={orientation}
               onSelectNode={setSelectedNodeId}
               onAddEdge={(from, to) =>
                 updateUsecase(activeUc.id, (uc) => ({

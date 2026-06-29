@@ -1,8 +1,74 @@
+import { Tag } from "lucide-react";
+import { useState } from "react";
 import { statuses } from "../../constants";
 import type { Product, ProductId, Spec } from "../../types";
 import { c, inputStyle, listPanelStyle } from "../../ui/glass";
 
 const MONO = "'JetBrains Mono',monospace";
+
+function TagBadge({ tags }: { tags: string[] }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div
+      style={{ position: "relative", display: "inline-flex", flex: "0 0 auto" }}
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
+      <span
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 4,
+          fontSize: 10,
+          fontFamily: MONO,
+          color: c.tagText,
+          background: c.tagBg,
+          padding: "2px 6px",
+          borderRadius: 4,
+          cursor: "default",
+        }}
+      >
+        <Tag size={11} />
+        {tags.length}
+      </span>
+      {open && (
+        <div
+          style={{
+            position: "absolute",
+            bottom: "calc(100% + 6px)",
+            left: 0,
+            zIndex: 10,
+            display: "flex",
+            flexWrap: "wrap",
+            gap: 4,
+            maxWidth: 220,
+            padding: 6,
+            background: "rgba(255,255,255,0.9)",
+            backdropFilter: "blur(12px)",
+            WebkitBackdropFilter: "blur(12px)",
+            border: "1px solid rgba(255,255,255,0.7)",
+            borderRadius: 6,
+            boxShadow: "0 8px 24px rgba(20,20,35,0.15)",
+          }}
+        >
+          {tags.map((t) => (
+            <span
+              key={t}
+              style={{
+                fontSize: 10,
+                fontFamily: MONO,
+                color: c.tagText,
+                whiteSpace: "nowrap",
+              }}
+            >
+              #{t}
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 type Props = {
   products: Product[];
@@ -179,26 +245,8 @@ export function SpecList({
                     flow {spec.usecases.length}
                   </span>
                 )}
+                {spec.tags.length > 0 && <TagBadge tags={spec.tags} />}
               </div>
-              {spec.tags.length > 0 && (
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginTop: 8 }}>
-                  {spec.tags.map((t) => (
-                    <span
-                      key={t}
-                      style={{
-                        fontSize: 10,
-                        fontFamily: MONO,
-                        color: c.tagText,
-                        background: c.tagBg,
-                        padding: "2px 6px",
-                        borderRadius: 4,
-                      }}
-                    >
-                      #{t}
-                    </span>
-                  ))}
-                </div>
-              )}
             </div>
           );
         })}
