@@ -97,6 +97,10 @@ export function App() {
   const taRef = useRef<HTMLTextAreaElement | null>(null);
   const gutRef = useRef<HTMLDivElement | null>(null);
   const scenariosRef = useRef<ScenarioRun[]>(scenarios);
+  // ケースごとのチェック/実行ライブ状態のスナップショット（セッション内で保持し、再選択時に復元）
+  const runStateByCase = useRef<
+    Record<string, { scenarios: ScenarioRun[]; ranIds: Record<string, boolean> }>
+  >({});
   const t1 = useRef<number | undefined>(undefined);
   const t2 = useRef<number | undefined>(undefined);
   const sig = useRef<number | undefined>(undefined);
@@ -137,11 +141,24 @@ export function App() {
 
   const selectCaseObj = (c: TestCase) => {
     clearTimers();
+    // 離脱するケースのチェック/実行状態をスナップショット保存
+    if (selectedId) {
+      runStateByCase.current[selectedId] = { scenarios: scenariosRef.current, ranIds };
+    }
     setSelectedId(c.id);
     setDraftGherkin(c.gherkin);
     setDirty(false);
     setSaved(false);
-    resetRunState(c.gherkin);
+    // 保存済みスナップショットがあれば復元、なければ未チェックで初期化
+    const snap = runStateByCase.current[c.id];
+    if (snap) {
+      setScenariosSynced(snap.scenarios);
+      setRanIds(snap.ranIds);
+      setRunningId(null);
+      setSignature(false);
+    } else {
+      resetRunState(c.gherkin);
+    }
     setGherkinMode("view");
     setEditorFocused(false);
   };

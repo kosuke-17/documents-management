@@ -5,7 +5,6 @@ import type { ProductId, Spec } from "./types";
 import { c, panelStyle, shellStyle } from "./ui/glass";
 import { FirstView, SpecDetail, SpecList } from "./features/spec";
 import type { Tab } from "./features/spec";
-import { TokensView } from "./features/tokens";
 
 type MobileScreen = "list" | "detail";
 
@@ -20,7 +19,6 @@ export function App() {
   const [activeTab, setActiveTab] = useState<Tab>("content");
   const [search, setSearch] = useState("");
   const [activeTag, setActiveTag] = useState<string | null>(null);
-  const [showTokens, setShowTokens] = useState(false);
   const [mobileScreen, setMobileScreen] = useState<MobileScreen>("list");
   const isMobile = useIsMobile();
 
@@ -49,22 +47,13 @@ export function App() {
     setSearch("");
     setActiveTag(null);
     setSelectedSpecId(null);
-    setShowTokens(false);
     setMobileScreen("list");
   };
 
   const selectSpec = (id: string) => {
     setSelectedSpecId(id);
-    setShowTokens(false);
     setActiveTab("content");
     if (isMobile) setMobileScreen("detail");
-  };
-
-  const toggleTokens = () => {
-    const next = !showTokens;
-    setShowTokens(next);
-    if (next) setSelectedSpecId(null);
-    if (isMobile) setMobileScreen(next ? "detail" : "list");
   };
 
   const updateSpec = (updated: Spec) => {
@@ -81,8 +70,6 @@ export function App() {
       specs={filteredSpecs}
       selectedSpecId={selectedSpecId}
       onSelect={selectSpec}
-      showTokens={showTokens}
-      onToggleTokens={toggleTokens}
       isMobile={isMobile}
     />
   );
@@ -104,9 +91,7 @@ export function App() {
   );
 
   const detailContent = (onBack?: () => void) =>
-    showTokens ? (
-      <TokensView />
-    ) : selectedSpec ? (
+    selectedSpec ? (
       <SpecDetail
         spec={selectedSpec}
         activeTab={activeTab}

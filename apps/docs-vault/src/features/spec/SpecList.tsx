@@ -1,4 +1,3 @@
-import { Palette } from "lucide-react";
 import { statuses } from "../../constants";
 import type { Product, ProductId, Spec } from "../../types";
 import { c, inputStyle, listPanelStyle } from "../../ui/glass";
@@ -14,8 +13,6 @@ type Props = {
   specs: Spec[];
   selectedSpecId: string | null;
   onSelect: (id: string) => void;
-  showTokens: boolean;
-  onToggleTokens: () => void;
   isMobile?: boolean;
 };
 
@@ -28,8 +25,6 @@ export function SpecList({
   specs,
   selectedSpecId,
   onSelect,
-  showTokens,
-  onToggleTokens,
   isMobile = false,
 }: Props) {
   return (
@@ -213,36 +208,6 @@ export function SpecList({
           </div>
         )}
       </div>
-
-      {!isMobile && (
-        <div style={{ padding: "8px 12px", borderTop: "1px solid rgba(20,20,35,0.07)" }}>
-          <button
-            onClick={onToggleTokens}
-            style={{
-              width: "100%",
-              background: showTokens ? "rgba(255,255,255,0.85)" : "transparent",
-              border: showTokens
-                ? "1px solid rgba(20,20,35,0.16)"
-                : "1px dashed rgba(20,20,35,0.16)",
-              color: showTokens ? c.ink : c.dim,
-              fontSize: 12,
-              padding: "8px 12px",
-              borderRadius: 8,
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              transition: "all 0.12s",
-            }}
-          >
-            <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <Palette size={14} />
-              Tokens
-            </span>
-            <span style={{ color: c.placeholder }}>T</span>
-          </button>
-        </div>
-      )}
     </div>
   );
 }
