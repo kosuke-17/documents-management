@@ -95,7 +95,14 @@ export function SpecList({
 }: Props) {
   return (
     <div style={listPanelStyle(isMobile)}>
-      <div style={{ padding: "16px 12px 8px", display: "flex", alignItems: "center", gap: 8 }}>
+      <div
+        style={{
+          padding: "16px 12px 8px",
+          display: "flex",
+          alignItems: "center",
+          gap: 8,
+        }}
+      >
         <div
           style={{
             width: 16,
@@ -182,7 +189,14 @@ export function SpecList({
                   gap: 8,
                 }}
               >
-                <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    minWidth: 0,
+                  }}
+                >
                   <span
                     style={{
                       width: 7,
@@ -204,48 +218,18 @@ export function SpecList({
                     {spec.title}
                   </span>
                 </div>
-                <span
+                <div
                   style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
                     fontFamily: MONO,
                     fontSize: 10,
-                    fontWeight: 700,
-                    padding: "1px 6px",
-                    borderRadius: 4,
-                    flex: "0 0 auto",
-                    color: status.color,
-                    background: `${status.color}1F`,
+                    color: c.dim,
                   }}
                 >
-                  {status.label}
-                </span>
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 8,
-                  marginTop: 6,
-                  fontFamily: MONO,
-                  fontSize: 10,
-                  color: c.dim,
-                }}
-              >
-                <span
-                  style={{
-                    minWidth: 0,
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {spec.category}
-                </span>
-                {spec.usecases.length > 0 && (
-                  <span style={{ flex: "0 0 auto", color: c.ink }}>
-                    flow {spec.usecases.length}
-                  </span>
-                )}
-                {spec.tags.length > 0 && <TagBadge tags={spec.tags} />}
+                  {spec.tags.length > 0 && <TagBadge tags={spec.tags} />}
+                </div>
               </div>
             </div>
           );

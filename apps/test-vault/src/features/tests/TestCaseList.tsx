@@ -68,7 +68,11 @@ function TagBadge({ tags }: { tags: string[] }) {
 }
 
 // チェック状態からカードのステータスを導出（完了 / 実行中 / 未実行）
-function caseStatus(c: TestCase): { label: string; color: string; none: boolean } {
+function caseStatus(c: TestCase): {
+  label: string;
+  color: string;
+  none: boolean;
+} {
   const scs = getScenarios(c.gherkin).filter((s) => s.steps.length + s.background.length > 0);
   const total = scs.length;
   const checked = new Set(c.checkedIds ?? []);
@@ -77,7 +81,11 @@ function caseStatus(c: TestCase): { label: string; color: string; none: boolean 
     return { label: "完了", color: scenarioStatusColor("pass"), none: false };
   }
   if (done > 0) {
-    return { label: "実行中", color: scenarioStatusColor("partial"), none: false };
+    return {
+      label: "実行中",
+      color: scenarioStatusColor("partial"),
+      none: false,
+    };
   }
   return { label: "未実行", color: "var(--text-dim)", none: true };
 }
@@ -135,7 +143,14 @@ export function TestCaseList({
         minHeight: 0,
       }}
     >
-      <div style={{ padding: "16px 12px 8px", display: "flex", alignItems: "center", gap: 8 }}>
+      <div
+        style={{
+          padding: "16px 12px 8px",
+          display: "flex",
+          alignItems: "center",
+          gap: 8,
+        }}
+      >
         <div
           style={{
             width: 16,
@@ -162,6 +177,11 @@ export function TestCaseList({
           onChange={(e) => onProduct(e.target.value)}
           style={{ ...inputStyle, cursor: "pointer" }}
         >
+          {/* 別アプリからの直リンク等で、未知の productId が選択されている場合に
+              ラベルが別プロダクトに化けないよう合成オプションを足す。 */}
+          {!products.some((p) => p.id === productId) && (
+            <option value={productId}>{productId}</option>
+          )}
           {products.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}
@@ -223,7 +243,14 @@ export function TestCaseList({
                   gap: 8,
                 }}
               >
-                <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    minWidth: 0,
+                  }}
+                >
                   <span
                     style={{
                       width: 7,
@@ -245,21 +272,15 @@ export function TestCaseList({
                     {c.title}
                   </span>
                 </div>
-                <span style={{ display: "flex", alignItems: "center", gap: 6, flex: "0 0 auto" }}>
+                <span
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 6,
+                    flex: "0 0 auto",
+                  }}
+                >
                   <TagBadge tags={c.tags} />
-                  <span
-                    style={{
-                      fontFamily: "var(--font-mono)",
-                      fontSize: 10,
-                      fontWeight: 700,
-                      padding: "1px 6px",
-                      borderRadius: 4,
-                      color: st.none ? "var(--text-dim)" : col,
-                      background: st.none ? "rgba(20,20,35,0.05)" : col + "1F",
-                    }}
-                  >
-                    {st.label}
-                  </span>
                 </span>
               </div>
             </div>
@@ -272,7 +293,12 @@ export function TestCaseList({
         )}
       </div>
 
-      <div style={{ padding: "8px 12px", borderTop: "1px solid rgba(20,20,35,0.07)" }}>
+      <div
+        style={{
+          padding: "8px 12px",
+          borderTop: "1px solid rgba(20,20,35,0.07)",
+        }}
+      >
         <button
           onClick={onNew}
           style={{

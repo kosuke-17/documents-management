@@ -70,7 +70,7 @@ export function TestCaseDetail(props: Props) {
       <div
         style={{
           padding: "12px 16px 0",
-          borderBottom: "1px solid rgba(20,20,35,0.07)",
+          borderBottom: "1px solid var(--border)",
           background: "var(--bg-card)",
           flex: "0 0 auto",
         }}

@@ -55,7 +55,14 @@ export function SpecDetail({
   const toggleAll = () => setOpen(allOpen ? new Set() : new Set(sections.map((_, index) => index)));
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}>
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        height: "100%",
+        minHeight: 0,
+      }}
+    >
       <div
         style={{
           padding: "12px 16px 0",
@@ -102,7 +109,7 @@ export function SpecDetail({
               whiteSpace: "nowrap",
             }}
           >
-            {spec.category}
+            カテゴリ {spec.category}
           </span>
         </div>
         <div
@@ -154,10 +161,20 @@ export function SpecDetail({
             </a>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
               <span
-                style={{ width: 7, height: 7, borderRadius: "50%", background: status.color }}
+                style={{
+                  width: 7,
+                  height: 7,
+                  borderRadius: "50%",
+                  background: status.color,
+                }}
               />
               <span
-                style={{ fontFamily: MONO, fontSize: 10, fontWeight: 700, color: status.color }}
+                style={{
+                  fontFamily: MONO,
+                  fontSize: 10,
+                  fontWeight: 700,
+                  color: status.color,
+                }}
               >
                 {status.label}
               </span>
@@ -171,7 +188,14 @@ export function SpecDetail({
 
       <div style={{ flex: 1, minHeight: 0, display: "flex" }}>
         {activeTab === "content" ? (
-          <div style={{ flex: 1, minWidth: 0, overflow: "auto", padding: "20px 16px" }}>
+          <div
+            style={{
+              flex: 1,
+              minWidth: 0,
+              overflow: "auto",
+              padding: "20px 16px",
+            }}
+          >
             <ScreenInfo url={spec.url} queryParams={spec.queryParams} />
             <MarkdownView text={spec.content} open={open} onToggle={toggleSection} />
           </div>

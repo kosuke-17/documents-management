@@ -94,34 +94,30 @@ function CheckBox({
       }}
       disabled={disabled}
       title={title}
+      aria-label={label}
       style={{
         flex: "0 0 auto",
         display: "inline-flex",
         alignItems: "center",
-        gap: 5,
-        background: active ? `${CHECKED_COLOR}14` : "transparent",
-        border: `1px solid ${active ? `${CHECKED_COLOR}66` : "rgba(20,20,35,0.18)"}`,
-        color: active ? CHECKED_COLOR : "var(--text-dim)",
-        fontFamily: "var(--font-mono)",
-        fontSize: 11,
-        fontWeight: 600,
-        padding: "2px 9px",
-        borderRadius: 6,
+        justifyContent: "center",
+        background: "transparent",
+        border: "none",
+        padding: 2,
         cursor: disabled ? "default" : "pointer",
         opacity: disabled ? 0.45 : 1,
       }}
     >
       <span
         style={{
-          width: 13,
-          height: 13,
+          width: 15,
+          height: 15,
           flex: "0 0 auto",
           boxSizing: "border-box",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
           borderRadius: 3,
-          fontSize: 10,
+          fontSize: 11,
           lineHeight: 1,
           color: active ? "#FFFFFF" : "transparent",
           background: on ? CHECKED_COLOR : partial ? `${CHECKED_COLOR}80` : "transparent",
@@ -130,7 +126,6 @@ function CheckBox({
       >
         {on ? "✓" : partial ? "–" : ""}
       </span>
-      {label}
     </button>
   );
 }

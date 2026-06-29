@@ -619,15 +619,31 @@ function edgePath(x1, y1, x2, y2) {
 
 function nodeStyle(type, tokens, isSelected) {
   const map = {
-    start: { bg: tokens.nodeStart + "33", border: tokens.nodeStart, text: tokens.nodeStart },
-    end: { bg: tokens.nodeEnd + "33", border: tokens.nodeEnd, text: tokens.nodeEnd },
-    error: { bg: tokens.nodeError + "22", border: tokens.nodeError, text: tokens.nodeError },
+    start: {
+      bg: tokens.nodeStart + "33",
+      border: tokens.nodeStart,
+      text: tokens.nodeStart,
+    },
+    end: {
+      bg: tokens.nodeEnd + "33",
+      border: tokens.nodeEnd,
+      text: tokens.nodeEnd,
+    },
+    error: {
+      bg: tokens.nodeError + "22",
+      border: tokens.nodeError,
+      text: tokens.nodeError,
+    },
     screen: {
       bg: tokens.bgCard,
       border: isSelected ? tokens.accent : tokens.border,
       text: tokens.text,
     },
-    decision: { bg: tokens.accentSoft, border: tokens.accent, text: tokens.accentText },
+    decision: {
+      bg: tokens.accentSoft,
+      border: tokens.accent,
+      text: tokens.accentText,
+    },
   };
   return map[type] || map.screen;
 }
@@ -994,7 +1010,13 @@ function NodePanel({ node, tokens, onUpdate, editMode }) {
         >
           {NODE_TYPES[node.type]?.label}
         </span>
-        <span style={{ fontSize: "0.68rem", color: tokens.textDim, fontFamily: tokens.fontMono }}>
+        <span
+          style={{
+            fontSize: "0.68rem",
+            color: tokens.textDim,
+            fontFamily: tokens.fontMono,
+          }}
+        >
           /{node.id}
         </span>
       </div>
@@ -1027,7 +1049,12 @@ function NodePanel({ node, tokens, onUpdate, editMode }) {
               value={desc}
               onChange={(e) => setDesc(e.target.value)}
               rows={5}
-              style={{ ...inp, marginBottom: "0.65rem", resize: "vertical", lineHeight: "1.5" }}
+              style={{
+                ...inp,
+                marginBottom: "0.65rem",
+                resize: "vertical",
+                lineHeight: "1.5",
+              }}
             />
             <label style={lbl}>画像URL（オプション）</label>
             <input
@@ -1116,7 +1143,10 @@ function FlowView({ spec, tokens, onSpecUpdate }) {
   const selectedNode = activeUc?.nodes.find((n) => n.id === selectedNodeId);
 
   const updateUc = (ucId, fn) =>
-    onSpecUpdate({ ...spec, usecases: spec.usecases.map((u) => (u.id === ucId ? fn(u) : u)) });
+    onSpecUpdate({
+      ...spec,
+      usecases: spec.usecases.map((u) => (u.id === ucId ? fn(u) : u)),
+    });
 
   const handleAddUc = () => {
     if (!newUcTitle.trim()) return;
@@ -1134,7 +1164,10 @@ function FlowView({ spec, tokens, onSpecUpdate }) {
   };
 
   const handleDeleteUc = (ucId) => {
-    const next = { ...spec, usecases: spec.usecases.filter((u) => u.id !== ucId) };
+    const next = {
+      ...spec,
+      usecases: spec.usecases.filter((u) => u.id !== ucId),
+    };
     onSpecUpdate(next);
     if (activeUcId === ucId) setActiveUcId(next.usecases[0]?.id ?? null);
   };
@@ -1173,7 +1206,10 @@ function FlowView({ spec, tokens, onSpecUpdate }) {
   };
 
   const handleDeleteEdge = (eid) => {
-    updateUc(activeUcId, (u) => ({ ...u, edges: u.edges.filter((e) => e.id !== eid) }));
+    updateUc(activeUcId, (u) => ({
+      ...u,
+      edges: u.edges.filter((e) => e.id !== eid),
+    }));
   };
 
   const handleNodeUpdate = (updated) => {
@@ -1202,7 +1238,14 @@ function FlowView({ spec, tokens, onSpecUpdate }) {
   );
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100%", overflow: "hidden" }}>
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        height: "100%",
+        overflow: "hidden",
+      }}
+    >
       {/* UC tab bar */}
       <div
         style={{
@@ -1336,7 +1379,11 @@ function FlowView({ spec, tokens, onSpecUpdate }) {
           }}
         >
           <span
-            style={{ fontSize: "0.68rem", color: tokens.textMuted, fontFamily: tokens.fontMono }}
+            style={{
+              fontSize: "0.68rem",
+              color: tokens.textMuted,
+              fontFamily: tokens.fontMono,
+            }}
           >
             ノード追加:
           </span>
@@ -1389,7 +1436,13 @@ function FlowView({ spec, tokens, onSpecUpdate }) {
           >
             追加
           </button>
-          <span style={{ fontSize: "0.65rem", color: tokens.textDim, fontFamily: tokens.fontMono }}>
+          <span
+            style={{
+              fontSize: "0.65rem",
+              color: tokens.textDim,
+              fontFamily: tokens.fontMono,
+            }}
+          >
             　右下[→]で接続　左上[✕]で削除
           </span>
         </div>
@@ -1453,7 +1506,11 @@ const GHERKIN_KEYWORDS = {
     weight: "700",
   },
   examples: { words: ["Examples:"], color: "#38BDF8", weight: "600" },
-  step: { words: ["Given ", "When ", "Then ", "And ", "But "], color: "#4ADE80", weight: "600" },
+  step: {
+    words: ["Given ", "When ", "Then ", "And ", "But "],
+    color: "#4ADE80",
+    weight: "600",
+  },
   comment: { words: ["#"], color: "#6B7280", weight: "400" },
   tag: { words: ["@"], color: "#FB923C", weight: "400" },
 };
@@ -1563,7 +1620,13 @@ function renderMd(text, tokens) {
               >
                 gherkin
               </span>
-              <span style={{ fontSize: "0.6rem", color: "#6B7280", fontFamily: tokens.fontMono }}>
+              <span
+                style={{
+                  fontSize: "0.6rem",
+                  color: "#6B7280",
+                  fontFamily: tokens.fontMono,
+                }}
+              >
                 受け入れ条件
               </span>
             </div>
@@ -1751,7 +1814,13 @@ function SpecList({ filtered, selectedSpecId, tokens, specs, onSelect }) {
   return (
     <>
       {filtered.length === 0 ? (
-        <div style={{ textAlign: "center", padding: "2.5rem 1rem", color: tokens.textDim }}>
+        <div
+          style={{
+            textAlign: "center",
+            padding: "2.5rem 1rem",
+            color: tokens.textDim,
+          }}
+        >
           <div style={{ fontSize: "1.6rem" }}>◌</div>
           <div style={{ fontSize: "0.78rem", marginTop: "0.4rem" }}>見つかりません</div>
         </div>
@@ -1848,7 +1917,12 @@ function SpecList({ filtered, selectedSpecId, tokens, specs, onSelect }) {
                 </div>
               </div>
               <div
-                style={{ display: "flex", gap: "0.28rem", marginTop: "0.5rem", flexWrap: "wrap" }}
+                style={{
+                  display: "flex",
+                  gap: "0.28rem",
+                  marginTop: "0.5rem",
+                  flexWrap: "wrap",
+                }}
               >
                 {spec.tags.map((t) => (
                   <span
@@ -1977,7 +2051,14 @@ function SpecDetail({ spec, tokens, activeTab, setActiveTab, updateSpec, onClose
           {renderMd(spec.content, tokens)}
         </div>
       ) : (
-        <div style={{ flex: 1, overflow: "hidden", display: "flex", flexDirection: "column" }}>
+        <div
+          style={{
+            flex: 1,
+            overflow: "hidden",
+            display: "flex",
+            flexDirection: "column",
+          }}
+        >
           <FlowView spec={spec} tokens={tokens} onSpecUpdate={updateSpec} />
         </div>
       )}
@@ -2125,7 +2206,13 @@ export default function SpecManager() {
             >
               SpecVault
             </div>
-            <div style={{ fontSize: "0.78rem", color: tokens.accentText, fontWeight: "600" }}>
+            <div
+              style={{
+                fontSize: "0.78rem",
+                color: tokens.accentText,
+                fontWeight: "600",
+              }}
+            >
               {mobileScreen === "detail" && selectedSpec ? selectedSpec.title : product.name}
             </div>
           </div>
@@ -2175,10 +2262,24 @@ export default function SpecManager() {
         </div>
 
         {/* Mobile screens */}
-        <div style={{ flex: 1, overflow: "hidden", display: "flex", flexDirection: "column" }}>
+        <div
+          style={{
+            flex: 1,
+            overflow: "hidden",
+            display: "flex",
+            flexDirection: "column",
+          }}
+        >
           {/* LIST screen */}
           {mobileScreen === "list" && (
-            <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
+            <div
+              style={{
+                flex: 1,
+                display: "flex",
+                flexDirection: "column",
+                overflow: "hidden",
+              }}
+            >
               {/* Search + tags */}
               <div
                 style={{
@@ -2196,7 +2297,12 @@ export default function SpecManager() {
                   onBlur={(e) => (e.target.style.borderColor = tokens.border)}
                 />
                 <div
-                  style={{ display: "flex", gap: "0.35rem", marginTop: "0.5rem", flexWrap: "wrap" }}
+                  style={{
+                    display: "flex",
+                    gap: "0.35rem",
+                    marginTop: "0.5rem",
+                    flexWrap: "wrap",
+                  }}
                 >
                   {tagBtn(!activeTag, "すべて", () => setActiveTag(null))}
                   {allTags.map((t) =>
@@ -2270,7 +2376,12 @@ export default function SpecManager() {
           flexDirection: "column",
         }}
       >
-        <div style={{ padding: "1rem 0.9rem 0.8rem", borderBottom: `1px solid ${tokens.border}` }}>
+        <div
+          style={{
+            padding: "1rem 0.9rem 0.8rem",
+            borderBottom: `1px solid ${tokens.border}`,
+          }}
+        >
           <div
             style={{
               fontSize: "0.6rem",
@@ -2282,7 +2393,13 @@ export default function SpecManager() {
           >
             SpecVault
           </div>
-          <div style={{ fontSize: "0.7rem", color: tokens.textDim, marginTop: "0.1rem" }}>
+          <div
+            style={{
+              fontSize: "0.7rem",
+              color: tokens.textDim,
+              marginTop: "0.1rem",
+            }}
+          >
             仕様書管理
           </div>
         </div>
@@ -2323,7 +2440,10 @@ export default function SpecManager() {
                 }}
               >
                 <span
-                  style={{ fontSize: "0.9rem", filter: isA ? "none" : "grayscale(1) opacity(0.4)" }}
+                  style={{
+                    fontSize: "0.9rem",
+                    filter: isA ? "none" : "grayscale(1) opacity(0.4)",
+                  }}
                 >
                   {p.icon}
                 </span>
@@ -2344,7 +2464,12 @@ export default function SpecManager() {
             );
           })}
         </div>
-        <div style={{ padding: "0.55rem", borderTop: `1px solid ${tokens.border}` }}>
+        <div
+          style={{
+            padding: "0.55rem",
+            borderTop: `1px solid ${tokens.border}`,
+          }}
+        >
           <button
             onClick={() => {
               setShowTokens(!showTokens);
@@ -2397,7 +2522,13 @@ export default function SpecManager() {
           >
             <span style={{ fontSize: "1rem" }}>{product.icon}</span>
             <div>
-              <div style={{ fontSize: "0.88rem", fontWeight: "600", color: tokens.accentText }}>
+              <div
+                style={{
+                  fontSize: "0.88rem",
+                  fontWeight: "600",
+                  color: tokens.accentText,
+                }}
+              >
                 {product.name}
               </div>
               <div style={{ fontSize: "0.65rem", color: tokens.textMuted }}>
@@ -2413,7 +2544,14 @@ export default function SpecManager() {
             onFocus={(e) => (e.target.style.borderColor = tokens.accent)}
             onBlur={(e) => (e.target.style.borderColor = tokens.border)}
           />
-          <div style={{ display: "flex", gap: "0.3rem", marginTop: "0.45rem", flexWrap: "wrap" }}>
+          <div
+            style={{
+              display: "flex",
+              gap: "0.3rem",
+              marginTop: "0.45rem",
+              flexWrap: "wrap",
+            }}
+          >
             {tagBtn(!activeTag, "すべて", () => setActiveTag(null))}
             {allTags.map((t) =>
               tagBtn(activeTag === t, "#" + t, () => setActiveTag(activeTag === t ? null : t)),
@@ -2458,7 +2596,13 @@ export default function SpecManager() {
               >
                 Design Tokens — {product.name}
               </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.5rem" }}>
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "1fr 1fr",
+                  gap: "0.5rem",
+                }}
+              >
                 {Object.entries(tokens).map(([k, v]) => (
                   <div
                     key={k}
@@ -2479,7 +2623,13 @@ export default function SpecManager() {
                     >
                       {k}
                     </div>
-                    <div style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "0.35rem",
+                      }}
+                    >
                       {v.startsWith("#") && (
                         <div
                           style={{

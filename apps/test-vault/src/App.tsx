@@ -124,11 +124,15 @@ export function App() {
         ) ?? null)
       : null;
   const selectedId = current?.id ?? null;
-  const productId =
-    current?.productId ??
-    (products.some((p) => p.id === urlProduct) ? urlProduct : defaultProductId);
+  // URL がプロダクトを指す場合は（test-vault に存在しなくても）それを採用する。
+  // 存在しない productId へ無関係な既定プロダクトでフォールバックすると、
+  // 別アプリ（docs-vault）からの直リンクが誤ったプロダクトを表示してしまう。
+  const productId = current?.productId ?? urlProduct ?? defaultProductId;
+  // 特定のテストケースを指すディープリンクなのに解決できなかった場合。
+  // （対応 testcase 未作成 / プロダクト自体が test-vault に無い等）
+  const notFound = Boolean(urlProduct && urlShortId && !current);
   const activeTab: Tab = urlTab === "history" ? "history" : "gherkin";
-  const mobileScreen: "list" | "detail" = selectedId ? "detail" : "list";
+  const mobileScreen: "list" | "detail" = selectedId || notFound ? "detail" : "list";
 
   const taRef = useRef<HTMLTextAreaElement | null>(null);
   const gutRef = useRef<HTMLDivElement | null>(null);
@@ -424,6 +428,32 @@ export function App() {
     </div>
   );
 
+  // 解決できないディープリンク向けの明示的な not-found 表示。
+  // 無関係なプロダクトを表示する代わりに、要求された対象を提示する。
+  const notFoundState = (
+    <div
+      style={{
+        flex: 1,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 4,
+        padding: 24,
+        textAlign: "center",
+      }}
+    >
+      <div style={{ fontSize: 15, color: "var(--text)", fontWeight: 600 }}>
+        テストケースが見つかりません
+      </div>
+      <div style={{ fontSize: 13, color: "var(--text-dim)" }}>
+        「{urlProduct}/{urlShortId}」に対応するテストケースは未作成です
+      </div>
+    </div>
+  );
+
+  const detailPane = detail ?? (notFound ? notFoundState : emptyState);
+
   if (isMobile) {
     return (
       <div
@@ -439,7 +469,7 @@ export function App() {
           list
         ) : (
           <div className="glass" style={panelStyle}>
-            {detail ?? emptyState}
+            {detailPane}
           </div>
         )}
       </div>
@@ -460,7 +490,7 @@ export function App() {
     >
       {list}
       <div className="glass" style={panelStyle}>
-        {detail ?? emptyState}
+        {detailPane}
       </div>
     </div>
   );
