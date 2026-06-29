@@ -3,6 +3,7 @@ import { MoveHorizontal, MoveVertical, Pencil, Plus } from "lucide-react";
 import { nodeTypes } from "../../constants";
 import type { FlowNode, NodeType, Spec, Usecase } from "../../types";
 import { cx } from "../../utils/theme";
+import { usePersistedState } from "../../hooks/usePersistedState";
 import { FlowCanvas, type Orientation } from "./FlowCanvas";
 import { NodePanel } from "./NodePanel";
 
@@ -10,7 +11,10 @@ export function FlowView({ spec, updateSpec }: { spec: Spec; updateSpec: (spec: 
   const [activeUcId, setActiveUcId] = useState(spec.usecases[0]?.id ?? null);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [editMode, setEditMode] = useState(false);
-  const [orientation, setOrientation] = useState<Orientation>("horizontal");
+  const [orientation, setOrientation] = usePersistedState<Orientation>(
+    "docs-vault:flowOrientation",
+    "horizontal",
+  );
   const [addLabel, setAddLabel] = useState("");
   const [addType, setAddType] = useState<NodeType>("screen");
   const activeUc = spec.usecases.find((uc) => uc.id === activeUcId) ?? null;

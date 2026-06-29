@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { products, specs as initialSpecs } from "./loader";
 import { useIsMobile } from "./hooks/useIsMobile";
+import { usePersistedState } from "./hooks/usePersistedState";
 import type { ProductId, Spec } from "./types";
 import { c, panelStyle, shellStyle } from "./ui/glass";
 import { FirstView, SpecDetail, SpecList } from "./features/spec";
@@ -13,7 +14,14 @@ const productList = Object.values(products);
 export function App() {
   // 既定は読み込まれた最初のプロダクト。特定 id を直書きすると、その
   // プロダクトが未同梱の環境（公開リポジトリのデモ等）で参照エラーになる。
-  const [activeProductId, setActiveProductId] = useState<ProductId>(productList[0]?.id ?? "aurora");
+  // 選択中プロダクトはユーザー設定として localStorage に保存する。
+  const fallbackProductId = productList[0]?.id ?? "aurora";
+  const [storedProductId, setActiveProductId] = usePersistedState<ProductId>(
+    "docs-vault:activeProductId",
+    fallbackProductId,
+  );
+  // 保存済み id が現環境に存在しない場合はフォールバックする。
+  const activeProductId = products[storedProductId] ? storedProductId : fallbackProductId;
   const [specs, setSpecs] = useState<Spec[]>(initialSpecs);
   const [selectedSpecId, setSelectedSpecId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>("content");
