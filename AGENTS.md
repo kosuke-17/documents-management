@@ -15,6 +15,17 @@ Docs are local at `node_modules/vite-plus/docs` or online at https://viteplus.de
 
 <!--VITE PLUS END-->
 
+## Design System (Single Source of Truth)
+
+Design tokens live in **one** place: the shared workspace package
+`packages/design-system` (`@specvault/design-system`). There is no per-product
+theming — `ProductTokens` / `product.tokens` / `themeStyle()` were removed. Both
+apps (`docs-vault`, `test-vault`) consume the same package and render in one
+light-glass theme. Components reference tokens via Tailwind `app-*` classes or
+CSS variables (`var(--*)`), never raw color codes. To change the design, edit
+`packages/design-system/src/tokens.ts` and `theme.css` `:root` with the same
+values. See `apps/docs-vault/DESIGN.md` and `docs/design-system-migration.md`.
+
 ## SpecVault App References
 
 The SpecVault app (`apps/docs-vault`) has the following documentation:

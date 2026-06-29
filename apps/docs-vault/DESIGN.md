@@ -1,155 +1,106 @@
 # DESIGN.md — SpecVault デザイン仕様書
 
+## 0. 単一デザインシステム（最重要）
+
+SpecVault のデザイントークンは **root の共有ワークスペース package
+`@specvault/design-system` が唯一の正（Single Source of Truth）** である。
+
+- **プロダクトごとに別テーマを当てる仕組みは廃止された。** 旧来の
+  `ProductTokens` / `product.tokens` / `themeStyle()` は存在しない。
+- docs-vault・test-vault は同じ package を参照し、**同一のライトグラス調**で描画される。
+- 値を変えたいときは `packages/design-system/` を編集する。アプリ側のコンポーネントは
+  トークンのキー（CSS 変数 / Tailwind `app-*` クラス）だけを参照し、具体的な値を持たない。
+
+```
+packages/design-system/
+  src/tokens.ts    … DesignTokens 型 + 実値（ライトグラス）         ← 値の正
+  src/theme.css    … :root 変数 + フォント + body 背景 + .glass 等   ← 実行時の正
+  src/preset.ts    … Tailwind preset（app.* → var(--*)）
+  src/semantic.ts  … 意味の固定色（status / Gherkin keyword）
+  src/index.ts     … barrel（tokens / semantic / cx）
+```
+
+> `tokens.ts` と `theme.css` の `:root` は同じ値を二重に持つ（TS から参照する用と
+> 実行時 CSS 用）。**片方を変えたら必ずもう片方も合わせること。**
+
+---
+
 ## 1. デザイン原則
 
 SpecVaultは「**仕事の道具**」である。毎日使う開発者・PMが、素早く・正確に仕様書へたどり着けることを最優先とする。
 
-| 原則                 | 意味                                                                         |
-| -------------------- | ---------------------------------------------------------------------------- |
-| **Speed first**      | 装飾より操作速度。不要なアニメーション・インタラクションは入れない           |
-| **Context-aware**    | プロダクトのコンテキストに合わせてUIが変わる。汎用的な「白いツール」にしない |
-| **Readable density** | 情報を詰め込みすぎず、かつスクロール量も最小に。適切な情報密度を保つ         |
-| **Token-driven**     | 色・フォント・角丸はすべてトークン経由。直書きのカラーコードは禁止           |
+| 原則                 | 意味                                                                            |
+| -------------------- | ------------------------------------------------------------------------------- |
+| **Speed first**      | 装飾より操作速度。不要なアニメーション・インタラクションは入れない              |
+| **One system**       | 全プロダクト・全アプリで単一のデザインシステムを共有する（テーマ分岐をしない）  |
+| **Readable density** | 情報を詰め込みすぎず、かつスクロール量も最小に。適切な情報密度を保つ            |
+| **Token-driven**     | 色・フォント・角丸はすべてトークン（CSS 変数 / `app-*` クラス）経由。直書き禁止 |
 
 ---
 
 ## 2. デザイントークン体系
 
-### 2-1. トークン構造
+### 2-1. 値の流れ
 
-各プロダクトは独立したトークンセットを持つ。UIコンポーネントはトークンのキー名のみを参照し、具体的な値を直接持たない。
-
-```
-PRODUCTS[productId].tokens[tokenKey]
-```
-
-### 2-2. トークン一覧
-
-#### カラートークン
-
-| トークンキー | 用途                                                   | 変更可否                 |
-| ------------ | ------------------------------------------------------ | ------------------------ |
-| `bg`         | ページ最背面の背景色                                   | ✓                        |
-| `bgSurface`  | サイドバー・ヘッダー等の浮き上がった面                 | ✓                        |
-| `bgCard`     | カード・パネルの背景                                   | ✓                        |
-| `border`     | 区切り線・枠線                                         | ✓                        |
-| `accent`     | ブランドカラー。選択状態・インタラクティブ要素に使用   | ✓                        |
-| `accentSoft` | accentの透過版（約13%不透明度）。選択背景・hover背景   | accent + "22" で自動生成 |
-| `accentText` | テキストに使うアクセント色（accentより明るい場合あり） | ✓                        |
-| `text`       | 主要テキスト色                                         | ✓                        |
-| `textMuted`  | 補助テキスト・ラベル                                   | ✓                        |
-| `textDim`    | 最も存在感を抑えたテキスト（日付・ID等）               | ✓                        |
-| `tagBg`      | タグ・バッジの背景                                     | ✓                        |
-| `tagText`    | タグ・バッジのテキスト                                 | ✓                        |
-| `nodeStart`  | フロー図：開始ノードの色                               | ✓                        |
-| `nodeEnd`    | フロー図：ゴールノードの色                             | ✓                        |
-| `nodeError`  | フロー図：エラーノードの色                             | ✓                        |
-
-#### シャドウトークン
-
-| トークンキー | 用途                                 |
-| ------------ | ------------------------------------ |
-| `shadow`     | 選択状態のカードに付与するbox-shadow |
-
-#### スペーシング・形状トークン
-
-| トークンキー | 用途                                   |
-| ------------ | -------------------------------------- |
-| `radius`     | カード等の大きな要素の角丸             |
-| `radiusSm`   | ボタン・インプット等の小さな要素の角丸 |
-
-#### タイポグラフィトークン
-
-| トークンキー  | 用途                                         |
-| ------------- | -------------------------------------------- |
-| `fontDisplay` | 見出し・本文・UIラベル用フォント             |
-| `fontMono`    | コード・メタ情報（ID・日付・タグ）用フォント |
-
-### 2-3. プロダクト別トークン値
-
-#### Aurora（ミニマルBtoCアプリ）
+値は次の 4 段で配線される。アプリ側はキー名だけを参照する。
 
 ```
-コンセプト: コードエディタに近い落ち着いたダークテーマ。紫をアクセントに使い、
-           クリエイティブなプロダクトらしさを演出。
+tokens.ts（実値）
+  └─ theme.css :root が --bg / --accent … を定義
+       └─ preset.ts が app.bg = var(--bg) … を Tailwind に登録
+            └─ コンポーネントが bg-app-bg / text-app-accent / var(--bg) を参照
 ```
 
-| トークン    | 値                          |
-| ----------- | --------------------------- |
-| bg          | #0A0A0F                     |
-| bgSurface   | #13131A                     |
-| bgCard      | #1C1C28                     |
-| border      | #2A2A3D                     |
-| accent      | #A78BFA                     |
-| accentText  | #C4B5FD                     |
-| text        | #F0EEFF                     |
-| textMuted   | #8882AA                     |
-| textDim     | #4A4770                     |
-| radius      | 16px                        |
-| radiusSm    | 8px                         |
-| fontDisplay | 'Inter', sans-serif         |
-| fontMono    | 'JetBrains Mono', monospace |
-| tagBg       | #2A2040                     |
-| tagText     | #C4B5FD                     |
-| nodeStart   | #A78BFA                     |
-| nodeEnd     | #22c55e                     |
-| nodeError   | #ef4444                     |
+プロダクトを切り替えても CSS 変数は差し替わらない（テーマは 1 つだけ）。
 
-#### Forge（開発者向けCLIツール）
+### 2-2. トークン一覧（canonical = ライトグラス）
 
-```
-コンセプト: GitHub・ターミナルを想起させるダークテーマ。
-           フォントもモノスペースに統一し、エンジニアの親しみやすさを最優先。
-```
+| トークンキー  | CSS 変数         | 値                               | 用途                                          |
+| ------------- | ---------------- | -------------------------------- | --------------------------------------------- |
+| `bg`          | `--bg`           | `#E9ECF1`                        | ページ最背面の基調色（body はグラデーション） |
+| `bgSurface`   | `--bg-surface`   | `rgba(255,255,255,0.72)`         | サイドバー・ヘッダー等の浮き面（glass）       |
+| `bgCard`      | `--bg-card`      | `rgba(255,255,255,0.5)`          | カード・パネル背景（glass-card）              |
+| `border`      | `--border`       | `rgba(20,20,35,0.10)`            | 区切り線・枠線（ヘアライン）                  |
+| `accent`      | `--accent`       | `#2A2A33`                        | アクセント（モノクロのインク）                |
+| `accentSoft`  | `--accent-soft`  | `rgba(20,20,35,0.08)`            | 選択・hover の淡い背景                        |
+| `accentText`  | `--accent-text`  | `#1A1A22`                        | アクセントのテキスト色                        |
+| `text`        | `--text`         | `#1A1A22`                        | 主要テキスト                                  |
+| `textMuted`   | `--text-muted`   | `#52525E`                        | 補助テキスト・ラベル                          |
+| `textDim`     | `--text-dim`     | `#71717A`                        | 最も存在感を抑えたテキスト（日付・ID）        |
+| `tagBg`       | `--tag-bg`       | `rgba(20,20,35,0.06)`            | タグ・バッジ背景                              |
+| `tagText`     | `--tag-text`     | `#3A3A44`                        | タグ・バッジテキスト                          |
+| `nodeStart`   | `--node-start`   | `#2A2A33`                        | フロー図：開始ノード                          |
+| `nodeEnd`     | `--node-end`     | `#16A34A`                        | フロー図：ゴールノード                        |
+| `nodeError`   | `--node-error`   | `#DC2626`                        | フロー図：エラーノード                        |
+| `radius`      | `--radius`       | `14px`                           | 大きな要素の角丸                              |
+| `radiusSm`    | `--radius-sm`    | `8px`                            | ボタン・インプット等の角丸                    |
+| `fontDisplay` | `--font-display` | `"Inter", sans-serif`            | 見出し・本文・UI ラベル                       |
+| `fontMono`    | `--font-mono`    | `"JetBrains Mono", monospace`    | コード・メタ情報（ID・日付・タグ）            |
+| `shadow`      | `--shadow`       | `0 4px 24px rgba(20,20,35,0.08)` | 浮遊要素の box-shadow                         |
 
-| トークン    | 値                          |
-| ----------- | --------------------------- |
-| bg          | #0D1117                     |
-| bgSurface   | #161B22                     |
-| bgCard      | #21262D                     |
-| border      | #30363D                     |
-| accent      | #3FB950                     |
-| accentText  | #56D364                     |
-| text        | #E6EDF3                     |
-| textMuted   | #8B949E                     |
-| textDim     | #3D444D                     |
-| radius      | 6px                         |
-| radiusSm    | 4px                         |
-| fontDisplay | 'JetBrains Mono', monospace |
-| fontMono    | 'JetBrains Mono', monospace |
-| tagBg       | #1C3A24                     |
-| tagText     | #56D364                     |
-| nodeStart   | #3FB950                     |
-| nodeEnd     | #3FB950                     |
-| nodeError   | #f85149                     |
+### 2-3. 意味の固定色（テーマ非依存）
 
-#### Lumis（エンタープライズSaaS）
+`semantic.ts` に集約。テーマに追従させず「記号」として一定に保つ。
 
-```
-コンセプト: IBM Carbon・Salesforceに近いライトテーマ。
-           信頼・堅牢さを表現するため、余白・角丸・フォントウェイトは控えめに。
-```
+- Spec ステータス：`approved #16A34A` / `review #D97706` / `draft #94A3B8`
+- テスト実行ステータス（test-vault）：`pass` / `fail` / `partial` / `pending` / `running` ほか
+- Gherkin キーワード（test-vault の実行ビュー）：`Given #2F8F5B` / `When #3B6FA8` / `Then #8A6D2E` …
 
-| トークン    | 値                          |
-| ----------- | --------------------------- |
-| bg          | #F8FAFC                     |
-| bgSurface   | #FFFFFF                     |
-| bgCard      | #FFFFFF                     |
-| border      | #E2E8F0                     |
-| accent      | #0F62FE                     |
-| accentText  | #0043CE                     |
-| text        | #0F172A                     |
-| textMuted   | #64748B                     |
-| textDim     | #CBD5E1                     |
-| radius      | 4px                         |
-| radiusSm    | 2px                         |
-| fontDisplay | 'Inter', sans-serif         |
-| fontMono    | 'JetBrains Mono', monospace |
-| tagBg       | #EFF6FF                     |
-| tagText     | #1D4ED8                     |
-| nodeStart   | #0F62FE                     |
-| nodeEnd     | #22c55e                     |
-| nodeError   | #da1e28                     |
+> docs-vault の Markdown 内 Gherkin ブロックは、別途**専用のダークコードパネル**
+> （背景 `#0F0D1A` ほか）で描画する。これは仕様書ツールとしての可読性を優先した
+> 意図的な固定スタイルで、ライトグラスのテーマには追従しない。
+
+### 2-4. ライトグラス（glass utility）
+
+`theme.css` に共有ユーティリティを定義。半透明面 + `backdrop-filter` で背面の
+body グラデーションを透かす。
+
+| クラス        | 用途                                      | 効果                                          |
+| ------------- | ----------------------------------------- | --------------------------------------------- |
+| `.glass`      | 構造パネル（サイドバー/ヘッダー/詳細）    | `bg: var(--bg-surface)` + blur(16px) saturate |
+| `.glass-card` | 浮遊カード（検索ボックス/モバイルカード） | `bg: var(--bg-card)` + blur(10px) + shadow    |
+
+全画面コンテナは `bg-transparent` にして body グラデーションを見せる。
 
 ---
 
@@ -170,9 +121,8 @@ PRODUCTS[productId].tokens[tokenKey]
 
 ### ルール
 
-- UI上の数値・ID・日付・タグは **fontMono** で表示する
+- UI上の数値・ID・日付・タグは **fontMono**（`font-mono`）で表示する
 - 見出しと本文の行間は `lineHeight: 1.3〜1.7` の範囲で調整
-- フォントサイズは `rem` 単位で指定。`px` 直書きは禁止
 
 ---
 
@@ -180,130 +130,90 @@ PRODUCTS[productId].tokens[tokenKey]
 
 ### 4-1. サイドバー（プロダクトナビ）
 
-- 幅：195px（固定）
-- プロダクトボタン：アクティブ時に `accentSoft` 背景 + `accent` ボーダー
-- 非アクティブのプロダクトアイコン：`grayscale(1) opacity(0.4)` でグレーアウト
-- フッター：Tokens トグルボタン
+- 開閉式：開 `w-56` / 閉 `w-14`（`transition-[width]`）。`.glass` を適用
+- プロダクトは `<select>` で切替（テーマは変わらず、表示する Spec のグルーピングのみ）
+- フッター：Tokens トグル（`TokensView` を表示）
 
 ### 4-2. 仕様書カード
 
-- 背景：通常 `bgCard`、選択時 `accentSoft`
-- ボーダー：通常 `border`、選択時 `accent + "66"`
-- ステータスドット：5×5px の円。色は STATUS マップから取得
-- タグ：pill型（`borderRadius: 999px`）、`tagBg` / `tagText` トークン使用
-- ユースケース数：`🔀 N` 形式。accentカラーで表示
+- 背景：通常はリスト項目（hover で `bg-app-card`）、モバイルカードは `.glass-card`
+- 選択時：`bg-app-accent-soft` + `border-app-accent` 系 + `shadow-active`
+- ステータスドット：円。色は `semantic.ts` の Spec ステータス色
+- タグ：pill 型（`rounded-full`）、`bg-app-tag` / `text-app-tag-text`
 
 ### 4-3. フロー図ノード
 
-#### 形状ルール
+| タイプ      | 形状                  | 補足                 |
+| ----------- | --------------------- | -------------------- |
+| start / end | 大きな角丸（rx: 28）  | 丸みで「境界」を表現 |
+| screen      | 角丸矩形（rx: 8）     | 標準的な画面         |
+| decision    | ひし形（SVG polygon） | 分岐の視覚的区別     |
+| error       | 角丸矩形（rx: 8）     | 色でエラーを表現     |
 
-| タイプ      | 形状                       | 補足                 |
-| ----------- | -------------------------- | -------------------- |
-| start / end | 大きな角丸（radius: 28px） | 丸みで「境界」を表現 |
-| screen      | 角丸矩形（radius: 8px）    | 標準的な画面         |
-| decision    | ひし形（SVG polygon）      | 分岐の視覚的区別     |
-| error       | 角丸矩形（radius: 8px）    | 色でエラーを表現     |
+サイズ：`NODE_W=140` / `NODE_H=56` / `COL_GAP=82` / `ROW_GAP=78` / `PAD=42`
 
-#### サイズ
+色は SVG 内で CSS 変数を直接参照する（例：`fill="var(--node-start)"`、
+`color-mix(in srgb, var(--node-end) 22%, transparent)`）。エッジはベジェ曲線、
+矢印は SVG `<marker>`。選択ノード接続時は `var(--accent)` でハイライト。
 
-```
-NODE_W = 140px
-NODE_H = 56px
-COL_GAP = 100px（列間隔）
-ROW_GAP = 80px（行間隔）
-CANVAS_PAD = 40px（外周余白）
-```
+### 4-4. Gherkin ブロック（docs-vault Markdown）
 
-#### エッジ
-
-- ベジェ曲線（cubic-bezier）
-- 矢印マーカー：SVG `<marker>` で定義
-- 通常時：`textDim` 色、opacity 0.45
-- ハイライト時（選択ノードに接続）：`accent` 色、opacity 1.0、strokeWidth 2
-
-### 4-4. Gherkinブロック
-
-通常のコードブロックとは別扱いで、専用の背景・ヘッダーバッジを表示する。
+テーマ非依存の固定スタイル（2-3 参照）。
 
 ```
-背景色:     #0F0D1A（プロダクトテーマに依存しない固定値）
-ボーダー:   #3B2F6A
-ヘッダー背景: #1E1B2E
-バッジ背景: #7C3AED33
-バッジボーダー: #7C3AED66
-バッジテキスト: #C4B5FD
+背景:       #0F0D1A     ボーダー: #3B2F6A
+ヘッダー背景: #1E1B2E    バッジ: #7C3AED33 / #7C3AED66 / #C4B5FD
 ```
 
-キーワードカラー（固定値。プロダクトテーマに依存しない）：
-| キーワード | 色 |
-|-----------|-----|
-| Feature: | #E879F9 |
-| Scenario: / Scenario Outline: / Background: | #38BDF8 |
-| Examples: | #38BDF8 |
-| Given / When / Then / And / But | #4ADE80 |
-| @tag | #FB923C |
-| # コメント | #6B7280 |
-| \| テーブル行 | #94A3B8 |
+キーワード色（固定）：`Feature: #E879F9` / `Scenario(系) #38BDF8` /
+`Given|When|Then|And|But #4ADE80` / `@tag #FB923C` / `# コメント #6B7280` /
+`| テーブル #94A3B8`
 
 ---
 
 ## 5. レイアウトシステム
 
-### PC（768px以上）：3ペインレイアウト
+### PC（768px以上）：サイドバー + メイン
 
 ```
-┌──────────┬───────────────────┬────────────────────┐
-│          │                   │                    │
-│サイドバー │  仕様書一覧       │  詳細パネル        │
-│ 195px    │  290px or 100%   │  flex: 1           │
-│          │                   │                    │
-└──────────┴───────────────────┴────────────────────┘
+┌──────────┬───────────────────────────────┐
+│サイドバー │  メイン                        │
+│ w-56/w-14│  FirstView / SpecDetail /      │
+│ (glass)  │  TokensView                    │
+└──────────┴───────────────────────────────┘
 ```
-
-- 詳細パネル未表示時：一覧が `width: 100%` に拡張
-- 詳細パネル表示時：一覧が `width: 290px` に縮小（transition: 0.22s ease）
 
 ### スマホ（768px未満）：スタック型ナビゲーション
 
-```
-┌────────────────────────┐
-│  トップバー             │
-│  ← SpecVault Aurora    │  ← 戻るボタン / プロダクト名
-├────────────────────────┤
-│                        │
-│  list  or  detail      │  ← 1画面ずつ表示
-│                        │
-└────────────────────────┘
-```
-
-- `useIsMobile()` フックで `window.innerWidth < 768` を検知
-- リサイズ時リアルタイム対応
+- `useIsMobile()` で `window.innerWidth < 768` を検知、リサイズ追従
+- トップバー（`.glass`）＋ list / detail を 1 画面ずつ表示
 
 ---
 
 ## 6. アニメーション・トランジション
 
-| 対象                  | プロパティ | 値         | 備考                 |
-| --------------------- | ---------- | ---------- | -------------------- |
-| 仕様書一覧の幅変化    | transition | 0.22s ease | 詳細パネル開閉時     |
-| ページ背景・文字色    | transition | 0.3s       | プロダクト切り替え時 |
-| ボタン・カードのhover | transition | all 0.12s  | 全般                 |
+| 対象                  | プロパティ | 値      | 備考   |
+| --------------------- | ---------- | ------- | ------ |
+| サイドバー幅          | transition | 0.2s    | 開閉時 |
+| ページ背景・文字色    | transition | 0.3s    | 全般   |
+| ボタン・カードのhover | transition | 〜0.12s | 全般   |
 
-**禁止事項：**
-
-- 情報の読み取りを妨げるアニメーション
-- 500ms を超える遷移
-- `cubic-bezier` の過度なバウンス
+**禁止事項：** 読み取りを妨げるアニメーション / 500ms を超える遷移 / 過度なバウンス
 
 ---
 
-## 7. 今後プロダクトを追加する際のチェックリスト
+## 7. プロダクト追加・デザイン変更の手順
 
-新しいプロダクトを `PRODUCTS` オブジェクトに追加する際は以下を確認する。
+### プロダクトを追加する（= Spec のグルーピングを増やすだけ）
 
-- [ ] `id`・`name`・`description`・`icon` を定義した
-- [ ] 全トークンキーに値を設定した（漏れがあると参照エラーになる）
-- [ ] `accentSoft` は `accent + "22"` で自動生成されるため個別定義不要
-- [ ] `nodeEnd` のゴール色は他プロダクトと統一してもよい（グリーン系推奨）
-- [ ] ダーク/ライトの背景差を考慮して `textMuted` / `textDim` を調整した
-- [ ] サンプル仕様書を最低1件追加した
+`specs/<id>/product.ts` を置く。**`tokens` は持たない**（id / name / description /
+icon のみ）。`specs/<id>/*.ts` に Spec を追加すれば `import.meta.glob` が自動ロードする。
+`types.ts` の `ProductId` に id を追記する。
+
+> 旧仕様の名残で `tokens` フィールドが残っている product.ts は、
+> `node scripts/strip-product-tokens.mjs --write` で一括除去できる。
+
+### デザインを変更する（= SSoT を 1 箇所だけ編集）
+
+`packages/design-system/src/tokens.ts` と `theme.css` の `:root` を**同じ値で**更新する。
+両アプリのコンポーネントは変更不要。

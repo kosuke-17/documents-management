@@ -4,6 +4,27 @@
 
 ---
 
+## ⚠️ デザインシステムは root の SSoT（最重要・最新仕様）
+
+デザイントークンは **root の共有ワークスペース package
+`packages/design-system`（`@specvault/design-system`）が唯一の正（SSoT）** である。
+
+- **プロダクトごとに別テーマを当てる仕組みは廃止された。**
+  旧 `ProductTokens` / `product.tokens` / `themeStyle()` は存在しない。
+  `product.ts` は `id` / `name` / `description` / `icon` のみを持つ（`tokens` を持たない）。
+- docs-vault・test-vault は同じ package を参照し、**同一のライトグラス調**で描画される。
+- 色・フォント・角丸の参照は **Tailwind の `app-*` クラス**（例 `bg-app-card`・`text-app-muted`）
+  か **CSS 変数**（例 `var(--accent)`、SVG 内）経由。生のカラーコード直書きは禁止。
+- 値を変えるときは `packages/design-system/src/tokens.ts` と `theme.css` の `:root` を
+  **同じ値で**編集する。アプリ側コンポーネントは変更不要。
+- 詳細は `apps/docs-vault/DESIGN.md`、移行記録は `docs/design-system-migration.md` を参照。
+
+> ⚠️ 以下の本文には Artifact 版（単一 `spec-manager.jsx`・`PRODUCTS[id].tokens`）
+> 前提の記述が残っている。現行は `apps/*` + `packages/design-system` 構成であり、
+> トークン関連は本セクションが優先する。
+
+---
+
 ## ⚡ 起動手順（新チャットでzipを受け取ったとき）
 
 このzipを渡された場合、**最初に必ず以下の順序で読んでから作業を開始すること。**
@@ -133,8 +154,10 @@ edge = {
    // NG
    <div style={{ color: "#A78BFA" }}>
 
-   // OK
-   <div style={{ color: tokens.accentText }}>
+   // OK（Tailwind の app-* クラス）
+   <div className="text-app-accent-text">
+   // OK（CSS 変数。SVG の fill 等）
+   <text fill="var(--accent-text)">
    ```
 
 2. **テンプレートリテラル内にバックティックを書かない**
@@ -185,7 +208,7 @@ style={{
 
 ### 新しいプロダクトを追加する
 
-`PRODUCTS` オブジェクトにエントリを追加し、`INITIAL_SPECS` にサンプル仕様書を追加する。トークンキーの漏れに注意（`DESIGN.md` のチェックリスト参照）。
+`specs/<id>/product.ts` を置く（`id` / `name` / `description` / `icon` のみ。**`tokens` は持たない**）。`specs/<id>/*.ts` に Spec を追加すれば `import.meta.glob` が自動ロードする。`apps/docs-vault/src/types.ts` の `ProductId` に id を追記する。旧仕様の名残で `tokens` が残る product.ts は `node scripts/strip-product-tokens.mjs --write` で除去できる。
 
 ### 新しいノードタイプを追加する
 
@@ -199,7 +222,7 @@ style={{
 
 ### デザイントークンを変更する
 
-`PRODUCTS` オブジェクトの該当プロダクトのトークン値を変更するだけ。コンポーネント側の変更は不要。
+`packages/design-system/src/tokens.ts` と `theme.css` の `:root` を**同じ値で**変更する（SSoT は 1 箇所）。全プロダクト・両アプリ（docs-vault / test-vault）に一括反映され、コンポーネント側の変更は不要。
 
 ---
 
