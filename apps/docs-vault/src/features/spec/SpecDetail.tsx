@@ -83,7 +83,7 @@ export function SpecDetail({
       <div style={{ flex: 1, minHeight: 0, display: "flex" }}>
         {activeTab === "content" ? (
           <div style={{ flex: 1, minWidth: 0, overflow: "auto", padding: "20px 16px" }}>
-            <MarkdownView text={spec.content} />
+            <MarkdownView key={spec.id} text={spec.content} />
           </div>
         ) : (
           <FlowView spec={spec} updateSpec={updateSpec} />

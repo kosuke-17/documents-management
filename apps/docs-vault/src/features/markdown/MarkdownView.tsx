@@ -1,4 +1,6 @@
+import { useState } from "react";
 import type { ReactNode } from "react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 
 function parseInline(text: string): ReactNode[] {
   const result: ReactNode[] = [];
@@ -77,8 +79,8 @@ function GherkinLine({ line }: { line: string }) {
   return <span className="text-[#94A3B8]">{line}</span>;
 }
 
-export function MarkdownView({ text }: { text: string }) {
-  const lines = text.split("\n");
+/** Markdown 行配列を ReactNode のブロック列へ変換する純粋関数（セクション本体の描画に再利用）。 */
+function renderBlocks(lines: string[]): ReactNode[] {
   const blocks: ReactNode[] = [];
   let i = 0;
 
@@ -207,5 +209,131 @@ export function MarkdownView({ text }: { text: string }) {
     i += 1;
   }
 
-  return <div className="mx-auto max-w-5xl">{blocks}</div>;
+  return blocks;
+}
+
+type Section = { heading: string; bodyLines: string[] };
+
+/** `## ` 見出しを境界に Markdown をセクション分割する。先頭見出し前はプリアンブルとして返す。 */
+function splitSections(text: string): { preamble: string[]; sections: Section[] } {
+  const lines = text.split("\n");
+  const preamble: string[] = [];
+  const sections: Section[] = [];
+  let current: Section | null = null;
+
+  for (const line of lines) {
+    if (line.startsWith("## ")) {
+      current = { heading: line.slice(3), bodyLines: [] };
+      sections.push(current);
+    } else if (current) {
+      current.bodyLines.push(line);
+    } else {
+      preamble.push(line);
+    }
+  }
+
+  return { preamble, sections };
+}
+
+/** セクションの規模を表す件数。Gherkin は Scenario 数、それ以外は箇条書き行数。0 ならバッジ非表示。 */
+function countItems(section: Section): number {
+  if (section.heading.includes("Gherkin")) {
+    return section.bodyLines.filter((line) => line.trimStart().startsWith("Scenario")).length;
+  }
+  return section.bodyLines.filter((line) => line.startsWith("- ")).length;
+}
+
+function AccordionView({ sections, preamble }: { sections: Section[]; preamble: string[] }) {
+  // 初期状態は先頭セクション（概要）のみ開く。spec 切替時は親が key で再マウントしてリセットする。
+  const [open, setOpen] = useState<Set<number>>(() => new Set([0]));
+  const allOpen = open.size === sections.length;
+
+  const toggle = (index: number) => {
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(index)) next.delete(index);
+      else next.add(index);
+      return next;
+    });
+  };
+
+  const toggleAll = () => {
+    setOpen(allOpen ? new Set() : new Set(sections.map((_, index) => index)));
+  };
+
+  return (
+    <div className="mx-auto max-w-5xl">
+      {preamble.some((line) => line.trim() !== "") && (
+        <div className="mb-3">{renderBlocks(preamble)}</div>
+      )}
+
+      <div className="mb-2 flex justify-end">
+        <button
+          type="button"
+          onClick={toggleAll}
+          className="rounded-full border border-app-border bg-app-card px-3 py-1 text-xs font-medium text-app-muted transition-colors hover:text-app-accent-text"
+        >
+          {allOpen ? "すべて畳む" : "すべて展開"}
+        </button>
+      </div>
+
+      <div className="space-y-2">
+        {sections.map((section, index) => {
+          const isOpen = open.has(index);
+          const count = countItems(section);
+          return (
+            <div
+              key={`${section.heading}-${index}`}
+              className="overflow-hidden rounded-app border border-app-border bg-app-card"
+            >
+              <button
+                type="button"
+                onClick={() => toggle(index)}
+                aria-expanded={isOpen}
+                className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left"
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  {isOpen ? (
+                    <ChevronDown size={16} className="shrink-0 text-app-dim" />
+                  ) : (
+                    <ChevronRight size={16} className="shrink-0 text-app-dim" />
+                  )}
+                  <span className="truncate text-base font-semibold text-app-accent-text">
+                    {section.heading}
+                  </span>
+                </span>
+                {count > 0 && (
+                  <span
+                    className={`shrink-0 rounded-full px-2 py-0.5 font-mono text-[0.7rem] ${
+                      isOpen
+                        ? "bg-app-accent-soft text-app-accent-text"
+                        : "bg-app-accent-soft text-app-muted"
+                    }`}
+                  >
+                    {count}
+                  </span>
+                )}
+              </button>
+              {isOpen && (
+                <div className="border-t border-app-border px-4 pb-3 pt-1">
+                  {renderBlocks(section.bodyLines)}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export function MarkdownView({ text }: { text: string }) {
+  const { preamble, sections } = splitSections(text);
+
+  // セクションが 0〜1 個なら折りたたむ意味がないため従来通り全文を縦に描画（後方互換）。
+  if (sections.length <= 1) {
+    return <div className="mx-auto max-w-5xl">{renderBlocks(text.split("\n"))}</div>;
+  }
+
+  return <AccordionView sections={sections} preamble={preamble} />;
 }
