@@ -28,18 +28,19 @@ export function SpecDetail({
   setActiveTab,
   updateSpec,
   onBack,
+  isMobile,
 }: {
   spec: Spec;
   activeTab: Tab;
   setActiveTab: (tab: Tab) => void;
   updateSpec: (spec: Spec) => void;
   onBack?: () => void;
+  isMobile?: boolean;
 }) {
   const status = statuses[spec.status];
 
-  // アコーディオンの開閉状態をヘッダーの「すべて展開」操作と共有するため親で保持する。
+  // アコーディオンの開閉状態を概要セクションの「すべて展開」操作と共有するため親で保持する。
   const sections = useMemo(() => splitSections(spec.content).sections, [spec.content]);
-  const isAccordion = sections.length > 1;
   const [open, setOpen] = useState<Set<number>>(() => new Set([0]));
   // spec 切替時は「概要のみ開く」へリセット。
   useEffect(() => setOpen(new Set([0])), [spec.id]);
@@ -101,16 +102,18 @@ export function SpecDetail({
           >
             {spec.title}
           </div>
-          <span
-            style={{
-              fontSize: 10,
-              fontFamily: "'JetBrains Mono',monospace",
-              color: c.dim,
-              whiteSpace: "nowrap",
-            }}
-          >
-            カテゴリ {spec.category}
-          </span>
+          {!isMobile && (
+            <span
+              style={{
+                fontSize: 10,
+                fontFamily: "'JetBrains Mono',monospace",
+                color: c.dim,
+                whiteSpace: "nowrap",
+              }}
+            >
+              カテゴリ {spec.category}
+            </span>
+          )}
         </div>
         <div
           style={{
@@ -119,6 +122,7 @@ export function SpecDetail({
             justifyContent: "space-between",
             gap: 12,
             marginTop: 12,
+            flexWrap: "wrap",
           }}
         >
           <div style={{ display: "flex", gap: 20 }}>
@@ -136,30 +140,26 @@ export function SpecDetail({
             style={{
               display: "flex",
               alignItems: "center",
-              gap: 10,
+              flexWrap: "wrap",
+              justifyContent: "flex-end",
+              gap: isMobile ? 8 : 10,
               paddingBottom: 8,
-              flex: "0 0 auto",
             }}
           >
-            {activeTab === "content" && isAccordion && (
-              <button
-                type="button"
-                onClick={toggleAll}
-                className="rounded-full border border-app-border bg-app-card px-3 py-1 text-xs font-medium text-app-muted transition-colors hover:text-app-accent-text"
-              >
-                {allOpen ? "すべて畳む" : "すべて展開"}
-              </button>
-            )}
             <a
               href={testVaultUrl(spec)}
               title="対応するテストを開く"
+              aria-label="対応するテストを開く"
               style={{ textDecoration: "none" }}
               className="inline-flex items-center gap-1 rounded-full border border-app-border bg-app-card px-3 py-1 text-xs font-medium text-app-muted transition-colors hover:text-app-accent-text"
             >
               <FlaskConical size={12} />
-              テストを見る
+              {!isMobile && "テストを見る"}
             </a>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+            <span
+              style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
+              title={status.label}
+            >
               <span
                 style={{
                   width: 7,
@@ -168,20 +168,24 @@ export function SpecDetail({
                   background: status.color,
                 }}
               />
-              <span
-                style={{
-                  fontFamily: MONO,
-                  fontSize: 10,
-                  fontWeight: 700,
-                  color: status.color,
-                }}
-              >
-                {status.label}
+              {!isMobile && (
+                <span
+                  style={{
+                    fontFamily: MONO,
+                    fontSize: 10,
+                    fontWeight: 700,
+                    color: status.color,
+                  }}
+                >
+                  {status.label}
+                </span>
+              )}
+            </span>
+            {!isMobile && (
+              <span style={{ fontFamily: MONO, fontSize: 10, color: c.dim }}>
+                更新 {spec.updatedAt}
               </span>
-            </span>
-            <span style={{ fontFamily: MONO, fontSize: 10, color: c.dim }}>
-              更新 {spec.updatedAt}
-            </span>
+            )}
           </div>
         </div>
       </div>
@@ -196,8 +200,14 @@ export function SpecDetail({
               padding: "20px 16px",
             }}
           >
-            <ScreenInfo url={spec.url} queryParams={spec.queryParams} />
-            <MarkdownView text={spec.content} open={open} onToggle={toggleSection} />
+            <ScreenInfo url={spec.url} queryParams={spec.queryParams} isMobile={isMobile} />
+            <MarkdownView
+              text={spec.content}
+              open={open}
+              onToggle={toggleSection}
+              allOpen={allOpen}
+              onToggleAll={toggleAll}
+            />
           </div>
         ) : (
           <FlowView spec={spec} updateSpec={updateSpec} />

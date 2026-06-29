@@ -135,6 +135,7 @@ export function App() {
         setActiveTab={setActiveTab}
         updateSpec={updateSpec}
         onBack={onBack}
+        isMobile={isMobile}
       />
     ) : isMobile || !product ? (
       emptyState

@@ -24,6 +24,7 @@ type Props = {
   setTab: (t: Tab) => void;
   onTitle: (v: string) => void;
   onBack?: () => void;
+  isMobile?: boolean;
   // gherkin editor
   draftGherkin: string;
   gherkinMode: "view" | "edit";
@@ -110,6 +111,7 @@ export function TestCaseDetail(props: Props) {
             <a
               href={`${DOCS_VAULT_ORIGIN}${specPath(testcase.productId, testcase.specId)}`}
               title={`仕様を開く: ${testcase.specId}`}
+              aria-label={`仕様を開く: ${testcase.specId}`}
               style={{
                 display: "inline-flex",
                 alignItems: "center",
@@ -127,7 +129,7 @@ export function TestCaseDetail(props: Props) {
               }}
             >
               <FileText size={12} />
-              仕様を見る
+              {!props.isMobile && "仕様を見る"}
             </a>
           )}
         </div>
@@ -153,7 +155,11 @@ export function TestCaseDetail(props: Props) {
               minHeight: 0,
             }}
           >
-            <ScreenInfo url={testcase.url} queryParams={testcase.queryParams} />
+            <ScreenInfo
+              url={testcase.url}
+              queryParams={testcase.queryParams}
+              isMobile={props.isMobile}
+            />
             <GherkinEditor
               draftGherkin={props.draftGherkin}
               mode={props.gherkinMode}

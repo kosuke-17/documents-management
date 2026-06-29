@@ -373,6 +373,7 @@ export function App() {
       setTab={setTab}
       onTitle={onTitle}
       onBack={isMobile ? onBack : undefined}
+      isMobile={isMobile}
       draftGherkin={draftGherkin}
       gherkinMode={gherkinMode}
       dirty={dirty}
