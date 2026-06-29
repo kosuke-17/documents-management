@@ -41,7 +41,7 @@ export function FlowView({ spec, updateSpec }: { spec: Spec; updateSpec: (spec: 
   };
 
   return (
-    <div className="flex h-full flex-col overflow-hidden">
+    <div className="flex h-full min-w-0 flex-1 flex-col overflow-hidden">
       <div className="glass flex min-h-12 items-center gap-2 overflow-x-auto border-b border-app-border px-3 py-2">
         {spec.usecases.map((uc) => (
           <button
