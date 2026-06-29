@@ -112,17 +112,14 @@ export function FlowCanvas({
 
   return (
     <div className="relative flex-1 overflow-auto bg-transparent">
-      <div className="glass sticky left-0 top-0 z-10 flex items-center gap-2 border-b border-app-border px-4 py-2 font-mono text-[0.68rem] text-app-dim">
-        <GitBranch size={14} />
-        {horizontal
-          ? "横に長いフローはスクロールして全体を確認できます"
-          : "縦に長いフローはスクロールして全体を確認できます"}
-        {pendingFrom && (
-          <span className="ml-2 text-app-accent-text">
+      {pendingFrom && (
+        <div className="glass sticky left-0 top-0 z-10 flex items-center gap-2 border-b border-app-border px-4 py-2 font-mono text-[0.68rem] text-app-dim">
+          <GitBranch size={14} />
+          <span className="text-app-accent-text">
             接続元: {usecase.nodes.find((node) => node.id === pendingFrom)?.label}
           </span>
-        )}
-      </div>
+        </div>
+      )}
       <svg
         width={canvasW}
         height={canvasH}

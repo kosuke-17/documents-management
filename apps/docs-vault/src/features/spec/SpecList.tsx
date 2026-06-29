@@ -164,7 +164,7 @@ export function SpecList({
                 cursor: "pointer",
                 transformOrigin: "center",
                 transform: sel ? "scale(1.025)" : "scale(1)",
-                opacity: sel ? 1 : 0.62,
+                opacity: sel ? 1 : 0.72,
                 transition:
                   "transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, opacity 0.16s ease",
                 border: sel ? "1px solid rgba(255,255,255,0.95)" : "1px solid rgba(20,20,35,0.05)",
