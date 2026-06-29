@@ -21,7 +21,7 @@ export function MobileSpecCards({
             key={spec.id}
             className={cx(
               "w-full rounded-app border p-4 text-left",
-              active ? "border-app-accent/50 bg-app-accent-soft" : "border-app-border bg-app-card",
+              active ? "border-app-accent/50 bg-app-accent-soft" : "glass-card border-app-border",
             )}
             onClick={() => onSelect(spec.id)}
           >

@@ -59,8 +59,8 @@ export const cssVarNames: Record<keyof DesignTokens, string> = {
 /** canonical なライトグラストークン。 */
 export const tokens: DesignTokens = {
   bg: "#E9ECF1",
-  bgSurface: "rgba(255, 255, 255, 0.85)",
-  bgCard: "rgba(255, 255, 255, 0.62)",
+  bgSurface: "rgba(255, 255, 255, 0.72)",
+  bgCard: "rgba(255, 255, 255, 0.5)",
   border: "rgba(20, 20, 35, 0.10)",
   accent: "#2A2A33",
   accentSoft: "rgba(20, 20, 35, 0.08)",

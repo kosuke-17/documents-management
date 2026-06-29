@@ -99,8 +99,8 @@ export function FlowCanvas({
   };
 
   return (
-    <div className="relative flex-1 overflow-auto bg-app-bg">
-      <div className="sticky left-0 top-0 z-10 flex items-center gap-2 border-b border-app-border bg-app-surface/95 px-4 py-2 font-mono text-[0.68rem] text-app-dim">
+    <div className="relative flex-1 overflow-auto bg-transparent">
+      <div className="glass sticky left-0 top-0 z-10 flex items-center gap-2 border-b border-app-border px-4 py-2 font-mono text-[0.68rem] text-app-dim">
         <GitBranch size={14} />
         横に長いフローはスクロールして全体を確認できます
         {pendingFrom && (

@@ -10,8 +10,8 @@
 
 :root {
   --bg: #e9ecf1;
-  --bg-surface: rgba(255, 255, 255, 0.85);
-  --bg-card: rgba(255, 255, 255, 0.62);
+  --bg-surface: rgba(255, 255, 255, 0.72);
+  --bg-card: rgba(255, 255, 255, 0.5);
   --border: rgba(20, 20, 35, 0.1);
   --accent: #2a2a33;
   --accent-soft: rgba(20, 20, 35, 0.08);
@@ -64,6 +64,25 @@ input,
 select,
 textarea {
   font: inherit;
+}
+
+/**
+ * ライトグラスの質感（共有ユーティリティ）。
+ * 半透明面 + backdrop blur で、背面の body グラデーションを透かす。
+ * `glass` は構造パネル（サイドバー・ヘッダー・詳細パネル）向け、
+ * `glass-card` は浮遊カード（検索ボックス・モバイルカード）向け。
+ */
+.glass {
+  background: var(--bg-surface);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+}
+
+.glass-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  box-shadow: var(--shadow);
 }
 
 ::-webkit-scrollbar {

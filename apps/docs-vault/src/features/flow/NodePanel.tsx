@@ -16,7 +16,7 @@ export function NodePanel({
   useEffect(() => setDraft(node), [node]);
 
   return (
-    <aside className="hidden w-72 shrink-0 border-l border-app-border bg-app-surface md:flex md:flex-col">
+    <aside className="glass hidden w-72 shrink-0 border-l border-app-border md:flex md:flex-col">
       <div className="border-b border-app-border px-4 py-3">
         <div className="font-mono text-[0.68rem] uppercase tracking-wider text-app-muted">
           {nodeTypes[node.type].label}

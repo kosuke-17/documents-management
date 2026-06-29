@@ -11,7 +11,11 @@ import { TokensView } from "./features/tokens";
 type MobileScreen = "list" | "detail";
 
 export function App() {
-  const [activeProductId, setActiveProductId] = useState<ProductId>("lumis");
+  // 既定は読み込まれた最初のプロダクト。特定 id を直書きすると、その
+  // プロダクトが未同梱の環境（公開リポジトリのデモ等）で参照エラーになる。
+  const [activeProductId, setActiveProductId] = useState<ProductId>(
+    Object.keys(products)[0] as ProductId,
+  );
   const [specs, setSpecs] = useState<Spec[]>(initialSpecs);
   const [selectedSpecId, setSelectedSpecId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>("content");
@@ -74,8 +78,8 @@ export function App() {
 
   if (isMobile) {
     return (
-      <div className="flex h-screen flex-col bg-app-bg font-display text-app-text">
-        <header className="flex shrink-0 items-center gap-3 border-b border-app-border bg-app-surface px-4 py-3">
+      <div className="flex h-screen flex-col bg-transparent font-display text-app-text">
+        <header className="glass flex shrink-0 items-center gap-3 border-b border-app-border px-4 py-3">
           {mobileScreen === "detail" && (
             <button
               className="text-app-muted"
@@ -125,7 +129,7 @@ export function App() {
         </header>
         {mobileScreen === "list" && (
           <div className="flex min-h-0 flex-1 flex-col">
-            <div className="border-b border-app-border bg-app-surface p-4">
+            <div className="glass border-b border-app-border p-4">
               {searchBox}
               <div className="mt-3 flex flex-wrap gap-2">
                 <button
@@ -178,10 +182,10 @@ export function App() {
   }
 
   return (
-    <div className="flex h-screen bg-app-bg font-display text-app-text transition-colors duration-300">
+    <div className="flex h-screen bg-transparent font-display text-app-text transition-colors duration-300">
       <aside
         className={cx(
-          "flex shrink-0 flex-col overflow-hidden border-r border-app-border bg-app-surface transition-[width] duration-200",
+          "glass flex shrink-0 flex-col overflow-hidden border-r border-app-border transition-[width] duration-200",
           sidebarOpen ? "w-56" : "w-14",
         )}
       >
