@@ -1,5 +1,6 @@
 import { Tag } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { statuses } from "../../constants";
 import type { Product, ProductId, Spec } from "../../types";
 import { c, inputStyle, listPanelStyle } from "../../ui/glass";
@@ -8,13 +9,26 @@ const MONO = "'JetBrains Mono',monospace";
 
 function TagBadge({ tags }: { tags: string[] }) {
   const [open, setOpen] = useState(false);
+  // バッジの画面座標。ポップオーバーは body 直下へ portal して fixed 配置するため、
+  // スクロールコンテナの overflow やカードの transform に閉じ込められずに表示できる。
+  const badgeRef = useRef<HTMLSpanElement>(null);
+  const [anchor, setAnchor] = useState<{ top: number; right: number } | null>(null);
+
+  const show = () => {
+    const r = badgeRef.current?.getBoundingClientRect();
+    if (r) setAnchor({ top: r.top, right: r.right });
+    setOpen(true);
+  };
+  const hide = () => setOpen(false);
+
   return (
     <div
-      style={{ position: "relative", display: "inline-flex", flex: "0 0 auto" }}
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
+      style={{ display: "inline-flex", flex: "0 0 auto" }}
+      onMouseEnter={show}
+      onMouseLeave={hide}
     >
       <span
+        ref={badgeRef}
         style={{
           display: "inline-flex",
           alignItems: "center",
@@ -31,41 +45,48 @@ function TagBadge({ tags }: { tags: string[] }) {
         <Tag size={11} />
         {tags.length}
       </span>
-      {open && (
-        <div
-          style={{
-            position: "absolute",
-            bottom: "calc(100% + 6px)",
-            left: 0,
-            zIndex: 10,
-            display: "flex",
-            flexWrap: "wrap",
-            gap: 4,
-            maxWidth: 220,
-            padding: 6,
-            background: "rgba(255,255,255,0.9)",
-            backdropFilter: "blur(12px)",
-            WebkitBackdropFilter: "blur(12px)",
-            border: "1px solid rgba(255,255,255,0.7)",
-            borderRadius: 6,
-            boxShadow: "0 8px 24px rgba(20,20,35,0.15)",
-          }}
-        >
-          {tags.map((t) => (
-            <span
-              key={t}
-              style={{
-                fontSize: 10,
-                fontFamily: MONO,
-                color: c.tagText,
-                whiteSpace: "nowrap",
-              }}
-            >
-              #{t}
-            </span>
-          ))}
-        </div>
-      )}
+      {open &&
+        anchor &&
+        createPortal(
+          <div
+            style={{
+              position: "fixed",
+              // バッジの右上を基準に、右端を揃えて上方向へ出す。
+              top: anchor.top - 6,
+              left: anchor.right,
+              transform: "translate(-100%, -100%)",
+              zIndex: 1000,
+              display: "flex",
+              flexWrap: "wrap",
+              justifyContent: "flex-end",
+              gap: 4,
+              maxWidth: 220,
+              padding: 6,
+              background: "rgba(255,255,255,0.9)",
+              backdropFilter: "blur(12px)",
+              WebkitBackdropFilter: "blur(12px)",
+              border: "1px solid rgba(255,255,255,0.7)",
+              borderRadius: 6,
+              boxShadow: "0 8px 24px rgba(20,20,35,0.15)",
+              pointerEvents: "none",
+            }}
+          >
+            {tags.map((t) => (
+              <span
+                key={t}
+                style={{
+                  fontSize: 10,
+                  fontFamily: MONO,
+                  color: c.tagText,
+                  whiteSpace: "nowrap",
+                }}
+              >
+                #{t}
+              </span>
+            ))}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }
