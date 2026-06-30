@@ -1,6 +1,7 @@
 import { Tag } from "lucide-react";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { OnboardingSettings } from "@specvault/onboarding";
 import { statuses } from "../../constants";
 import type { Product, ProductId, Spec } from "../../types";
 import { c, inputStyle, listPanelStyle } from "../../ui/glass";
@@ -146,6 +147,7 @@ export function SpecList({
 
       <div style={{ padding: "0 12px 8px" }}>
         <select
+          data-tour="product"
           value={activeProductId}
           onChange={(e) => onProduct(e.target.value as ProductId)}
           style={{ ...inputStyle, cursor: "pointer" }}
@@ -160,6 +162,7 @@ export function SpecList({
 
       <div style={{ padding: "0 12px 8px" }}>
         <input
+          data-tour="search"
           value={search}
           onChange={(e) => onSearch(e.target.value)}
           placeholder="検索..."
@@ -168,6 +171,7 @@ export function SpecList({
       </div>
 
       <div
+        data-tour="list"
         style={{
           flex: 1,
           overflowY: "auto",
@@ -260,6 +264,10 @@ export function SpecList({
             該当する仕様書がありません
           </div>
         )}
+      </div>
+
+      <div data-tour="settings">
+        <OnboardingSettings />
       </div>
     </div>
   );

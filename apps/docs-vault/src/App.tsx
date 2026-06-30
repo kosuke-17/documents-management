@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMatch, useNavigate } from "react-router-dom";
+import { OnboardingProvider } from "@specvault/onboarding";
 import { products, specs as initialSpecs } from "./loader";
 import { useIsMobile } from "./hooks/useIsMobile";
 import { usePersistedState } from "./hooks/usePersistedState";
+import { DOCS_TOUR_KEY, docsTourSteps } from "./onboarding";
 import type { ProductId, Spec } from "./types";
 import { c, panelStyle, shellStyle } from "./ui/glass";
 import { FirstView, SpecDetail, SpecList } from "./features/spec";
@@ -151,18 +153,20 @@ export function App() {
       />
     );
 
-  if (isMobile) {
-    return (
-      <div style={shellStyle(true)}>
-        {selectedSpec ? <div style={panelStyle}>{detailContent(() => navigate("/"))}</div> : list}
-      </div>
-    );
-  }
-
-  return (
+  const shell = isMobile ? (
+    <div style={shellStyle(true)}>
+      {selectedSpec ? <div style={panelStyle}>{detailContent(() => navigate("/"))}</div> : list}
+    </div>
+  ) : (
     <div style={shellStyle(false)}>
       {list}
       <div style={panelStyle}>{detailContent()}</div>
     </div>
+  );
+
+  return (
+    <OnboardingProvider steps={docsTourSteps} storageKey={DOCS_TOUR_KEY}>
+      {shell}
+    </OnboardingProvider>
   );
 }

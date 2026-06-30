@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, UIEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { OnboardingProvider } from "@specvault/onboarding";
 import { products, testcases as initialTestcases } from "./loader";
+import { TEST_TOUR_KEY, testTourSteps } from "./onboarding";
 import { getScenarios } from "./features/tests/gherkinParser";
 import { rollupRunStatus, scenarioStatus } from "./constants";
 import { TestCaseDetail, TestCaseList } from "./features/tests";
@@ -455,29 +457,25 @@ export function App() {
 
   const detailPane = detail ?? (notFound ? notFoundState : emptyState);
 
-  if (isMobile) {
-    return (
-      <div
-        style={{
-          display: "flex",
-          padding: 12,
-          height: "100vh",
-          width: "100vw",
-          overflow: "hidden",
-        }}
-      >
-        {mobileScreen === "list" ? (
-          list
-        ) : (
-          <div className="glass" style={panelStyle}>
-            {detailPane}
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  return (
+  const shell = isMobile ? (
+    <div
+      style={{
+        display: "flex",
+        padding: 12,
+        height: "100vh",
+        width: "100vw",
+        overflow: "hidden",
+      }}
+    >
+      {mobileScreen === "list" ? (
+        list
+      ) : (
+        <div className="glass" style={panelStyle}>
+          {detailPane}
+        </div>
+      )}
+    </div>
+  ) : (
     <div
       style={{
         display: "flex",
@@ -494,5 +492,11 @@ export function App() {
         {detailPane}
       </div>
     </div>
+  );
+
+  return (
+    <OnboardingProvider steps={testTourSteps} storageKey={TEST_TOUR_KEY}>
+      {shell}
+    </OnboardingProvider>
   );
 }

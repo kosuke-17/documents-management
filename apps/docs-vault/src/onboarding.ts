@@ -1,0 +1,35 @@
+import type { TourStep } from "@specvault/onboarding";
+
+/** docs-vault のオンボーディングツアー定義。内容を変えたら storageKey の版を上げる。 */
+export const DOCS_TOUR_KEY = "docs-vault:onboarding:v1";
+
+export const docsTourSteps: TourStep[] = [
+  {
+    title: "SpecVault へようこそ 👋",
+    body: "プロダクトの仕様書を素早く探して読むためのツールです。主な使い方を 1 分でご案内します。",
+  },
+  {
+    target: '[data-tour="product"]',
+    title: "プロダクトを選ぶ",
+    body: "表示するプロダクトを切り替えます。一覧には選択中プロダクトの仕様書だけが並びます。",
+    placement: "right",
+  },
+  {
+    target: '[data-tour="search"]',
+    title: "仕様書を検索",
+    body: "タイトル・カテゴリ・タグで絞り込めます。先頭に # を付けるとタグ検索になります。",
+    placement: "right",
+  },
+  {
+    target: '[data-tour="list"]',
+    title: "仕様書を開く",
+    body: "カードを選ぶと右側に詳細が開きます。Markdown 本文とフロー図を切り替えて閲覧できます。",
+    placement: "right",
+  },
+  {
+    target: '[data-tour="settings"]',
+    title: "ツアーはいつでも再生",
+    body: "この『設定』からオンボーディングツアーをもう一度再生できます。",
+    placement: "right",
+  },
+];

@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { Tag } from "lucide-react";
+import { OnboardingSettings } from "@specvault/onboarding";
 import { scenarioStatusColor } from "../../constants";
 import type { Product, TestCase } from "../../types";
 import { getScenarios } from "./gherkinParser";
@@ -173,6 +174,7 @@ export function TestCaseList({
 
       <div style={{ padding: "0 12px 8px" }}>
         <select
+          data-tour="product"
           value={productId}
           onChange={(e) => onProduct(e.target.value)}
           style={{ ...inputStyle, cursor: "pointer" }}
@@ -192,6 +194,7 @@ export function TestCaseList({
 
       <div style={{ padding: "0 12px 8px" }}>
         <input
+          data-tour="search"
           value={query}
           onChange={(e) => onQuery(e.target.value)}
           placeholder="検索..."
@@ -200,6 +203,7 @@ export function TestCaseList({
       </div>
 
       <div
+        data-tour="list"
         style={{
           flex: 1,
           overflowY: "auto",
@@ -300,6 +304,7 @@ export function TestCaseList({
         }}
       >
         <button
+          data-tour="new"
           onClick={onNew}
           style={{
             width: "100%",
@@ -319,6 +324,10 @@ export function TestCaseList({
           <span>+ 新規テストケース</span>
           <span style={{ color: "#B6B6BE" }}>N</span>
         </button>
+      </div>
+
+      <div data-tour="settings">
+        <OnboardingSettings />
       </div>
     </div>
   );
