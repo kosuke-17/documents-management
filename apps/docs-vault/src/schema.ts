@@ -38,7 +38,7 @@
  *         label: ""
  */
 
-import type { NodeType, SpecStatus } from "./types";
+import type { NodeType, QueryParam, SpecStatus } from "./types";
 
 export type SpecFileNode = {
   id: string;
@@ -48,6 +48,8 @@ export type SpecFileNode = {
   y: number;
   description: string;
   imageUrl?: string;
+  // 任意: この画面ノードに対応する URL（パス）。未指定の画面ノードは Spec の url が使われる
+  url?: string;
 };
 
 export type SpecFileEdge = {
@@ -73,6 +75,9 @@ export type SpecFile = {
   updatedAt: string;
   content: string;
   usecases: SpecFileUsecase[];
+  // 任意: 対応画面の URL（パス）とクエリパラメータ
+  url?: string;
+  queryParams?: QueryParam[];
 };
 
 export type ProductFile = {

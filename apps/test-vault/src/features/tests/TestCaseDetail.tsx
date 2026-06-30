@@ -1,11 +1,22 @@
 import type { CSSProperties, KeyboardEvent, RefObject, UIEvent } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, FileText } from "lucide-react";
 import type { ScenarioRun, TestCase, TestRun } from "../../types";
 import { GherkinEditor } from "./GherkinEditor";
-import { TestRunner } from "./TestRunner";
 import { TestRunHistory } from "./TestRunHistory";
+import { ScreenInfo } from "./ScreenInfo";
 
-export type Tab = "gherkin" | "runner" | "history";
+export type Tab = "gherkin" | "history";
+
+// 対応する docs-vault（仕様）アプリのオリジン。dev/preview とも固定ポート。
+const DOCS_VAULT_ORIGIN = "http://127.0.0.1:5173";
+
+// docs-vault の Spec id（`${productId}-${fileId}`）を、プロダクト名が動的な
+// URL パス `/spec/${productId}/${fileId}` に変換する。productId は testcase の
+// ものと一致する前提。前置詞が一致しなければ id をそのまま末尾に置く。
+const specPath = (productId: string, specId: string) =>
+  specId.startsWith(`${productId}-`)
+    ? `/spec/${productId}/${specId.slice(productId.length + 1)}`
+    : `/spec/${productId}/${specId}`;
 
 type Props = {
   testcase: TestCase;
@@ -13,6 +24,7 @@ type Props = {
   setTab: (t: Tab) => void;
   onTitle: (v: string) => void;
   onBack?: () => void;
+  isMobile?: boolean;
   // gherkin editor
   draftGherkin: string;
   gherkinMode: "view" | "edit";
@@ -29,16 +41,10 @@ type Props = {
   onEditorFocus: () => void;
   onEditorBlur: () => void;
   doSave: () => void;
-  // runner
+  // gherkin check controls
   scenarios: ScenarioRun[];
-  runningId: string | null;
-  ranIds: Record<string, boolean>;
-  signature: boolean;
-  onRunAll: () => void;
-  onRunScenario: (id: string) => void;
-  onToggleStep: (id: string, stepIndex: number) => void;
-  onToggleScenario: (id: string) => void;
-  onResetScenario: (id: string) => void;
+  onCheckAll: () => void;
+  onCheckScenario: (id: string) => void;
   // history
   runs: TestRun[];
   expanded: Record<string, boolean>;
@@ -48,8 +54,8 @@ type Props = {
 const tabStyle = (active: boolean): CSSProperties => ({
   background: "transparent",
   border: "none",
-  borderBottom: `2px solid ${active ? "#1A1A22" : "transparent"}`,
-  color: active ? "#1A1A22" : "#71717A",
+  borderBottom: `2px solid ${active ? "var(--text)" : "transparent"}`,
+  color: active ? "var(--text)" : "var(--text-dim)",
   fontSize: 13,
   fontWeight: 600,
   padding: "4px 0 8px",
@@ -65,8 +71,8 @@ export function TestCaseDetail(props: Props) {
       <div
         style={{
           padding: "12px 16px 0",
-          borderBottom: "1px solid rgba(20,20,35,0.07)",
-          background: "rgba(255,255,255,0.35)",
+          borderBottom: "1px solid var(--border)",
+          background: "var(--bg-card)",
           flex: "0 0 auto",
         }}
       >
@@ -78,7 +84,7 @@ export function TestCaseDetail(props: Props) {
               style={{
                 background: "transparent",
                 border: "none",
-                color: "#71717A",
+                color: "var(--text-dim)",
                 cursor: "pointer",
                 padding: 0,
               }}
@@ -93,7 +99,7 @@ export function TestCaseDetail(props: Props) {
               background: "transparent",
               border: "none",
               outline: "none",
-              color: "#1A1A22",
+              color: "var(--text)",
               fontSize: 15,
               fontWeight: 600,
               padding: 0,
@@ -102,25 +108,35 @@ export function TestCaseDetail(props: Props) {
             }}
           />
           {testcase.specId && (
-            <span
+            <a
+              href={`${DOCS_VAULT_ORIGIN}${specPath(testcase.productId, testcase.specId)}`}
+              title={`仕様を開く: ${testcase.specId}`}
+              aria-label={`仕様を開く: ${testcase.specId}`}
               style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 4,
                 fontSize: 10,
-                fontFamily: "'JetBrains Mono',monospace",
-                color: "#71717A",
+                fontFamily: "var(--font-mono)",
+                fontWeight: 600,
+                color: "var(--accent)",
+                textDecoration: "none",
                 whiteSpace: "nowrap",
+                border: "1px solid var(--border)",
+                borderRadius: 6,
+                padding: "3px 8px",
+                flex: "0 0 auto",
               }}
             >
-              → {testcase.specId}
-            </span>
+              <FileText size={12} />
+              {!props.isMobile && "仕様を見る"}
+            </a>
           )}
         </div>
         <div style={{ display: "flex", gap: 20, marginTop: 12 }}>
           <button onClick={() => setTab("gherkin")} style={tabStyle(activeTab === "gherkin")}>
             Gherkin
-            {dirty && <span style={{ color: "#71717A", marginLeft: 4 }}>•</span>}
-          </button>
-          <button onClick={() => setTab("runner")} style={tabStyle(activeTab === "runner")}>
-            実行
+            {dirty && <span style={{ color: "var(--text-dim)", marginLeft: 4 }}>•</span>}
           </button>
           <button onClick={() => setTab("history")} style={tabStyle(activeTab === "history")}>
             履歴
@@ -130,36 +146,41 @@ export function TestCaseDetail(props: Props) {
 
       <div style={{ flex: 1, minHeight: 0, display: "flex" }}>
         {activeTab === "gherkin" && (
-          <GherkinEditor
-            draftGherkin={props.draftGherkin}
-            mode={props.gherkinMode}
-            dirty={props.dirty}
-            saved={props.saved}
-            editorFocused={props.editorFocused}
-            taRef={props.taRef}
-            gutRef={props.gutRef}
-            setViewMode={props.setViewMode}
-            setEditMode={props.setEditMode}
-            onGherkin={props.onGherkin}
-            onGherkinKey={props.onGherkinKey}
-            onEditorScroll={props.onEditorScroll}
-            onEditorFocus={props.onEditorFocus}
-            onEditorBlur={props.onEditorBlur}
-            doSave={props.doSave}
-          />
-        )}
-        {activeTab === "runner" && (
-          <TestRunner
-            scenarios={props.scenarios}
-            runningId={props.runningId}
-            ranIds={props.ranIds}
-            signature={props.signature}
-            onRunAll={props.onRunAll}
-            onRunScenario={props.onRunScenario}
-            onToggleStep={props.onToggleStep}
-            onToggleScenario={props.onToggleScenario}
-            onResetScenario={props.onResetScenario}
-          />
+          <div
+            style={{
+              flex: 1,
+              minWidth: 0,
+              display: "flex",
+              flexDirection: "column",
+              minHeight: 0,
+            }}
+          >
+            <ScreenInfo
+              url={testcase.url}
+              queryParams={testcase.queryParams}
+              isMobile={props.isMobile}
+            />
+            <GherkinEditor
+              draftGherkin={props.draftGherkin}
+              mode={props.gherkinMode}
+              dirty={props.dirty}
+              saved={props.saved}
+              editorFocused={props.editorFocused}
+              taRef={props.taRef}
+              gutRef={props.gutRef}
+              setViewMode={props.setViewMode}
+              setEditMode={props.setEditMode}
+              onGherkin={props.onGherkin}
+              onGherkinKey={props.onGherkinKey}
+              onEditorScroll={props.onEditorScroll}
+              onEditorFocus={props.onEditorFocus}
+              onEditorBlur={props.onEditorBlur}
+              doSave={props.doSave}
+              scenarios={props.scenarios}
+              onCheckAll={props.onCheckAll}
+              onCheckScenario={props.onCheckScenario}
+            />
+          </div>
         )}
         {activeTab === "history" && (
           <TestRunHistory

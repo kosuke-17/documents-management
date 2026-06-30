@@ -20,6 +20,8 @@ export type FlowNode = {
   y: number;
   description: string;
   imageUrl?: string;
+  // 任意: この画面ノードに対応する URL（パス）。未指定の画面ノードは Spec の url を表示する
+  url?: string;
 };
 
 export type FlowEdge = {
@@ -37,6 +39,13 @@ export type Usecase = {
   edges: FlowEdge[];
 };
 
+// 対応画面のクエリパラメータ1件（key・値/例・説明）
+export type QueryParam = {
+  key: string;
+  value?: string;
+  description?: string;
+};
+
 export type Spec = {
   id: string;
   productId: ProductId;
@@ -47,4 +56,7 @@ export type Spec = {
   status: SpecStatus;
   content: string;
   usecases: Usecase[];
+  // 任意: 対応画面の URL（パス）とクエリパラメータ
+  url?: string;
+  queryParams?: QueryParam[];
 };

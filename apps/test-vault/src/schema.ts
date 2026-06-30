@@ -17,7 +17,7 @@
  * runs: []                       # 省略可。初期実行履歴
  */
 
-import type { RunStatus, StepResult } from "./types";
+import type { QueryParam, RunStatus, StepResult } from "./types";
 
 export type TestRunFile = {
   id: string;
@@ -34,6 +34,9 @@ export type TestCaseFile = {
   createdAt?: string;
   updatedAt?: string;
   runs?: TestRunFile[];
+  // 任意: 対応画面の URL（パス）とクエリパラメータ
+  url?: string;
+  queryParams?: QueryParam[];
 };
 
 export type ProductFile = {

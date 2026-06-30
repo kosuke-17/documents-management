@@ -77,15 +77,20 @@ Gherkin ブロックが見つからない Spec はスキップし、その旨を
 
 各 Spec について、生成する TestCaseFile の値を決める:
 
-| フィールド  | 値の決め方                                                                   |
-| ----------- | ---------------------------------------------------------------------------- |
-| `title`     | Spec の `title` をそのまま使う                                               |
-| `specId`    | `"<productId>-<spec-filename>"`（docs-vault の Spec id 規則と一致させる）    |
-| `tags`      | Spec の `tags` をそのまま流用する                                            |
-| `gherkin`   | Step 3 で取り出した Gherkin 本文                                             |
-| `createdAt` | 今日の日付（`YYYY-MM-DD HH:mm:ss` 形式。`date '+%Y-%m-%d %H:%M:%S'` で取得） |
-| `updatedAt` | 同上                                                                         |
-| `runs`      | **含めない**（実行履歴は空。UI 上でテスト実行すると追加される）              |
+| フィールド    | 値の決め方                                                                   |
+| ------------- | ---------------------------------------------------------------------------- |
+| `title`       | Spec の `title` をそのまま使う                                               |
+| `specId`      | `"<productId>-<spec-filename>"`（docs-vault の Spec id 規則と一致させる）    |
+| `tags`        | Spec の `tags` をそのまま流用する                                            |
+| `gherkin`     | Step 3 で取り出した Gherkin 本文                                             |
+| `url`         | Spec に `url` があればそのまま流用する（無ければ省略）                       |
+| `queryParams` | Spec に `queryParams` があればそのまま流用する（無ければ省略）              |
+| `createdAt`   | 今日の日付（`YYYY-MM-DD HH:mm:ss` 形式。`date '+%Y-%m-%d %H:%M:%S'` で取得） |
+| `updatedAt`   | 同上                                                                         |
+| `runs`        | **含めない**（実行履歴は空。UI 上でテスト実行すると追加される）              |
+
+> `url` / `queryParams` は Spec が持つ構造化フィールドをそのまま転記する。
+> Spec 側に無い場合に Gherkin 本文から推測して新たに作り出さない（捏造禁止）。
 
 > **id の対応**: test-vault の loader はファイルパスから id を生成する
 > (`testcases/<productId>/<filename>.ts` → `<productId>-<filename>`)。
@@ -153,6 +158,9 @@ const testcase: TestCaseFile = {
   specId: "tamusite-blog-search",
   tags: ["ブログ", "検索", "ページネーション"],
   gherkin,
+  // url / queryParams は Spec にある場合のみ転記する（無ければ両方とも省略）
+  url: "/blog",
+  queryParams: [{ key: "q", value: "react", description: "検索キーワード" }],
   createdAt: "2026-06-29 10:00:00",
   updatedAt: "2026-06-29 10:00:00",
 };

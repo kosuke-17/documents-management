@@ -235,7 +235,14 @@ style={{
 | `NODE_W` / `NODE_H` / `COL_GAP` / `ROW_GAP` を動的に変えるUI | キャンバスサイズ計算が複雑になる         |
 | AI自動生成フロー機能を実装する                               | ユーザーが明示的に「使わない」と決定済み |
 | ステートをコンポーネント外のグローバル変数に持つ             | React の状態管理フローが壊れる           |
-| `localStorage` / `sessionStorage` を使う                     | Artifact環境では動作しない               |
+
+> ℹ️ **`localStorage` について（旧禁止事項の更新）**
+> Artifact 版では `localStorage` / `sessionStorage` が動作しないため禁止していたが、
+> 現行の `apps/*`（Vite アプリ）構成では実 DOM 上で動作するため利用してよい。
+> ユーザー設定（選択中プロダクト・フローの縦/横など）の永続化には
+> `apps/docs-vault/src/hooks/usePersistedState.ts` を使う。`useState` と同じ使い勝手で、
+> read/write を try/catch で握りつぶすためストレージ不可環境でも通常動作する。
+> キーは `docs-vault:<name>` の名前空間で付与する（例 `docs-vault:activeProductId`）。
 
 ---
 

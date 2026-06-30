@@ -28,6 +28,19 @@ const SPEC_SCHEMA = {
     updatedAt: { type: "string" },
     status: { type: "string", enum: ["approved", "review", "draft"] },
     content: { type: "string" },
+    url: { type: "string" },
+    queryParams: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          key: { type: "string" },
+          value: { type: "string" },
+          description: { type: "string" },
+        },
+        required: ["key"],
+      },
+    },
     usecases: {
       type: "array",
       items: {
@@ -192,6 +205,8 @@ const specResults = await pipeline(screens, async (screen) => {
 - Key interactions: ${(screen.keyInteractions || []).join(", ")}
 - Notes: ${screen.notes || "none"}
 - Complexity: ${screen.estimatedComplexity}
+- URL (route, from inventory): ${screen.url || "(unknown — infer from route definitions / file path)"}
+- Query params (from inventory): ${JSON.stringify(screen.queryParams || [])}
 
 ## Your Task
 1. Read the screen files at ${targetPath} (use Read tool on each file path)
@@ -200,6 +215,8 @@ const specResults = await pipeline(screens, async (screen) => {
    - What user actions are possible
    - What API calls or state changes occur
    - Navigation flows to/from this screen
+   - The route path this screen maps to, and any query parameters it reads
+     (useSearchParams / URLSearchParams / router.query / $_GET / <cfparam name="url.*"> etc.)
 3. Generate a Spec object following the SpecVault format
 
 ## Spec Rules
@@ -216,6 +233,14 @@ const specResults = await pipeline(screens, async (screen) => {
   * ## ユーザーアクション (user actions)
   * ## 受け入れ条件 with a gherkin block if meaningful
   Write in Japanese. Use real details from the code.
+- url: the route path this screen maps to (e.g. "/", "/career/mandala", "/blog/:id").
+  Keep dynamic segments as ":id". Prefer the inventory value above; otherwise infer from
+  route definitions or the file path. Omit if it genuinely cannot be determined.
+- queryParams: array of { key, value, description } for query params this screen reads.
+  * key = param name, value = default or representative example, description = Japanese explanation of its purpose.
+  * Read from useSearchParams / URLSearchParams / router.query / $_GET / <cfparam name="url.*"> etc.
+  * Use the inventory value if present. Omit (or use []) when the screen reads no query params.
+  * Do NOT restate the URL inside the content Markdown as a technical list — url/queryParams are structured fields.
 - usecases: array of 1 usecase maximum for low/medium complexity, up to 2 for high
   Each usecase has:
   * nodes: FlowNode array. x/y are grid coords (col/row, 0-indexed integers). Max 8 nodes.
@@ -260,6 +285,10 @@ Produce three TypeScript code snippets ready to paste into the SpecVault codebas
    The Spec object literals to append to \`initialSpecs\` array in data.ts.
    Each spec's content field must be written as a template literal string.
    IMPORTANT: If content contains backticks, escape them as \\\`.
+   If a spec has \`url\` and/or \`queryParams\`, include them as object fields
+   (omit them entirely when absent — they are optional):
+     url: "/career/mandala",
+     queryParams: [{ key: "area", value: "3", description: "詳細を開く領域番号" }],
 
 3. **typesPatch** (empty string if product already exists):
    The updated ProductId union type line for types.ts.

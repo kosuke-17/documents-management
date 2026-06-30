@@ -38,6 +38,8 @@ export const specs: Spec[] = Object.entries(specModules)
       status: s.status,
       content: s.content,
       usecases: s.usecases as Spec["usecases"],
+      url: s.url,
+      queryParams: s.queryParams,
     };
   })
   .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));

@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, UIEvent } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { OnboardingProvider } from "@specvault/onboarding";
 import { products, testcases as initialTestcases } from "./loader";
+import { TEST_TOUR_KEY, testTourSteps } from "./onboarding";
 import { getScenarios } from "./features/tests/gherkinParser";
 import { rollupRunStatus, scenarioStatus } from "./constants";
 import { TestCaseDetail, TestCaseList } from "./features/tests";
@@ -11,7 +14,23 @@ import type { ScenarioResult, ScenarioRun, StepResult, TestCase, TestRun } from 
 const firstCase =
   initialTestcases.find((c) => c.productId === "aurora") ?? initialTestcases[0] ?? null;
 
-const ALL = "__all__";
+const defaultProductId = firstCase?.productId ?? products[0]?.id ?? "";
+
+// URL のセグメント表現。id はプロダクト接頭辞を除いた短縮形にする。
+// 例: productId="tamusite", id="tamusite-ai-roi-dashboard" → "ai-roi-dashboard"
+const shortId = (c: TestCase) =>
+  c.id.startsWith(`${c.productId}-`) ? c.id.slice(c.productId.length + 1) : c.id;
+
+// テストケース1件のパス（タブが gherkin の場合はタブを省略してURLを短く保つ）
+const pathFor = (c: TestCase, tab?: Tab) =>
+  "/" +
+  [c.productId, shortId(c), tab && tab !== "gherkin" ? tab : null]
+    .filter((x): x is string => !!x)
+    .map(encodeURIComponent)
+    .join("/");
+
+// 一覧（プロダクトのみ・詳細未選択）のパス
+const listPath = (pid: string) => "/" + encodeURIComponent(pid);
 
 const pendingScenarios = (gherkin: string): ScenarioRun[] =>
   getScenarios(gherkin).map((s) => ({
@@ -33,6 +52,16 @@ const pendingScenarios = (gherkin: string): ScenarioRun[] =>
       })),
     ],
   }));
+
+// checkedIds（チェック済みシナリオ）を反映したライブ状態を組み立てる。
+const checkedScenarios = (gherkin: string, checkedIds?: string[]): ScenarioRun[] => {
+  const checked = new Set(checkedIds ?? []);
+  return pendingScenarios(gherkin).map((s) =>
+    checked.has(s.id)
+      ? { ...s, steps: s.steps.map((st) => ({ ...st, status: "pass" as StepResult["status"] })) }
+      : s,
+  );
+};
 
 const toScenarioResult = (s: ScenarioRun): ScenarioResult => ({
   id: s.id,
@@ -65,9 +94,6 @@ const panelStyle = {
   minWidth: 0,
   borderRadius: 12,
   overflow: "hidden",
-  background: "rgba(255,255,255,0.68)",
-  backdropFilter: "blur(22px) saturate(160%)",
-  WebkitBackdropFilter: "blur(22px) saturate(160%)",
   border: "1px solid rgba(255,255,255,0.7)",
   boxShadow: "0 8px 24px rgba(20,20,35,0.10), inset 0 1px 0 rgba(255,255,255,0.8)",
 };
@@ -75,31 +101,44 @@ const panelStyle = {
 export function App() {
   const isMobile = useIsMobile();
 
+  const location = useLocation();
+  const navigate = useNavigate();
+
   const [testcases, setTestcases] = useState<TestCase[]>(initialTestcases);
-  const [productId, setProductId] = useState(firstCase?.productId ?? products[0]?.id ?? "");
   const [query, setQuery] = useState("");
-  const [selectedId, setSelectedId] = useState<string | null>(firstCase?.id ?? null);
-  const [activeTab, setActiveTab] = useState<Tab>("gherkin");
   const [gherkinMode, setGherkinMode] = useState<"view" | "edit">("view");
   const [draftGherkin, setDraftGherkin] = useState(firstCase?.gherkin ?? "");
   const [dirty, setDirty] = useState(false);
   const [saved, setSaved] = useState(false);
   const [editorFocused, setEditorFocused] = useState(false);
   const [scenarios, setScenarios] = useState<ScenarioRun[]>(() =>
-    firstCase ? pendingScenarios(firstCase.gherkin) : [],
+    firstCase ? checkedScenarios(firstCase.gherkin, firstCase.checkedIds) : [],
   );
-  const [runningId, setRunningId] = useState<string | null>(null); // scenarioId | "__all__" | null
-  const [ranIds, setRanIds] = useState<Record<string, boolean>>({});
-  const [signature, setSignature] = useState(false);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
-  const [mobileScreen, setMobileScreen] = useState<"list" | "detail">("list");
+
+  // ---- URL から product / id / tab を導出（id 起点の画面遷移） ----
+  const seg = location.pathname.split("/").filter(Boolean).map(decodeURIComponent);
+  const [urlProduct, urlShortId, urlTab] = seg;
+  const current =
+    urlProduct && urlShortId
+      ? (testcases.find(
+          (c) => c.productId === urlProduct && (shortId(c) === urlShortId || c.id === urlShortId),
+        ) ?? null)
+      : null;
+  const selectedId = current?.id ?? null;
+  // URL がプロダクトを指す場合は（test-vault に存在しなくても）それを採用する。
+  // 存在しない productId へ無関係な既定プロダクトでフォールバックすると、
+  // 別アプリ（docs-vault）からの直リンクが誤ったプロダクトを表示してしまう。
+  const productId = current?.productId ?? urlProduct ?? defaultProductId;
+  // 特定のテストケースを指すディープリンクなのに解決できなかった場合。
+  // （対応 testcase 未作成 / プロダクト自体が test-vault に無い等）
+  const notFound = Boolean(urlProduct && urlShortId && !current);
+  const activeTab: Tab = urlTab === "history" ? "history" : "gherkin";
+  const mobileScreen: "list" | "detail" = selectedId || notFound ? "detail" : "list";
 
   const taRef = useRef<HTMLTextAreaElement | null>(null);
   const gutRef = useRef<HTMLDivElement | null>(null);
   const scenariosRef = useRef<ScenarioRun[]>(scenarios);
-  const t1 = useRef<number | undefined>(undefined);
-  const t2 = useRef<number | undefined>(undefined);
-  const sig = useRef<number | undefined>(undefined);
   const sv = useRef<number | undefined>(undefined);
 
   const setScenariosSynced = (next: ScenarioRun[]) => {
@@ -108,15 +147,10 @@ export function App() {
   };
 
   const clearTimers = () => {
-    window.clearTimeout(t1.current);
-    window.clearTimeout(t2.current);
-    window.clearTimeout(sig.current);
     window.clearTimeout(sv.current);
   };
 
   useEffect(() => clearTimers, []);
-
-  const current = testcases.find((c) => c.id === selectedId) ?? null;
 
   const filteredCases = useMemo(() => {
     const q = query.trim().replace(/^#/, "");
@@ -127,39 +161,32 @@ export function App() {
     );
   }, [testcases, productId, query]);
 
-  // ---- actions ----
-  const resetRunState = (gherkin: string) => {
-    setScenariosSynced(pendingScenarios(gherkin));
-    setRunningId(null);
-    setRanIds({});
-    setSignature(false);
-  };
-
-  const selectCaseObj = (c: TestCase) => {
+  // URL の id が変わったら、そのテストケースを読み込む（id 起点の画面遷移）。
+  // testcases を依存に入れないことで、チェック更新では再読込しない（編集内容を保持）。
+  useEffect(() => {
+    if (!selectedId) return;
+    const c = testcases.find((x) => x.id === selectedId);
+    if (!c) return;
     clearTimers();
-    setSelectedId(c.id);
     setDraftGherkin(c.gherkin);
     setDirty(false);
     setSaved(false);
-    resetRunState(c.gherkin);
+    setScenariosSynced(checkedScenarios(c.gherkin, c.checkedIds));
     setGherkinMode("view");
     setEditorFocused(false);
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedId]);
 
+  // ---- navigation actions ----
   const selectCase = (id: string) => {
     const c = testcases.find((x) => x.id === id);
-    if (c) {
-      selectCaseObj(c);
-      if (isMobile) setMobileScreen("detail");
-    }
+    if (c) navigate(pathFor(c));
   };
 
   const onProduct = (pid: string) => {
-    setProductId(pid);
     setQuery("");
     const first = testcases.find((c) => c.productId === pid);
-    if (first) selectCaseObj(first);
-    else setSelectedId(null);
+    navigate(first ? pathFor(first) : listPath(pid));
   };
 
   const onTitle = (v: string) => {
@@ -204,25 +231,16 @@ export function App() {
     const v = draftGherkin;
     const now = nowStamp();
     setTestcases((cs) =>
-      cs.map((c) => (c.id === selectedId ? { ...c, gherkin: v, updatedAt: now } : c)),
+      cs.map((c) =>
+        c.id === selectedId ? { ...c, gherkin: v, updatedAt: now, checkedIds: [] } : c,
+      ),
     );
     setDirty(false);
     setSaved(true);
-    clearTimers();
-    resetRunState(v);
+    // 編集保存でシナリオ構成が変わりうるため、チェック状態はリセット
+    setScenariosSynced(pendingScenarios(v));
     window.clearTimeout(sv.current);
     sv.current = window.setTimeout(() => setSaved(false), 1500);
-  };
-
-  // ---- run engine ----
-  const updateStep = (scIdx: number, stepIdx: number, status: StepResult["status"]) => {
-    setScenariosSynced(
-      scenariosRef.current.map((s, i) =>
-        i === scIdx
-          ? { ...s, steps: s.steps.map((st, j) => (j === stepIdx ? { ...st, status } : st)) }
-          : s,
-      ),
-    );
   };
 
   const saveRun = (scope: "all" | "scenario", results: ScenarioResult[]) => {
@@ -243,133 +261,58 @@ export function App() {
     );
   };
 
-  const flashSignatureIfAllPass = () => {
-    const allPass =
-      scenariosRef.current.length > 0 &&
-      scenariosRef.current.every((s) => scenarioStatus(s.steps) === "pass");
-    setSignature(allPass);
-    if (allPass) sig.current = window.setTimeout(() => setSignature(false), 2000);
-  };
-
-  const runScenario = (scId: string) => {
-    if (runningId) return;
-    const scIdx = scenariosRef.current.findIndex((s) => s.id === scId);
-    if (scIdx < 0) return;
-    const stepCount = scenariosRef.current[scIdx].steps.length;
-    if (!stepCount) return;
-    clearTimers();
-    setScenariosSynced(
-      scenariosRef.current.map((s, i) =>
-        i === scIdx ? { ...s, steps: s.steps.map((st) => ({ ...st, status: "pending" })) } : s,
-      ),
+  // ---- チェック（即時・アニメーションなし） ----
+  // Gherkin プレビューのボタン用。クリックでシナリオ/Feature の確認状態をトグルする。
+  // チェック状態（pass）の永続化は checkedIds 同期 effect が担う。
+  const checkScenario = (scId: string) => {
+    const sc = scenariosRef.current.find((s) => s.id === scId);
+    if (!sc || sc.steps.length === 0) return;
+    const checked = scenarioStatus(sc.steps) === "pass";
+    const nextStatus: StepResult["status"] = checked ? "pending" : "pass";
+    const next = scenariosRef.current.map((s) =>
+      s.id === scId ? { ...s, steps: s.steps.map((st) => ({ ...st, status: nextStatus })) } : s,
     );
-    setRunningId(scId);
-    setSignature(false);
-    let i = 0;
-    const tick = () => {
-      if (i >= stepCount) {
-        setRunningId(null);
-        setRanIds((r) => ({ ...r, [scId]: true }));
-        saveRun("scenario", [toScenarioResult(scenariosRef.current[scIdx])]);
-        flashSignatureIfAllPass();
-        return;
-      }
-      updateStep(scIdx, i, "running");
-      t1.current = window.setTimeout(() => {
-        updateStep(scIdx, i, "pass");
-        i += 1;
-        t2.current = window.setTimeout(tick, 70);
-      }, 300);
-    };
-    tick();
+    setScenariosSynced(next);
+    if (!checked) saveRun("scenario", [toScenarioResult(next.find((s) => s.id === scId)!)]);
   };
 
-  const runAll = () => {
-    if (runningId) return;
+  const checkAll = () => {
     const all = scenariosRef.current;
-    if (!all.length) return;
-    clearTimers();
-    setScenariosSynced(
-      all.map((s) => ({ ...s, steps: s.steps.map((st) => ({ ...st, status: "pending" })) })),
-    );
-    setRunningId(ALL);
-    setSignature(false);
-    let si = 0;
-    let ki = 0;
-    const tick = () => {
-      const cur = scenariosRef.current;
-      if (si >= cur.length) {
-        setRunningId(null);
-        setRanIds(Object.fromEntries(cur.map((s) => [s.id, true])));
-        saveRun("all", cur.map(toScenarioResult));
-        flashSignatureIfAllPass();
-        return;
-      }
-      const sc = cur[si];
-      if (ki >= sc.steps.length) {
-        si += 1;
-        ki = 0;
-        t2.current = window.setTimeout(tick, 70);
-        return;
-      }
-      updateStep(si, ki, "running");
-      t1.current = window.setTimeout(() => {
-        updateStep(si, ki, "pass");
-        ki += 1;
-        t2.current = window.setTimeout(tick, 70);
-      }, 300);
-    };
-    tick();
+    const checkable = all.filter((s) => s.steps.length > 0);
+    if (!checkable.length) return;
+    const allChecked = checkable.every((s) => scenarioStatus(s.steps) === "pass");
+    const nextStatus: StepResult["status"] = allChecked ? "pending" : "pass";
+    const next = all.map((s) => ({
+      ...s,
+      steps: s.steps.map((st) => ({ ...st, status: nextStatus })),
+    }));
+    setScenariosSynced(next);
+    if (!allChecked) saveRun("all", next.map(toScenarioResult));
   };
 
-  const onToggleStep = (scId: string, stepIdx: number) => {
-    if (runningId || !ranIds[scId]) return;
-    setScenariosSynced(
-      scenariosRef.current.map((s) =>
-        s.id === scId
-          ? {
-              ...s,
-              steps: s.steps.map((st, j) =>
-                j === stepIdx ? { ...st, status: st.status === "pass" ? "fail" : "pass" } : st,
-              ),
-            }
-          : s,
-      ),
-    );
-    setSignature(false);
-  };
-
-  const onToggleScenario = (scId: string) => {
-    if (runningId || !ranIds[scId]) return;
-    setScenariosSynced(
-      scenariosRef.current.map((s) => {
-        if (s.id !== scId) return s;
-        const next = s.steps.some((st) => st.status === "fail") ? "pass" : "fail";
-        return { ...s, steps: s.steps.map((st) => ({ ...st, status: next })) };
-      }),
-    );
-    setSignature(false);
-  };
-
-  const onResetScenario = (scId: string) => {
-    if (runningId) return;
-    clearTimers();
-    setRanIds((r) => {
-      const n = { ...r };
-      delete n[scId];
-      return n;
+  // ライブのチェック状態（pass のシナリオ）を testcase.checkedIds に同期し、
+  // サイドバーのステータス（完了/実行中/未実行）と一覧表示を連動させる。
+  useEffect(() => {
+    if (!selectedId) return;
+    const passIds = scenarios.filter((s) => scenarioStatus(s.steps) === "pass").map((s) => s.id);
+    setTestcases((cs) => {
+      const c = cs.find((x) => x.id === selectedId);
+      if (!c) return cs;
+      const prev = c.checkedIds ?? [];
+      if (prev.length === passIds.length && passIds.every((id) => prev.includes(id))) return cs;
+      return cs.map((x) => (x.id === selectedId ? { ...x, checkedIds: passIds } : x));
     });
-    setScenariosSynced(
-      scenariosRef.current.map((s) =>
-        s.id === scId ? { ...s, steps: s.steps.map((st) => ({ ...st, status: "pending" })) } : s,
-      ),
-    );
-    setSignature(false);
-  };
+  }, [scenarios, selectedId]);
 
   const onToggleRun = (id: string) => {
     setExpanded((e) => ({ ...e, [id]: !e[id] }));
   };
+
+  const setTab = (t: Tab) => {
+    if (current) navigate(pathFor(current, t));
+  };
+
+  const onBack = () => navigate(listPath(productId));
 
   const newCase = () => {
     const id = `tc-${Date.now()}`;
@@ -382,16 +325,14 @@ export function App() {
       runs: [],
     };
     setTestcases((cs) => [nc, ...cs]);
-    selectCaseObj(nc);
-    setActiveTab("gherkin");
-    if (isMobile) setMobileScreen("detail");
+    navigate(pathFor(nc));
   };
 
   const moveSel = (d: number) => {
     if (!filteredCases.length) return;
     let idx = filteredCases.findIndex((c) => c.id === selectedId);
     idx = Math.max(0, Math.min(filteredCases.length - 1, idx < 0 ? 0 : idx + d));
-    selectCaseObj(filteredCases[idx]);
+    navigate(pathFor(filteredCases[idx]));
   };
 
   // ---- keyboard ----
@@ -405,13 +346,10 @@ export function App() {
         return;
       }
       const k = e.key.toLowerCase();
-      if (k === "r") {
-        setActiveTab("runner");
-        runAll();
-      } else if (k === "e") {
-        setActiveTab("gherkin");
+      if (k === "e") {
+        setTab("gherkin");
       } else if (k === "h") {
-        setActiveTab("history");
+        setTab("history");
       } else if (k === "n") {
         e.preventDefault();
         newCase();
@@ -434,9 +372,10 @@ export function App() {
     <TestCaseDetail
       testcase={current}
       activeTab={activeTab}
-      setTab={setActiveTab}
+      setTab={setTab}
       onTitle={onTitle}
-      onBack={isMobile ? () => setMobileScreen("list") : undefined}
+      onBack={isMobile ? onBack : undefined}
+      isMobile={isMobile}
       draftGherkin={draftGherkin}
       gherkinMode={gherkinMode}
       dirty={dirty}
@@ -453,14 +392,8 @@ export function App() {
       onEditorBlur={() => setEditorFocused(false)}
       doSave={doSave}
       scenarios={scenarios}
-      runningId={runningId}
-      ranIds={ranIds}
-      signature={signature}
-      onRunAll={runAll}
-      onRunScenario={runScenario}
-      onToggleStep={onToggleStep}
-      onToggleScenario={onToggleScenario}
-      onResetScenario={onResetScenario}
+      onCheckAll={checkAll}
+      onCheckScenario={checkScenario}
       runs={current.runs}
       expanded={expanded}
       onToggleRun={onToggleRun}
@@ -493,28 +426,56 @@ export function App() {
         gap: 4,
       }}
     >
-      <div style={{ fontSize: 15, color: "#1A1A22", fontWeight: 600 }}>{productName}</div>
-      <div style={{ fontSize: 13, color: "#71717A" }}>テストケースを選択してください</div>
+      <div style={{ fontSize: 15, color: "var(--text)", fontWeight: 600 }}>{productName}</div>
+      <div style={{ fontSize: 13, color: "var(--text-dim)" }}>テストケースを選択してください</div>
     </div>
   );
 
-  if (isMobile) {
-    return (
-      <div
-        style={{
-          display: "flex",
-          padding: 12,
-          height: "100vh",
-          width: "100vw",
-          overflow: "hidden",
-        }}
-      >
-        {mobileScreen === "list" ? list : <div style={panelStyle}>{detail ?? emptyState}</div>}
+  // 解決できないディープリンク向けの明示的な not-found 表示。
+  // 無関係なプロダクトを表示する代わりに、要求された対象を提示する。
+  const notFoundState = (
+    <div
+      style={{
+        flex: 1,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 4,
+        padding: 24,
+        textAlign: "center",
+      }}
+    >
+      <div style={{ fontSize: 15, color: "var(--text)", fontWeight: 600 }}>
+        テストケースが見つかりません
       </div>
-    );
-  }
+      <div style={{ fontSize: 13, color: "var(--text-dim)" }}>
+        「{urlProduct}/{urlShortId}」に対応するテストケースは未作成です
+      </div>
+    </div>
+  );
 
-  return (
+  const detailPane = detail ?? (notFound ? notFoundState : emptyState);
+
+  const shell = isMobile ? (
+    <div
+      style={{
+        display: "flex",
+        padding: 12,
+        height: "100vh",
+        width: "100vw",
+        overflow: "hidden",
+      }}
+    >
+      {mobileScreen === "list" ? (
+        list
+      ) : (
+        <div className="glass" style={panelStyle}>
+          {detailPane}
+        </div>
+      )}
+    </div>
+  ) : (
     <div
       style={{
         display: "flex",
@@ -527,7 +488,15 @@ export function App() {
       }}
     >
       {list}
-      <div style={panelStyle}>{detail ?? emptyState}</div>
+      <div className="glass" style={panelStyle}>
+        {detailPane}
+      </div>
     </div>
+  );
+
+  return (
+    <OnboardingProvider steps={testTourSteps} storageKey={TEST_TOUR_KEY}>
+      {shell}
+    </OnboardingProvider>
   );
 }

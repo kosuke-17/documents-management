@@ -115,6 +115,13 @@ Workflow の各エージェントには以下を指示すること:
   - `## 画面構成`: ユーザーが目にする UI エリアを **機能ブロックの箇条書き** で列挙する
   - `## ユーザーアクション`: ユーザーが行える操作を平易な日本語で列挙する
   - `## 受け入れ条件`: Gherkin 形式（Feature / Scenario / Given / When / Then）
+- SpecFile の `url`（対応画面のパス）と `queryParams`（クエリパラメータ）を設定する:
+  - `url`: ルート定義から導いたパス（例 `/`, `/career/mandala`, `/blog/:id`）。動的セグメントは `:id` 形式で残す。
+  - `queryParams`: `{ key, value, description }` の配列。コード（ルート定義・`useSearchParams`・`URLSearchParams`・`router.query`・`$_GET` など）から読み取る。
+    `key`=パラメータ名、`value`=既定値や代表例、`description`=用途の平易な日本語説明。
+  - インベントリの画面情報に `url` / `queryParams` が含まれていればそれを優先して使う。
+  - url が判別できなければ省略可。クエリパラメータが無ければ `queryParams` は空配列または省略でよい。
+  - **注意**: `url` / `queryParams` は構造化フィールドであり、`content` の Markdown 本文には URL を技術的に列挙し直さない（概要での自然な言及に留める）。
 
 **仕様書の記述ルール（エージェントへの厳守事項）:**
 
@@ -176,6 +183,24 @@ content: [
   "",
   "説明文...",
 ].join("\n"),
+```
+
+`url` / `queryParams` がある場合は構造化フィールドとして併記する（値が無ければ省略）:
+
+```typescript
+const spec: SpecFile = {
+  // ...title / category / tags / status / updatedAt ...
+  url: "/career/mandala",
+  queryParams: [
+    { key: "area", value: "3", description: "詳細を開く領域番号（1-9、省略時は先頭）" },
+  ],
+  content: [
+    // ...
+  ].join("\n"),
+  usecases: [
+    // ...
+  ],
+};
 ```
 
 **④ 型チェックを実行する:**

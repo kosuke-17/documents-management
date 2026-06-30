@@ -5,5 +5,8 @@
     "types": ["vite-plus/client"]
   },
   "include": ["src"],
-  "references": [{ "path": "../../packages/design-system" }]
+  "references": [
+    { "path": "../../packages/design-system" },
+    { "path": "../../packages/onboarding" }
+  ]
 }
