@@ -15,3 +15,6 @@ apps/test-vault/testcases/
 **/.claude/settings.local.json
 .claude/scheduled_tasks.lock
 .claude/scheduled_tasks.json
+
+# サブエージェントのローカル作業メモ（内容はユーザーのグローバルメモリに要約済み）
+.claude/agent-memory/

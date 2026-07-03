@@ -10,6 +10,10 @@ export type Product = {
   name: string;
   description: string;
   icon: string;
+  repo?: {
+    path: string;
+    defaultBranch: string;
+  };
 };
 
 export type FlowNode = {
@@ -37,6 +41,16 @@ export type Usecase = {
   edges: FlowEdge[];
 };
 
+export type CodeRef = {
+  path: string;
+  note?: string;
+};
+
+export type SpecSource = {
+  commit: string;
+  verifiedAt: string;
+};
+
 export type Spec = {
   id: string;
   productId: ProductId;
@@ -47,4 +61,6 @@ export type Spec = {
   status: SpecStatus;
   content: string;
   usecases: Usecase[];
+  codeRefs?: CodeRef[];
+  source?: SpecSource;
 };

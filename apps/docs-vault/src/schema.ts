@@ -9,6 +9,9 @@
  * description: ミニマルなBtoCアプリ
  * icon: "✦"
  * # デザイントークンは持たない（root の @specvault/design-system が唯一の正）
+ * repo:                      # 省略可。ドリフト検知・コード参照解決に使う
+ *   path: ~/aurora
+ *   defaultBranch: main
  *
  * # {spec-id}.ts
  * title: 認証フロー設計書
@@ -19,6 +22,12 @@
  * content: |
  *   # 認証フロー設計書
  *   ...
+ * codeRefs:                 # 省略可。この Spec が参照するコード上のファイル
+ *   - path: web/src/pages/AuthPage.tsx
+ *     note: ログインフォーム本体
+ * source:                   # 省略可。最後にコードと突き合わせて検証した時点
+ *   commit: abc1234
+ *   verifiedAt: "2026-07-03"
  * usecases:
  *   - id: uc1
  *     title: メールOTPログイン
@@ -65,6 +74,17 @@ export type SpecFileUsecase = {
   edges: SpecFileEdge[];
 };
 
+export type SpecFileCodeRef = {
+  path: string;
+  note?: string;
+};
+
+/** この Spec を最後にコードと突き合わせて正しさを確認した時点の情報。 */
+export type SpecFileSource = {
+  commit: string;
+  verifiedAt: string;
+};
+
 export type SpecFile = {
   title: string;
   category: string;
@@ -73,6 +93,9 @@ export type SpecFile = {
   updatedAt: string;
   content: string;
   usecases: SpecFileUsecase[];
+  /** この Spec が参照するソースコード上のファイル（product.repo.path からの相対パス） */
+  codeRefs?: SpecFileCodeRef[];
+  source?: SpecFileSource;
 };
 
 export type ProductFile = {
@@ -80,4 +103,9 @@ export type ProductFile = {
   name: string;
   description: string;
   icon: string;
+  /** ドリフト検知・コード参照解決の基準となるソースリポジトリの場所。 */
+  repo?: {
+    path: string;
+    defaultBranch: string;
+  };
 };
