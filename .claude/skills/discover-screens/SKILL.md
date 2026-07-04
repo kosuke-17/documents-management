@@ -49,6 +49,8 @@ description: >
       "category": "ナビゲーション・会話管理",
       "estimatedComplexity": "medium",
       "keyInteractions": ["新規チャット作成", "セッション選択", "セッション削除"],
+      "url": "/",
+      "queryParams": [{ "key": "filter", "value": "active", "description": "一覧の絞り込み状態" }],
       "notes": "ルート '/' に対応。"
     }
   ]
@@ -58,6 +60,8 @@ description: >
 - `appStyle`: ルーターあり → `"multi-screen"` / ルーターなし SPA → `"single-screen"`
 - `estimatedComplexity`: `low | medium | high` — /extract-spec のバッチサイズの目安に使う
 - `keyInteractions`: ユーザーが行える操作を平易な言葉で列挙（実装詳細は含めない）
+- `url`: この画面が対応するルートのパス（例 `/`, `/career/mandala`, `/blog/:id`）。動的セグメントは `:id` 形式で残す。取得できなければ省略可。
+- `queryParams`: 画面が参照するクエリパラメータの配列 `[{ key, value, description }]`。無ければ空配列または省略。
 
 ## 手順
 
@@ -141,6 +145,10 @@ description: >
   - `low`: 情報表示のみ、ユーザー操作なし or 1 種類
   - `medium`: フォーム入力・一覧絞り込み・タブ切り替えなど複数操作
   - `high`: 複数フォーム・複数画面遷移分岐・動的データ更新が組み合わさる
+- **url**: この画面が対応するルートのパス。ルート定義（`<Route path>` / Next.js のファイルパス / `Stack.Screen name` / `routes/web.php` など）から導く。動的セグメントは `:id` 形式で残す（例 `/blog/:id`）。判別できなければ省略する。
+- **queryParams**: 画面が読み取るクエリパラメータがあれば `[{ key, value, description }]` で列挙する。
+  - 取得元の例: `useSearchParams` / `URLSearchParams` / `router.query` / `$_GET` / `<cfparam name="url.xxx">` など。
+  - `key`=パラメータ名、`value`=既定値や代表例、`description`=用途の平易な日本語説明。無ければ空配列。
 
 ### Step 4 — プロダクトメタデータを推定
 
@@ -164,10 +172,10 @@ description: >
 
 ## 発見した画面（2件）
 
-| # | 画面名 | ファイル | カテゴリ | 複雑度 |
-|---|--------|----------|----------|--------|
-| 1 | セッション一覧 | web/src/pages/SessionListPage.tsx | ナビゲーション・会話管理 | medium |
-| 2 | チャット画面 | web/src/pages/ChatPage.tsx | チャット・メッセージング | high |
+| # | 画面名 | URL | ファイル | カテゴリ | 複雑度 |
+|---|--------|-----|----------|----------|--------|
+| 1 | セッション一覧 | / | web/src/pages/SessionListPage.tsx | ナビゲーション・会話管理 | medium |
+| 2 | チャット画面 | /chat/:id | web/src/pages/ChatPage.tsx | チャット・メッセージング | high |
 
 ## 次のステップ
 /extract-spec --target <targetPath> --product okamu-agent --screens "session-list,chat"

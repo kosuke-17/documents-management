@@ -14,6 +14,7 @@ const preset = {
           bg: "var(--bg)",
           surface: "var(--bg-surface)",
           card: "var(--bg-card)",
+          elevated: "var(--bg-elevated)",
           border: "var(--border)",
           accent: "var(--accent)",
           "accent-soft": "var(--accent-soft)",

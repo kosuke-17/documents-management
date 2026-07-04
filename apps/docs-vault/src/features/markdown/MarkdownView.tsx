@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 
 function parseInline(text: string): ReactNode[] {
   const result: ReactNode[] = [];
@@ -77,8 +78,8 @@ function GherkinLine({ line }: { line: string }) {
   return <span className="text-[#94A3B8]">{line}</span>;
 }
 
-export function MarkdownView({ text }: { text: string }) {
-  const lines = text.split("\n");
+/** Markdown 行配列を ReactNode のブロック列へ変換する純粋関数（セクション本体の描画に再利用）。 */
+function renderBlocks(lines: string[]): ReactNode[] {
   const blocks: ReactNode[] = [];
   let i = 0;
 
@@ -207,5 +208,174 @@ export function MarkdownView({ text }: { text: string }) {
     i += 1;
   }
 
-  return <div className="mx-auto max-w-5xl">{blocks}</div>;
+  return blocks;
+}
+
+export type Section = { heading: string; bodyLines: string[] };
+export type CardItem = { name: string; desc: string };
+
+/** `## ` 見出しを境界に Markdown をセクション分割する。先頭見出し前はプリアンブルとして返す。 */
+export function splitSections(text: string): { preamble: string[]; sections: Section[] } {
+  const lines = text.split("\n");
+  const preamble: string[] = [];
+  const sections: Section[] = [];
+  let current: Section | null = null;
+
+  for (const line of lines) {
+    if (line.startsWith("## ")) {
+      current = { heading: line.slice(3), bodyLines: [] };
+      sections.push(current);
+    } else if (current) {
+      current.bodyLines.push(line);
+    } else {
+      preamble.push(line);
+    }
+  }
+
+  return { preamble, sections };
+}
+
+/** セクションの規模を表す件数。Gherkin は Scenario 数、それ以外は箇条書き行数。0 ならバッジ非表示。 */
+function countItems(section: Section): number {
+  if (section.heading.includes("Gherkin")) {
+    return section.bodyLines.filter((line) => line.trimStart().startsWith("Scenario")).length;
+  }
+  return section.bodyLines.filter((line) => line.startsWith("- ")).length;
+}
+
+/**
+ * セクション本体が `- **名前**: 説明` 形式の箇条書きのみで構成されるときに限り、
+ * 名前/説明に分解した配列を返す（カードグリッド化の対象判定を兼ねる）。それ以外は null。
+ */
+export function parseCardItems(bodyLines: string[]): CardItem[] | null {
+  const meaningful = bodyLines.filter((line) => line.trim() !== "");
+  if (meaningful.length === 0 || !meaningful.every((line) => line.startsWith("- "))) return null;
+
+  return meaningful.map((line) => {
+    const body = line.slice(2);
+    const match = body.match(/^\*\*([^*]+)\*\*\s*[:：]?\s*(.*)$/);
+    if (match) return { name: match[1], desc: match[2] };
+    return { name: body, desc: "" };
+  });
+}
+
+function SectionCardGrid({ items }: { items: CardItem[] }) {
+  // 名前 + 説明を常時表示するカードを auto-fill グリッドで並べる。
+  // 縦に長い箇条書きを横方向へ圧縮しつつ、詳細（説明）はクリック不要で一目で読める。
+  return (
+    <div
+      className="my-1"
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))",
+        gap: 10,
+      }}
+    >
+      {items.map((item, index) => (
+        <div
+          key={`${item.name}-${index}`}
+          className="rounded-app-sm border border-app-border bg-app-card px-3 py-2"
+        >
+          <div className="text-sm font-semibold text-app-text">{item.name}</div>
+          {item.desc.trim() !== "" && (
+            <div className="mt-1 text-xs leading-5 text-app-muted">{parseInline(item.desc)}</div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * 開閉状態は親（SpecDetail）が制御する controlled component。
+ * 「すべて展開／畳む」操作はヘッダー側に移したため、ここでは描画と個別トグルのみ担う。
+ */
+function AccordionView({
+  sections,
+  preamble,
+  open,
+  onToggle,
+}: {
+  sections: Section[];
+  preamble: string[];
+  open: Set<number>;
+  onToggle: (index: number) => void;
+}) {
+  return (
+    <div className="mx-auto max-w-5xl">
+      {preamble.some((line) => line.trim() !== "") && (
+        <div className="mb-3">{renderBlocks(preamble)}</div>
+      )}
+
+      <div className="space-y-2">
+        {sections.map((section, index) => {
+          const isOpen = open.has(index);
+          const count = countItems(section);
+          return (
+            <div
+              key={`${section.heading}-${index}`}
+              className="overflow-hidden rounded-app border border-app-border bg-app-card"
+            >
+              <button
+                type="button"
+                onClick={() => onToggle(index)}
+                aria-expanded={isOpen}
+                className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left"
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  {isOpen ? (
+                    <ChevronDown size={16} className="shrink-0 text-app-dim" />
+                  ) : (
+                    <ChevronRight size={16} className="shrink-0 text-app-dim" />
+                  )}
+                  <span className="truncate text-base font-semibold text-app-accent-text">
+                    {section.heading}
+                  </span>
+                </span>
+                {count > 0 && (
+                  <span
+                    className={`shrink-0 rounded-full px-2 py-0.5 font-mono text-[0.7rem] ${
+                      isOpen
+                        ? "bg-app-accent-soft text-app-accent-text"
+                        : "bg-app-accent-soft text-app-muted"
+                    }`}
+                  >
+                    {count}
+                  </span>
+                )}
+              </button>
+              {isOpen &&
+                (() => {
+                  const cards = parseCardItems(section.bodyLines);
+                  return (
+                    <div className="border-t border-app-border px-4 pb-3 pt-2">
+                      {cards ? <SectionCardGrid items={cards} /> : renderBlocks(section.bodyLines)}
+                    </div>
+                  );
+                })()}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export function MarkdownView({
+  text,
+  open,
+  onToggle,
+}: {
+  text: string;
+  open?: Set<number>;
+  onToggle?: (index: number) => void;
+}) {
+  const { preamble, sections } = splitSections(text);
+
+  // セクションが 0〜1 個、または開閉状態が渡されない場合は従来通り全文を縦に描画（後方互換）。
+  if (sections.length <= 1 || !open || !onToggle) {
+    return <div className="mx-auto max-w-5xl">{renderBlocks(text.split("\n"))}</div>;
+  }
+
+  return <AccordionView sections={sections} preamble={preamble} open={open} onToggle={onToggle} />;
 }

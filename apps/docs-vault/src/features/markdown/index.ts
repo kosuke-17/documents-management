@@ -1,1 +1,1 @@
-export { MarkdownView } from "./MarkdownView";
+export { MarkdownView, splitSections, parseCardItems } from "./MarkdownView";

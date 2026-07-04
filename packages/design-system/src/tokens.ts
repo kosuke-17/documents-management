@@ -13,6 +13,7 @@ export type DesignTokens = {
   bg: string;
   bgSurface: string;
   bgCard: string;
+  bgElevated: string;
   border: string;
   accent: string;
   accentSoft: string;
@@ -37,6 +38,7 @@ export const cssVarNames: Record<keyof DesignTokens, string> = {
   bg: "--bg",
   bgSurface: "--bg-surface",
   bgCard: "--bg-card",
+  bgElevated: "--bg-elevated",
   border: "--border",
   accent: "--accent",
   accentSoft: "--accent-soft",
@@ -61,6 +63,8 @@ export const tokens: DesignTokens = {
   bg: "#E9ECF1",
   bgSurface: "rgba(255, 255, 255, 0.72)",
   bgCard: "rgba(255, 255, 255, 0.5)",
+  // 編集面・選択カードなど「持ち上がった」面用の高不透明ホワイト。
+  bgElevated: "rgba(255, 255, 255, 0.92)",
   border: "rgba(20, 20, 35, 0.10)",
   accent: "#2A2A33",
   accentSoft: "rgba(20, 20, 35, 0.08)",

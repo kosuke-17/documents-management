@@ -7,6 +7,11 @@ const spec: SpecFile = {
   tags: ["auth", "UX", "mobile"],
   status: "approved",
   updatedAt: "2026-06-20",
+  url: "/login",
+  queryParams: [
+    { key: "redirect", value: "/home", description: "認証後の遷移先パス" },
+    { key: "email", value: "user@example.com", description: "メール欄の初期値（任意）" },
+  ],
   content: [
     "## 概要",
     "",

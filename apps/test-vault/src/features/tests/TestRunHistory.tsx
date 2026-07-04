@@ -1,4 +1,4 @@
-import { kwColor, runStatusColor } from "../../constants";
+import { kwColor, runStatusColor, statusColor } from "../../constants";
 import type { ScenarioResult, StepResult, TestRun } from "../../types";
 
 type Props = {
@@ -17,8 +17,8 @@ function StepDot({ status }: { status: StepResult["status"] }) {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          color: "#EF4444",
-          fontFamily: "'JetBrains Mono',monospace",
+          color: statusColor("fail"),
+          fontFamily: "var(--font-mono)",
           fontWeight: 700,
           fontSize: 12,
           lineHeight: 1,
@@ -35,7 +35,7 @@ function StepDot({ status }: { status: StepResult["status"] }) {
         height: 8,
         flex: "0 0 auto",
         borderRadius: "50%",
-        background: status === "pass" ? "#22C55E" : "#C4C4CC",
+        background: status === "pass" ? statusColor("pass") : statusColor("pending"),
         margin: "0 2px",
       }}
     />
@@ -58,7 +58,7 @@ function StepRow({ s }: { s: StepResult }) {
         style={{
           width: 44,
           flex: "0 0 auto",
-          fontFamily: "'JetBrains Mono',monospace",
+          fontFamily: "var(--font-mono)",
           fontSize: 12,
           fontWeight: 600,
           color: kwColor(s.keyword),
@@ -68,9 +68,9 @@ function StepRow({ s }: { s: StepResult }) {
       </span>
       <span
         style={{
-          fontFamily: "'JetBrains Mono',monospace",
+          fontFamily: "var(--font-mono)",
           fontSize: 12,
-          color: s.status === "fail" ? "#DC2626" : "#3A3A44",
+          color: s.status === "fail" ? "var(--node-error)" : "var(--tag-text)",
         }}
       >
         {s.text}
@@ -93,10 +93,10 @@ function ScenarioGroup({ sr }: { sr: ScenarioResult }) {
             flex: "0 0 auto",
           }}
         />
-        <span style={{ fontSize: 12, fontWeight: 600, color: "#1A1A22" }}>{sr.name}</span>
+        <span style={{ fontSize: 12, fontWeight: 600, color: "var(--text)" }}>{sr.name}</span>
         <span
           style={{
-            fontFamily: "'JetBrains Mono',monospace",
+            fontFamily: "var(--font-mono)",
             fontSize: 10,
             fontWeight: 700,
             color: col,
@@ -135,8 +135,8 @@ export function TestRunHistory({ runs, expanded, onToggle }: Props) {
       <div style={{ flex: 1, overflow: "auto", width: "100%" }}>
         <div style={{ padding: "20px 16px", color: "#9A9AA4", fontSize: 13 }}>
           まだ実行されていません。
-          <span style={{ color: "#71717A", marginLeft: 4 }}>
-            「実行」タブの各シナリオ Run から開始できます。
+          <span style={{ color: "var(--text-dim)", marginLeft: 4 }}>
+            Gherkin タブのシナリオ「チェック」ボタンから開始できます。
           </span>
         </div>
       </div>
@@ -162,14 +162,14 @@ export function TestRunHistory({ runs, expanded, onToggle }: Props) {
                 padding: "8px 16px",
                 cursor: "pointer",
                 transition: "background 0.12s",
-                background: "rgba(255,255,255,0.4)",
+                background: "var(--bg-card)",
               }}
             >
               <span
                 style={{
-                  fontFamily: "'JetBrains Mono',monospace",
+                  fontFamily: "var(--font-mono)",
                   fontSize: 11,
-                  color: "#71717A",
+                  color: "var(--text-dim)",
                   width: 150,
                   flex: "0 0 auto",
                 }}
@@ -178,7 +178,7 @@ export function TestRunHistory({ runs, expanded, onToggle }: Props) {
               </span>
               <span
                 style={{
-                  fontFamily: "'JetBrains Mono',monospace",
+                  fontFamily: "var(--font-mono)",
                   fontSize: 10,
                   fontWeight: 700,
                   padding: "1px 6px",
@@ -193,7 +193,7 @@ export function TestRunHistory({ runs, expanded, onToggle }: Props) {
               <span
                 style={{
                   fontSize: 11,
-                  color: "#52525E",
+                  color: "var(--text-muted)",
                   whiteSpace: "nowrap",
                   overflow: "hidden",
                   textOverflow: "ellipsis",
@@ -205,9 +205,9 @@ export function TestRunHistory({ runs, expanded, onToggle }: Props) {
               </span>
               <span
                 style={{
-                  fontFamily: "'JetBrains Mono',monospace",
+                  fontFamily: "var(--font-mono)",
                   fontSize: 11,
-                  color: "#71717A",
+                  color: "var(--text-dim)",
                   flex: "0 0 auto",
                 }}
               >
@@ -218,7 +218,7 @@ export function TestRunHistory({ runs, expanded, onToggle }: Props) {
               </span>
             </div>
             {isOpen && (
-              <div style={{ padding: "6px 16px 8px 24px", background: "rgba(255,255,255,0.35)" }}>
+              <div style={{ padding: "6px 16px 8px 24px", background: "var(--bg-card)" }}>
                 {r.scenarioResults
                   ? r.scenarioResults.map((sr) => <ScenarioGroup key={sr.id} sr={sr} />)
                   : steps.map((s, i) => <StepRow key={i} s={s} />)}

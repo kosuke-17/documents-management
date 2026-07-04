@@ -1,32 +1,59 @@
-import { useMemo, useState } from "react";
-import { ArrowLeft, Palette, PanelLeftClose, PanelLeftOpen, Search, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { useMatch, useNavigate } from "react-router-dom";
+import { OnboardingProvider } from "@specvault/onboarding";
 import { products, specs as initialSpecs } from "./loader";
 import { useIsMobile } from "./hooks/useIsMobile";
-import type { Product, ProductId, Spec } from "./types";
-import { cx } from "./utils/theme";
-import { FirstView, MobileSpecCards, SpecDetail, SpecList } from "./features/spec";
+import { usePersistedState } from "./hooks/usePersistedState";
+import { DOCS_TOUR_KEY, docsTourSteps } from "./onboarding";
+import type { ProductId, Spec } from "./types";
+import { c, panelStyle, shellStyle } from "./ui/glass";
+import { FirstView, SpecDetail, SpecList } from "./features/spec";
 import type { Tab } from "./features/spec";
-import { TokensView } from "./features/tokens";
 
-type MobileScreen = "list" | "detail";
+const productList = Object.values(products);
 
 export function App() {
+  const navigate = useNavigate();
+  // URL からの id 起点ルーティング。プロダクト名を動的セグメントに持つ
+  // /spec/:productId/:fileId と /spec/:productId/:fileId/flow を扱う。
+  // Spec の内部 id は `${productId}-${fileId}`（loader.ts 参照）なので相互変換する。
+  const match = useMatch("/spec/:productId/:fileId/*");
+  const routeProductId = match?.params.productId ?? null;
+  const routeFileId = match?.params.fileId ?? null;
+  const routeSpecId = routeProductId && routeFileId ? `${routeProductId}-${routeFileId}` : null;
+  const activeTab: Tab = match?.params["*"] === "flow" ? "flow" : "content";
+
   // 既定は読み込まれた最初のプロダクト。特定 id を直書きすると、その
   // プロダクトが未同梱の環境（公開リポジトリのデモ等）で参照エラーになる。
-  const [activeProductId, setActiveProductId] = useState<ProductId>(
-    Object.keys(products)[0] as ProductId,
+  // 選択中プロダクトはユーザー設定として localStorage に保存する。
+  const fallbackProductId = productList[0]?.id ?? "aurora";
+  const [storedProductId, setActiveProductId] = usePersistedState<ProductId>(
+    "docs-vault:activeProductId",
+    fallbackProductId,
   );
+  // 保存済み id が現環境に存在しない場合はフォールバックする。
+  const activeProductId = products[storedProductId] ? storedProductId : fallbackProductId;
+
   const [specs, setSpecs] = useState<Spec[]>(initialSpecs);
-  const [selectedSpecId, setSelectedSpecId] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<Tab>("content");
   const [search, setSearch] = useState("");
   const [activeTag, setActiveTag] = useState<string | null>(null);
-  const [showTokens, setShowTokens] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [mobileScreen, setMobileScreen] = useState<MobileScreen>("list");
   const isMobile = useIsMobile();
+
   const product = products[activeProductId];
-  const selectedSpec = specs.find((spec) => spec.id === selectedSpecId) ?? null;
+  const selectedSpec = specs.find((spec) => spec.id === routeSpecId) ?? null;
+
+  // 不正な id への直リンクはトップへ戻す。
+  useEffect(() => {
+    if (routeSpecId && !selectedSpec) navigate("/", { replace: true });
+  }, [routeSpecId, selectedSpec, navigate]);
+
+  // 別プロダクトの Spec に直リンクされたら、そのプロダクトへ自動で切り替える。
+  useEffect(() => {
+    if (selectedSpec && selectedSpec.productId !== activeProductId) {
+      setActiveProductId(selectedSpec.productId);
+    }
+  }, [selectedSpec, activeProductId, setActiveProductId]);
+
   const productSpecs = specs.filter((spec) => spec.productId === activeProductId);
   const tags = useMemo(
     () => [...new Set(productSpecs.flatMap((spec) => spec.tags))],
@@ -34,11 +61,12 @@ export function App() {
   );
   const filteredSpecs = useMemo(() => {
     return productSpecs.filter((spec) => {
-      const query = search.trim().toLowerCase();
+      const query = search.trim().replace(/^#/, "").toLowerCase();
       const matchesSearch =
         !query ||
         spec.title.toLowerCase().includes(query) ||
-        spec.category.toLowerCase().includes(query);
+        spec.category.toLowerCase().includes(query) ||
+        spec.tags.some((tag) => tag.toLowerCase().includes(query));
       const matchesTag = !activeTag || spec.tags.includes(activeTag);
       return matchesSearch && matchesTag;
     });
@@ -48,244 +76,97 @@ export function App() {
     setActiveProductId(id);
     setSearch("");
     setActiveTag(null);
-    setSelectedSpecId(null);
-    setShowTokens(false);
-    setMobileScreen("list");
+    navigate("/");
   };
 
+  // Spec の内部 id（`${productId}-${fileId}`）から URL パスを生成する。
+  // productId 自体にハイフンを含んでも壊れないよう、長さで前置詞を除去する。
+  const specPath = (spec: Spec) =>
+    `/spec/${spec.productId}/${spec.id.slice(spec.productId.length + 1)}`;
+
   const selectSpec = (id: string) => {
-    setSelectedSpecId(id);
-    setShowTokens(false);
-    setActiveTab("content");
-    if (isMobile) setMobileScreen("detail");
+    const spec = specs.find((s) => s.id === id);
+    if (spec) navigate(specPath(spec));
+  };
+
+  const setActiveTab = (tab: Tab) => {
+    if (!routeProductId || !routeFileId) return;
+    const base = `/spec/${routeProductId}/${routeFileId}`;
+    navigate(tab === "flow" ? `${base}/flow` : base);
   };
 
   const updateSpec = (updated: Spec) => {
     setSpecs((current) => current.map((spec) => (spec.id === updated.id ? updated : spec)));
   };
 
-  const searchBox = (
-    <div className="relative">
-      <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-app-muted" size={14} />
-      <input
-        className="w-full rounded-app-sm border border-app-border bg-app-bg py-2 pl-8 pr-3 text-sm text-app-text outline-none focus:border-app-accent"
-        value={search}
-        onChange={(event) => setSearch(event.target.value)}
-        placeholder="検索..."
-      />
+  const list = (
+    <SpecList
+      products={productList}
+      activeProductId={activeProductId}
+      onProduct={switchProduct}
+      search={search}
+      onSearch={setSearch}
+      specs={filteredSpecs}
+      selectedSpecId={routeSpecId}
+      onSelect={selectSpec}
+      isMobile={isMobile}
+    />
+  );
+
+  const emptyState = (
+    <div
+      style={{
+        flex: 1,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 4,
+      }}
+    >
+      <div style={{ fontSize: 15, color: c.ink, fontWeight: 600 }}>{product?.name}</div>
+      <div style={{ fontSize: 13, color: c.dim }}>仕様書を選択してください</div>
     </div>
   );
 
-  if (isMobile) {
-    return (
-      <div className="flex h-screen flex-col bg-transparent font-display text-app-text">
-        <header className="glass flex shrink-0 items-center gap-3 border-b border-app-border px-4 py-3">
-          {mobileScreen === "detail" && (
-            <button
-              className="text-app-muted"
-              onClick={() => setMobileScreen("list")}
-              aria-label="戻る"
-            >
-              <ArrowLeft size={20} />
-            </button>
-          )}
-          <div className="min-w-0 flex-1">
-            <div className="font-mono text-[0.62rem] uppercase tracking-[0.16em] text-app-muted">
-              SpecVault
-            </div>
-            <div className="truncate text-sm font-semibold text-app-accent-text">
-              {mobileScreen === "detail" && selectedSpec ? selectedSpec.title : product.name}
-            </div>
-          </div>
-          {mobileScreen === "list" ? (
-            <div className="flex gap-2">
-              {(Object.values(products) as Product[]).map((item) => (
-                <button
-                  key={item.id}
-                  className={cx(
-                    "grid h-8 w-8 place-items-center rounded-full border",
-                    item.id === activeProductId
-                      ? "border-app-accent bg-app-accent-soft"
-                      : "border-app-border",
-                  )}
-                  onClick={() => switchProduct(item.id)}
-                >
-                  {item.icon}
-                </button>
-              ))}
-            </div>
-          ) : (
-            <button
-              className="rounded-app-sm border border-app-border p-2 text-app-muted"
-              onClick={() => {
-                setSelectedSpecId(null);
-                setMobileScreen("list");
-              }}
-              aria-label="閉じる"
-            >
-              <X size={16} />
-            </button>
-          )}
-        </header>
-        {mobileScreen === "list" && (
-          <div className="flex min-h-0 flex-1 flex-col">
-            <div className="glass border-b border-app-border p-4">
-              {searchBox}
-              <div className="mt-3 flex flex-wrap gap-2">
-                <button
-                  className={cx(
-                    "rounded-full border px-3 py-1 font-mono text-xs",
-                    !activeTag
-                      ? "border-app-accent/50 bg-app-tag text-app-tag-text"
-                      : "border-app-border text-app-muted",
-                  )}
-                  onClick={() => setActiveTag(null)}
-                >
-                  すべて
-                </button>
-                {tags.map((tag) => (
-                  <button
-                    key={tag}
-                    className={cx(
-                      "rounded-full border px-3 py-1 font-mono text-xs",
-                      activeTag === tag
-                        ? "border-app-accent/50 bg-app-tag text-app-tag-text"
-                        : "border-app-border text-app-muted",
-                    )}
-                    onClick={() => setActiveTag(activeTag === tag ? null : tag)}
-                  >
-                    #{tag}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <main className="flex-1 overflow-auto p-4">
-              <MobileSpecCards
-                specs={filteredSpecs}
-                selectedSpecId={selectedSpecId}
-                onSelect={selectSpec}
-              />
-            </main>
-          </div>
-        )}
-        {mobileScreen === "detail" && selectedSpec && (
-          <SpecDetail
-            spec={selectedSpec}
-            activeTab={activeTab}
-            setActiveTab={setActiveTab}
-            updateSpec={updateSpec}
-            onClose={() => setMobileScreen("list")}
-          />
-        )}
-      </div>
+  const detailContent = (onBack?: () => void) =>
+    selectedSpec ? (
+      <SpecDetail
+        spec={selectedSpec}
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        updateSpec={updateSpec}
+        onBack={onBack}
+        isMobile={isMobile}
+      />
+    ) : isMobile || !product ? (
+      emptyState
+    ) : (
+      <FirstView
+        product={product}
+        search={search}
+        setSearch={setSearch}
+        tags={tags}
+        activeTag={activeTag}
+        setActiveTag={setActiveTag}
+        filteredCount={filteredSpecs.length}
+      />
     );
-  }
+
+  const shell = isMobile ? (
+    <div style={shellStyle(true)}>
+      {selectedSpec ? <div style={panelStyle}>{detailContent(() => navigate("/"))}</div> : list}
+    </div>
+  ) : (
+    <div style={shellStyle(false)}>
+      {list}
+      <div style={panelStyle}>{detailContent()}</div>
+    </div>
+  );
 
   return (
-    <div className="flex h-screen bg-transparent font-display text-app-text transition-colors duration-300">
-      <aside
-        className={cx(
-          "glass flex shrink-0 flex-col overflow-hidden border-r border-app-border transition-[width] duration-200",
-          sidebarOpen ? "w-56" : "w-14",
-        )}
-      >
-        <div className="border-b border-app-border p-2">
-          {sidebarOpen ? (
-            <div className="flex items-center gap-2">
-              <select
-                className="min-w-0 flex-1 rounded-app-sm border border-app-border bg-app-bg px-2 py-1.5 font-mono text-xs font-semibold text-app-accent-text outline-none"
-                value={activeProductId}
-                onChange={(event) => switchProduct(event.target.value as ProductId)}
-              >
-                {(Object.values(products) as Product[]).map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.icon} {item.name}
-                  </option>
-                ))}
-              </select>
-              <button
-                className="grid h-8 w-8 place-items-center rounded-app-sm border border-app-border text-app-muted hover:text-app-accent-text"
-                onClick={() => setSidebarOpen(false)}
-                aria-label="サイドバーを閉じる"
-              >
-                <PanelLeftClose size={16} />
-              </button>
-            </div>
-          ) : (
-            <button
-              className="grid h-9 w-9 place-items-center rounded-app-sm border border-app-border text-app-muted hover:text-app-accent-text"
-              onClick={() => setSidebarOpen(true)}
-              aria-label="サイドバーを開く"
-            >
-              <PanelLeftOpen size={16} />
-            </button>
-          )}
-        </div>
-        {sidebarOpen && <div className="border-b border-app-border p-2">{searchBox}</div>}
-        <div className="flex-1 overflow-auto p-2">
-          {sidebarOpen ? (
-            <SpecList specs={filteredSpecs} selectedSpecId={selectedSpecId} onSelect={selectSpec} />
-          ) : (
-            <div className="space-y-2">
-              {filteredSpecs.map((spec) => (
-                <button
-                  key={spec.id}
-                  className={cx(
-                    "grid h-8 w-8 place-items-center rounded-app-sm border font-mono text-[0.62rem]",
-                    selectedSpecId === spec.id
-                      ? "border-app-accent bg-app-accent-soft text-app-accent-text"
-                      : "border-transparent text-app-muted",
-                  )}
-                  onClick={() => selectSpec(spec.id)}
-                  title={spec.title}
-                >
-                  {spec.title.slice(0, 1)}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-        <div className="border-t border-app-border p-2">
-          <button
-            className={cx(
-              "flex w-full items-center justify-center gap-2 rounded-app-sm border px-2 py-2 font-mono text-xs",
-              showTokens
-                ? "border-app-accent/50 bg-app-accent-soft text-app-accent-text"
-                : "border-app-border text-app-muted",
-            )}
-            onClick={() => {
-              setShowTokens(!showTokens);
-              setSelectedSpecId(null);
-            }}
-          >
-            <Palette size={15} />
-            {sidebarOpen && "Tokens"}
-          </button>
-        </div>
-      </aside>
-      <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        {showTokens ? (
-          <TokensView />
-        ) : selectedSpec ? (
-          <SpecDetail
-            spec={selectedSpec}
-            activeTab={activeTab}
-            setActiveTab={setActiveTab}
-            updateSpec={updateSpec}
-            onClose={() => setSelectedSpecId(null)}
-          />
-        ) : (
-          <FirstView
-            product={product}
-            search={search}
-            setSearch={setSearch}
-            tags={tags}
-            activeTag={activeTag}
-            setActiveTag={setActiveTag}
-            filteredCount={filteredSpecs.length}
-          />
-        )}
-      </main>
-    </div>
+    <OnboardingProvider steps={docsTourSteps} storageKey={DOCS_TOUR_KEY}>
+      {shell}
+    </OnboardingProvider>
   );
 }
