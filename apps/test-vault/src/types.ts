@@ -1,3 +1,5 @@
+import type { DocumentId } from "@specvault/domain";
+
 export type StepStatus = "pending" | "running" | "pass" | "fail" | "skip";
 export type RunStatus = "pass" | "fail" | "partial";
 // シナリオ単位の表示ステータス（実行中・未実行も含む）
@@ -39,7 +41,7 @@ export type TestRun = {
   stepResults?: StepResult[]; // レガシー（旧フラット形式の互換用）
 };
 
-export type Product = {
+export type Project = {
   id: string;
   name: string;
   description?: string;
@@ -54,8 +56,12 @@ export type QueryParam = {
 };
 
 export type TestCase = {
+  /** パス由来の旧 id（`<projectId>-<ファイル名>`）。URL 生成に使う。Phase 5 で廃止予定。 */
   id: string;
-  productId: string;
+  /** `<PROJECT_KEY>-<連番>` 形式の正準キー（例 "TAMUSITE-15"） */
+  documentId: DocumentId;
+  documentType: "TESTCASE";
+  projectId: string;
   specId?: string; // 任意: 対応する Spec の id
   title: string;
   tags: string[];

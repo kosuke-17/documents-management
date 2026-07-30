@@ -1,9 +1,9 @@
 import { Search } from "lucide-react";
-import type { Product } from "../../types";
+import type { Project } from "../../types";
 import { cx } from "../../utils/theme";
 
 export function FirstView({
-  product,
+  project,
   search,
   setSearch,
   tags,
@@ -11,7 +11,7 @@ export function FirstView({
   setActiveTag,
   filteredCount,
 }: {
-  product: Product;
+  project: Project;
   search: string;
   setSearch: (value: string) => void;
   tags: string[];
@@ -21,9 +21,9 @@ export function FirstView({
 }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center overflow-auto bg-transparent px-6 py-10 text-center">
-      <div className="text-5xl leading-none">{product.icon}</div>
-      <h1 className="mt-5 text-2xl font-bold text-app-text">{product.name}</h1>
-      <p className="mt-2 font-mono text-sm text-app-muted">{product.description}</p>
+      <div className="text-5xl leading-none">{project.icon}</div>
+      <h1 className="mt-5 text-2xl font-bold text-app-text">{project.name}</h1>
+      <p className="mt-2 font-mono text-sm text-app-muted">{project.description}</p>
       <div className="relative mt-7 w-full max-w-xl">
         <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-app-muted" size={18} />
         <input

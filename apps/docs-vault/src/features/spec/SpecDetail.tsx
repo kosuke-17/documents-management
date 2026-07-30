@@ -1,6 +1,7 @@
-import { ArrowLeft, FlaskConical } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Code2, FlaskConical } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { statuses } from "../../constants";
+
 import type { Spec } from "../../types";
 import { c, tabStyle } from "../../ui/glass";
 import { MarkdownView, splitSections } from "../markdown";
@@ -12,13 +13,33 @@ const MONO = "'JetBrains Mono',monospace";
 // 対応する test-vault（テスト）アプリのオリジン。dev/preview とも固定ポート。
 const TEST_VAULT_ORIGIN = "http://127.0.0.1:5174";
 
-// spec.id から test-vault のテストケースURL（basename "/test" 配下の /:product/:shortId）を組み立てる。
+// spec.id から test-vault のテストケースURL（basename "/test" 配下の /:project/:shortId）を組み立てる。
 const testVaultUrl = (spec: Spec) => {
-  const shortId = spec.id.startsWith(`${spec.productId}-`)
-    ? spec.id.slice(spec.productId.length + 1)
+  const shortId = spec.id.startsWith(`${spec.projectId}-`)
+    ? spec.id.slice(spec.projectId.length + 1)
     : spec.id;
-  return `${TEST_VAULT_ORIGIN}/test/${spec.productId}/${shortId}`;
+  return `${TEST_VAULT_ORIGIN}/test/${spec.projectId}/${shortId}`;
 };
+
+function CodeRefsPanel({ spec }: { spec: Spec }) {
+  if (!spec.codeRefs?.length) return null;
+  return (
+    <div className="mb-5 rounded-app-sm border border-app-border bg-app-card px-3 py-2.5">
+      <div className="flex items-center gap-1.5 font-mono text-[0.64rem] uppercase tracking-[0.14em] text-app-muted">
+        <Code2 size={12} />
+        コード参照
+      </div>
+      <ul className="mt-2 space-y-1">
+        {spec.codeRefs.map((ref) => (
+          <li key={ref.path} className="flex flex-wrap items-baseline gap-x-2 font-mono text-xs">
+            <span className="text-app-accent-text">{ref.path}</span>
+            {ref.note ? <span className="text-app-muted">— {ref.note}</span> : null}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 export type Tab = "content" | "flow";
 
@@ -56,64 +77,33 @@ export function SpecDetail({
   const toggleAll = () => setOpen(allOpen ? new Set() : new Set(sections.map((_, index) => index)));
 
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        height: "100%",
-        minHeight: 0,
-      }}
-    >
-      <div
-        style={{
-          padding: "12px 16px 0",
-          borderBottom: "1px solid rgba(20,20,35,0.07)",
-          background: "rgba(255,255,255,0.35)",
-          flex: "0 0 auto",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+    <div className="flex h-full flex-col overflow-hidden">
+      <header className="glass border-b border-app-border px-4 pt-3">
+        <div className="flex items-start gap-3">
           {onBack && (
             <button
               onClick={onBack}
               aria-label="戻る"
-              style={{
-                background: "transparent",
-                border: "none",
-                color: c.dim,
-                cursor: "pointer",
-                padding: 0,
-              }}
+              className="mt-0.5 shrink-0 border-none bg-transparent p-0 text-app-dim transition-colors hover:text-app-accent-text"
             >
               <ArrowLeft size={18} />
             </button>
           )}
-          <div
-            style={{
-              flex: 1,
-              minWidth: 0,
-              color: c.ink,
-              fontSize: 15,
-              fontWeight: 600,
-              whiteSpace: "nowrap",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-            }}
-          >
-            {spec.title}
+          <div className="min-w-0 flex-1">
+            <div className="font-mono text-[0.64rem] uppercase tracking-[0.14em] text-app-muted">
+              {spec.category}
+            </div>
+            <h2 className="mt-1 truncate text-base font-semibold text-app-text">{spec.title}</h2>
+            {spec.source ? (
+              <div
+                className="mt-1 inline-flex items-center gap-1 font-mono text-[0.64rem] text-app-muted"
+                title={`commit ${spec.source.commit}`}
+              >
+                <CheckCircle2 size={12} className="text-app-accent-text" />
+                検証済み {spec.source.commit.slice(0, 7)} · {spec.source.verifiedAt}
+              </div>
+            ) : null}
           </div>
-          {!isMobile && (
-            <span
-              style={{
-                fontSize: 10,
-                fontFamily: "'JetBrains Mono',monospace",
-                color: c.dim,
-                whiteSpace: "nowrap",
-              }}
-            >
-              カテゴリ {spec.category}
-            </span>
-          )}
         </div>
         <div
           style={{
@@ -146,6 +136,15 @@ export function SpecDetail({
               paddingBottom: 8,
             }}
           >
+            {activeTab === "content" && sections.length > 1 && (
+              <button
+                type="button"
+                onClick={toggleAll}
+                className="rounded-full border border-app-border bg-app-card px-3 py-1 text-xs font-medium text-app-muted transition-colors hover:text-app-accent-text"
+              >
+                {allOpen ? "すべて畳む" : "すべて展開"}
+              </button>
+            )}
             <a
               href={testVaultUrl(spec)}
               title="対応するテストを開く"
@@ -188,31 +187,16 @@ export function SpecDetail({
             )}
           </div>
         </div>
-      </div>
-
-      <div style={{ flex: 1, minHeight: 0, display: "flex" }}>
-        {activeTab === "content" ? (
-          <div
-            style={{
-              flex: 1,
-              minWidth: 0,
-              overflow: "auto",
-              padding: "20px 16px",
-            }}
-          >
-            <ScreenInfo url={spec.url} queryParams={spec.queryParams} isMobile={isMobile} />
-            <MarkdownView
-              text={spec.content}
-              open={open}
-              onToggle={toggleSection}
-              allOpen={allOpen}
-              onToggleAll={toggleAll}
-            />
-          </div>
-        ) : (
-          <FlowView spec={spec} updateSpec={updateSpec} />
-        )}
-      </div>
+      </header>
+      {activeTab === "content" ? (
+        <main className="flex-1 overflow-auto px-4 py-5">
+          <ScreenInfo url={spec.url} queryParams={spec.queryParams} isMobile={isMobile} />
+          <CodeRefsPanel spec={spec} />
+          <MarkdownView text={spec.content} open={open} onToggle={toggleSection} />
+        </main>
+      ) : (
+        <FlowView spec={spec} updateSpec={updateSpec} />
+      )}
     </div>
   );
 }

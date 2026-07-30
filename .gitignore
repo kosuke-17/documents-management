@@ -15,4 +15,8 @@ apps/test-vault/testcases/
 **/.claude/settings.local.json
 .claude/scheduled_tasks.lock
 .claude/scheduled_tasks.json
+
 .claude/agent-memory/*
+
+# assign-document-ids.mjs --write のバックアップ
+.backup/

@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { Tag } from "lucide-react";
 import { OnboardingSettings } from "@specvault/onboarding";
 import { scenarioStatusColor } from "../../constants";
-import type { Product, TestCase } from "../../types";
+import type { Project, TestCase } from "../../types";
 import { getScenarios } from "./gherkinParser";
 
 /** タグアイコン。ホバーで body へポータル描画したツールチップにタグ一覧を表示。 */
@@ -92,9 +92,9 @@ function caseStatus(c: TestCase): {
 }
 
 type Props = {
-  products: Product[];
-  productId: string;
-  onProduct: (id: string) => void;
+  projects: Project[];
+  projectId: string;
+  onProject: (id: string) => void;
   query: string;
   onQuery: (q: string) => void;
   cases: TestCase[];
@@ -117,9 +117,9 @@ const inputStyle: CSSProperties = {
 };
 
 export function TestCaseList({
-  products,
-  productId,
-  onProduct,
+  projects,
+  projectId,
+  onProject,
   query,
   onQuery,
   cases,
@@ -174,17 +174,17 @@ export function TestCaseList({
 
       <div style={{ padding: "0 12px 8px" }}>
         <select
-          data-tour="product"
-          value={productId}
-          onChange={(e) => onProduct(e.target.value)}
+          data-tour="project"
+          value={projectId}
+          onChange={(e) => onProject(e.target.value)}
           style={{ ...inputStyle, cursor: "pointer" }}
         >
-          {/* 別アプリからの直リンク等で、未知の productId が選択されている場合に
-              ラベルが別プロダクトに化けないよう合成オプションを足す。 */}
-          {!products.some((p) => p.id === productId) && (
-            <option value={productId}>{productId}</option>
+          {/* 別アプリからの直リンク等で、未知の projectId が選択されている場合に
+              ラベルが別プロジェクトに化けないよう合成オプションを足す。 */}
+          {!projects.some((p) => p.id === projectId) && (
+            <option value={projectId}>{projectId}</option>
           )}
-          {products.map((p) => (
+          {projects.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}
             </option>

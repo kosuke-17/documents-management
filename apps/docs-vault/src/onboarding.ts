@@ -6,12 +6,12 @@ export const DOCS_TOUR_KEY = "docs-vault:onboarding:v1";
 export const docsTourSteps: TourStep[] = [
   {
     title: "SpecVault へようこそ 👋",
-    body: "プロダクトの仕様書を素早く探して読むためのツールです。主な使い方を 1 分でご案内します。",
+    body: "プロジェクトの仕様書を素早く探して読むためのツールです。主な使い方を 1 分でご案内します。",
   },
   {
-    target: '[data-tour="product"]',
-    title: "プロダクトを選ぶ",
-    body: "表示するプロダクトを切り替えます。一覧には選択中プロダクトの仕様書だけが並びます。",
+    target: '[data-tour="project"]',
+    title: "プロジェクトを選ぶ",
+    body: "表示するプロジェクトを切り替えます。一覧には選択中プロジェクトの仕様書だけが並びます。",
     placement: "right",
   },
   {

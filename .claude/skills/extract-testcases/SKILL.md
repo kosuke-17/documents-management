@@ -84,7 +84,7 @@ Gherkin ブロックが見つからない Spec はスキップし、その旨を
 | `tags`        | Spec の `tags` をそのまま流用する                                            |
 | `gherkin`     | Step 3 で取り出した Gherkin 本文                                             |
 | `url`         | Spec に `url` があればそのまま流用する（無ければ省略）                       |
-| `queryParams` | Spec に `queryParams` があればそのまま流用する（無ければ省略）              |
+| `queryParams` | Spec に `queryParams` があればそのまま流用する（無ければ省略）               |
 | `createdAt`   | 今日の日付（`YYYY-MM-DD HH:mm:ss` 形式。`date '+%Y-%m-%d %H:%M:%S'` で取得） |
 | `updatedAt`   | 同上                                                                         |
 | `runs`        | **含めない**（実行履歴は空。UI 上でテスト実行すると追加される）              |

@@ -50,9 +50,7 @@ description: >
       "estimatedComplexity": "medium",
       "keyInteractions": ["新規チャット作成", "セッション選択", "セッション削除"],
       "url": "/",
-      "queryParams": [
-        { "key": "filter", "value": "active", "description": "一覧の絞り込み状態" }
-      ],
+      "queryParams": [{ "key": "filter", "value": "active", "description": "一覧の絞り込み状態" }],
       "notes": "ルート '/' に対応。"
     }
   ]

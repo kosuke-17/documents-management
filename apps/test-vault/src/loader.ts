@@ -1,30 +1,35 @@
-import type { ProductFile, TestCaseFile } from "./schema";
-import type { Product, TestCase } from "./types";
+import { assertUniqueDocumentIds } from "@specvault/domain";
+import type { ProjectFile, TestCaseFile } from "./schema";
+import type { Project, TestCase } from "./types";
 
-// testcases/*/product.ts を全て eager import
-const productModules = import.meta.glob<{ default: ProductFile }>("../testcases/*/product.ts", {
+// testcases/*/project.ts を全て eager import
+const projectModules = import.meta.glob<{ default: ProjectFile }>("../testcases/*/project.ts", {
   eager: true,
 });
 
-// testcases/*/*.ts のうち product.ts を除いたテストケースファイルを全て eager import
+// testcases/*/*.ts のうち project.ts を除いたテストケースファイルを全て eager import
 const testcaseModules = import.meta.glob<{ default: TestCaseFile }>("../testcases/*/*.ts", {
   eager: true,
 });
 
-export const products: Product[] = Object.values(productModules).map((mod) => mod.default);
+export const projects: Project[] = Object.values(projectModules).map((mod) => mod.default);
 
 export const testcases: TestCase[] = Object.entries(testcaseModules)
-  .filter(([path]) => !path.endsWith("/product.ts"))
+  .filter(([path]) => !path.endsWith("/project.ts"))
   .map(([path, mod]) => {
-    // パスから productId とファイルベースの id を生成
-    // 例: ../testcases/aurora/login.ts → productId="aurora", id="aurora-login"
+    // パスから projectId とファイルベースの id を生成
+    // 例: ../testcases/aurora/login.ts → projectId="aurora", id="aurora-login"
     const segments = path.replace("../testcases/", "").replace(".ts", "").split("/");
-    const productId = segments[0];
+    const projectId = segments[0];
     const fileId = segments.join("-");
     const tc = mod.default;
     return {
       id: fileId,
-      productId,
+      // documentId はファイルが明示的に持つ正準キー。documentType は
+      // testcases/ 配下にあることで決まるためここで補う。
+      documentId: tc.documentId,
+      documentType: "TESTCASE" as const,
+      projectId,
       specId: tc.specId,
       title: tc.title,
       tags: tc.tags,
@@ -36,3 +41,7 @@ export const testcases: TestCase[] = Object.entries(testcaseModules)
       queryParams: tc.queryParams,
     };
   });
+
+// documentId の欠落・重複・形式不正はロード時に落とす。暗黙の id 規約に頼って
+// 壊れても気づけなかった過去（specId: "okamu-chat-001"）の再発防止。
+assertUniqueDocumentIds(testcases);

@@ -11,7 +11,7 @@
 
 - **プロダクトごとに別テーマを当てる仕組みは廃止された。**
   旧 `ProductTokens` / `product.tokens` / `themeStyle()` は存在しない。
-  `product.ts` は `id` / `name` / `description` / `icon` のみを持つ（`tokens` を持たない）。
+  `project.ts` は `id` / `name` / `description` / `icon` のみを持つ（`tokens` を持たない）。
 - docs-vault・test-vault は同じ package を参照し、**同一のライトグラス調**で描画される。
 - 色・フォント・角丸の参照は **Tailwind の `app-*` クラス**（例 `bg-app-card`・`text-app-muted`）
   か **CSS 変数**（例 `var(--accent)`、SVG 内）経由。生のカラーコード直書きは禁止。
@@ -208,7 +208,7 @@ style={{
 
 ### 新しいプロダクトを追加する
 
-`specs/<id>/product.ts` を置く（`id` / `name` / `description` / `icon` のみ。**`tokens` は持たない**）。`specs/<id>/*.ts` に Spec を追加すれば `import.meta.glob` が自動ロードする。`apps/docs-vault/src/types.ts` の `ProductId` に id を追記する。旧仕様の名残で `tokens` が残る product.ts は `node scripts/strip-product-tokens.mjs --write` で除去できる。
+`specs/<id>/project.ts` を置く（`id` / `name` / `description` / `icon` のみ。**`tokens` は持たない**）。`specs/<id>/*.ts` に Spec を追加すれば `import.meta.glob` が自動ロードする。`ProjectId` は `@specvault/domain` の `string` 型なので、id の追記は不要（ディレクトリを置けば自動で認識される）。旧仕様の名残で `tokens` が残る project.ts は `node scripts/strip-project-tokens.mjs --write` で除去できる。
 
 ### 新しいノードタイプを追加する
 

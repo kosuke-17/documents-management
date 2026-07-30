@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Check, ChevronDown, Copy } from "lucide-react";
 import type { QueryParam } from "../../types";
 
-// 仕様化対象（実プロダクト）の画面オリジン。今は固定値で持つ。
+// 仕様化対象（実プロジェクト）の画面オリジン。今は固定値で持つ。
 const SCREEN_ORIGIN = "http://localhost:3000";
 
 /** origin + パス + クエリ文字列を結合したフル URL を組み立てる。 */

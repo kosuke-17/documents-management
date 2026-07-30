@@ -10,13 +10,13 @@ export type Tab = "gherkin" | "history";
 // 対応する docs-vault（仕様）アプリのオリジン。dev/preview とも固定ポート。
 const DOCS_VAULT_ORIGIN = "http://127.0.0.1:5173";
 
-// docs-vault の Spec id（`${productId}-${fileId}`）を、プロダクト名が動的な
-// URL パス `/spec/${productId}/${fileId}` に変換する。productId は testcase の
+// docs-vault の Spec id（`${projectId}-${fileId}`）を、プロジェクト名が動的な
+// URL パス `/spec/${projectId}/${fileId}` に変換する。projectId は testcase の
 // ものと一致する前提。前置詞が一致しなければ id をそのまま末尾に置く。
-const specPath = (productId: string, specId: string) =>
-  specId.startsWith(`${productId}-`)
-    ? `/spec/${productId}/${specId.slice(productId.length + 1)}`
-    : `/spec/${productId}/${specId}`;
+const specPath = (projectId: string, specId: string) =>
+  specId.startsWith(`${projectId}-`)
+    ? `/spec/${projectId}/${specId.slice(projectId.length + 1)}`
+    : `/spec/${projectId}/${specId}`;
 
 type Props = {
   testcase: TestCase;
@@ -109,7 +109,7 @@ export function TestCaseDetail(props: Props) {
           />
           {testcase.specId && (
             <a
-              href={`${DOCS_VAULT_ORIGIN}${specPath(testcase.productId, testcase.specId)}`}
+              href={`${DOCS_VAULT_ORIGIN}${specPath(testcase.projectId, testcase.specId)}`}
               title={`仕様を開く: ${testcase.specId}`}
               aria-label={`仕様を開く: ${testcase.specId}`}
               style={{

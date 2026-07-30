@@ -1,19 +1,19 @@
 #!/usr/bin/env node
 /**
- * 移行補助スクリプト：ローカルの specs/<product>/product.ts から
+ * 移行補助スクリプト：ローカルの specs/<project>/project.ts から
  * 旧 `tokens: { ... }` フィールドを取り除く。
  *
  * デザイントークンは root の @specvault/design-system が唯一の正に
- * なったため、各 product.ts は id / name / description / icon のみを持つ。
- * `tokens` が残っていると ProductFile 型の余剰プロパティエラーになる。
+ * なったため、各 project.ts は id / name / description / icon のみを持つ。
+ * `tokens` が残っていると ProjectFile 型の余剰プロパティエラーになる。
  *
  * 公開リポジトリには aurora しか含まれないが、各自のローカルには
- * gitignore 済みの product.ts（lumis / forge など）が残っているため、
- * 手元で一度だけ実行して移行する想定。
+ * gitignore 済みの project.ts が残っているため、手元で一度だけ実行して
+ * 移行する想定。tokens 移行は完了済みなので、通常は対象 0 件になる。
  *
  * 使い方:
- *   node scripts/strip-product-tokens.mjs            # 変更をプレビュー（dry-run）
- *   node scripts/strip-product-tokens.mjs --write    # 実際に書き換える
+ *   node scripts/strip-project-tokens.mjs            # 変更をプレビュー（dry-run）
+ *   node scripts/strip-project-tokens.mjs --write    # 実際に書き換える
  */
 import { readdirSync, readFileSync, writeFileSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -52,7 +52,7 @@ const dirs = readdirSync(specsDir).filter((name) => statSync(join(specsDir, name
 
 let changed = 0;
 for (const dir of dirs) {
-  const file = join(specsDir, dir, "product.ts");
+  const file = join(specsDir, dir, "project.ts");
   let source;
   try {
     source = readFileSync(file, "utf8");
@@ -64,14 +64,14 @@ for (const dir of dirs) {
   changed++;
   if (write) {
     writeFileSync(file, next);
-    console.log(`updated: specs/${dir}/product.ts`);
+    console.log(`updated: specs/${dir}/project.ts`);
   } else {
-    console.log(`would update: specs/${dir}/product.ts`);
+    console.log(`would update: specs/${dir}/project.ts`);
   }
 }
 
 if (changed === 0) {
-  console.log("tokens フィールドを持つ product.ts は見つかりませんでした。");
+  console.log("tokens フィールドを持つ project.ts は見つかりませんでした。");
 } else if (!write) {
   console.log(
     `\n${changed} 件が対象です。実際に書き換えるには --write を付けて再実行してください。`,
