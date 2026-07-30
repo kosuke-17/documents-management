@@ -1,12 +1,19 @@
-export type ProductId = "aurora" | "forge" | "lumis" | "okamu-agent" | "tamusite";
+// ProjectId は @specvault/domain が唯一の正。specs/ 配下のディレクトリ名が
+// そのまま id になるため、リテラルの union ではなく string で受ける
+// （旧 ProductId union は loader 側で `as ProductId` とキャストされており、
+// 型安全性を提供していなかった）。
+import type { ProjectId } from "@specvault/domain";
+
+export type { ProjectId };
+
 export type SpecStatus = "approved" | "review" | "draft";
 export type NodeType = "start" | "screen" | "decision" | "end" | "error";
 
-// デザイントークンはプロダクト単位ではなく、root の共有デザインシステム
-// (@specvault/design-system) が唯一の正となる。Product はスペックの
+// デザイントークンはプロジェクト単位ではなく、root の共有デザインシステム
+// (@specvault/design-system) が唯一の正となる。Project はスペックの
 // グルーピング情報（id / 表示名 / アイコン）のみを持つ。
-export type Product = {
-  id: ProductId;
+export type Project = {
+  id: string;
   name: string;
   description: string;
   icon: string;
@@ -62,7 +69,7 @@ export type QueryParam = {
 
 export type Spec = {
   id: string;
-  productId: ProductId;
+  projectId: ProjectId;
   title: string;
   category: string;
   tags: string[];

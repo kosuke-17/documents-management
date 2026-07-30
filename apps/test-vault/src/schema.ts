@@ -3,7 +3,7 @@
  *
  * YAML で表現した場合の対応イメージ:
  *
- * # product.ts
+ * # project.ts
  * id: aurora
  * name: Aurora
  *
@@ -39,7 +39,7 @@ export type TestCaseFile = {
   queryParams?: QueryParam[];
 };
 
-export type ProductFile = {
+export type ProjectFile = {
   id: string;
   name: string;
   description?: string;

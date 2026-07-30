@@ -3,7 +3,7 @@
  *
  * YAML で表現した場合の対応イメージ:
  *
- * # product.ts
+ * # project.ts
  * id: aurora
  * name: Aurora
  * description: ミニマルなBtoCアプリ
@@ -95,7 +95,7 @@ export type SpecFile = {
   updatedAt: string;
   content: string;
   usecases: SpecFileUsecase[];
-  /** この Spec が参照するソースコード上のファイル（product.repo.path からの相対パス） */
+  /** この Spec が参照するソースコード上のファイル（project.repo.path からの相対パス） */
   codeRefs?: SpecFileCodeRef[];
   source?: SpecFileSource;
   // 任意: 対応画面の URL（パス）とクエリパラメータ
@@ -103,7 +103,7 @@ export type SpecFile = {
   queryParams?: QueryParam[];
 };
 
-export type ProductFile = {
+export type ProjectFile = {
   id: string;
   name: string;
   description: string;

@@ -13,12 +13,12 @@ const MONO = "'JetBrains Mono',monospace";
 // 対応する test-vault（テスト）アプリのオリジン。dev/preview とも固定ポート。
 const TEST_VAULT_ORIGIN = "http://127.0.0.1:5174";
 
-// spec.id から test-vault のテストケースURL（basename "/test" 配下の /:product/:shortId）を組み立てる。
+// spec.id から test-vault のテストケースURL（basename "/test" 配下の /:project/:shortId）を組み立てる。
 const testVaultUrl = (spec: Spec) => {
-  const shortId = spec.id.startsWith(`${spec.productId}-`)
-    ? spec.id.slice(spec.productId.length + 1)
+  const shortId = spec.id.startsWith(`${spec.projectId}-`)
+    ? spec.id.slice(spec.projectId.length + 1)
     : spec.id;
-  return `${TEST_VAULT_ORIGIN}/test/${spec.productId}/${shortId}`;
+  return `${TEST_VAULT_ORIGIN}/test/${spec.projectId}/${shortId}`;
 };
 
 function CodeRefsPanel({ spec }: { spec: Spec }) {

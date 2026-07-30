@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, UIEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { OnboardingProvider } from "@specvault/onboarding";
-import { products, testcases as initialTestcases } from "./loader";
+import { projects, testcases as initialTestcases } from "./loader";
 import { TEST_TOUR_KEY, testTourSteps } from "./onboarding";
 import { getScenarios } from "./features/tests/gherkinParser";
 import { rollupRunStatus, scenarioStatus } from "./constants";
@@ -12,24 +12,24 @@ import { useIsMobile } from "./hooks/useIsMobile";
 import type { ScenarioResult, ScenarioRun, StepResult, TestCase, TestRun } from "./types";
 
 const firstCase =
-  initialTestcases.find((c) => c.productId === "aurora") ?? initialTestcases[0] ?? null;
+  initialTestcases.find((c) => c.projectId === "aurora") ?? initialTestcases[0] ?? null;
 
-const defaultProductId = firstCase?.productId ?? products[0]?.id ?? "";
+const defaultProjectId = firstCase?.projectId ?? projects[0]?.id ?? "";
 
-// URL のセグメント表現。id はプロダクト接頭辞を除いた短縮形にする。
-// 例: productId="tamusite", id="tamusite-ai-roi-dashboard" → "ai-roi-dashboard"
+// URL のセグメント表現。id はプロジェクト接頭辞を除いた短縮形にする。
+// 例: projectId="tamusite", id="tamusite-ai-roi-dashboard" → "ai-roi-dashboard"
 const shortId = (c: TestCase) =>
-  c.id.startsWith(`${c.productId}-`) ? c.id.slice(c.productId.length + 1) : c.id;
+  c.id.startsWith(`${c.projectId}-`) ? c.id.slice(c.projectId.length + 1) : c.id;
 
 // テストケース1件のパス（タブが gherkin の場合はタブを省略してURLを短く保つ）
 const pathFor = (c: TestCase, tab?: Tab) =>
   "/" +
-  [c.productId, shortId(c), tab && tab !== "gherkin" ? tab : null]
+  [c.projectId, shortId(c), tab && tab !== "gherkin" ? tab : null]
     .filter((x): x is string => !!x)
     .map(encodeURIComponent)
     .join("/");
 
-// 一覧（プロダクトのみ・詳細未選択）のパス
+// 一覧（プロジェクトのみ・詳細未選択）のパス
 const listPath = (pid: string) => "/" + encodeURIComponent(pid);
 
 const pendingScenarios = (gherkin: string): ScenarioRun[] =>
@@ -116,23 +116,23 @@ export function App() {
   );
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
-  // ---- URL から product / id / tab を導出（id 起点の画面遷移） ----
+  // ---- URL から project / id / tab を導出（id 起点の画面遷移） ----
   const seg = location.pathname.split("/").filter(Boolean).map(decodeURIComponent);
-  const [urlProduct, urlShortId, urlTab] = seg;
+  const [urlProject, urlShortId, urlTab] = seg;
   const current =
-    urlProduct && urlShortId
+    urlProject && urlShortId
       ? (testcases.find(
-          (c) => c.productId === urlProduct && (shortId(c) === urlShortId || c.id === urlShortId),
+          (c) => c.projectId === urlProject && (shortId(c) === urlShortId || c.id === urlShortId),
         ) ?? null)
       : null;
   const selectedId = current?.id ?? null;
-  // URL がプロダクトを指す場合は（test-vault に存在しなくても）それを採用する。
-  // 存在しない productId へ無関係な既定プロダクトでフォールバックすると、
-  // 別アプリ（docs-vault）からの直リンクが誤ったプロダクトを表示してしまう。
-  const productId = current?.productId ?? urlProduct ?? defaultProductId;
+  // URL がプロジェクトを指す場合は（test-vault に存在しなくても）それを採用する。
+  // 存在しない projectId へ無関係な既定プロジェクトでフォールバックすると、
+  // 別アプリ（docs-vault）からの直リンクが誤ったプロジェクトを表示してしまう。
+  const projectId = current?.projectId ?? urlProject ?? defaultProjectId;
   // 特定のテストケースを指すディープリンクなのに解決できなかった場合。
-  // （対応 testcase 未作成 / プロダクト自体が test-vault に無い等）
-  const notFound = Boolean(urlProduct && urlShortId && !current);
+  // （対応 testcase 未作成 / プロジェクト自体が test-vault に無い等）
+  const notFound = Boolean(urlProject && urlShortId && !current);
   const activeTab: Tab = urlTab === "history" ? "history" : "gherkin";
   const mobileScreen: "list" | "detail" = selectedId || notFound ? "detail" : "list";
 
@@ -156,10 +156,10 @@ export function App() {
     const q = query.trim().replace(/^#/, "");
     return testcases.filter(
       (c) =>
-        c.productId === productId &&
+        c.projectId === projectId &&
         (q === "" || c.title.includes(q) || c.tags.some((t) => t.includes(q))),
     );
-  }, [testcases, productId, query]);
+  }, [testcases, projectId, query]);
 
   // URL の id が変わったら、そのテストケースを読み込む（id 起点の画面遷移）。
   // testcases を依存に入れないことで、チェック更新では再読込しない（編集内容を保持）。
@@ -183,9 +183,9 @@ export function App() {
     if (c) navigate(pathFor(c));
   };
 
-  const onProduct = (pid: string) => {
+  const onProject = (pid: string) => {
     setQuery("");
-    const first = testcases.find((c) => c.productId === pid);
+    const first = testcases.find((c) => c.projectId === pid);
     navigate(first ? pathFor(first) : listPath(pid));
   };
 
@@ -312,13 +312,13 @@ export function App() {
     if (current) navigate(pathFor(current, t));
   };
 
-  const onBack = () => navigate(listPath(productId));
+  const onBack = () => navigate(listPath(projectId));
 
   const newCase = () => {
     const id = `tc-${Date.now()}`;
     const nc: TestCase = {
       id,
-      productId,
+      projectId,
       title: "新規テストケース",
       tags: [],
       gherkin: NEW_TEMPLATE,
@@ -366,7 +366,7 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   });
 
-  const productName = products.find((p) => p.id === productId)?.name ?? "";
+  const projectName = projects.find((p) => p.id === projectId)?.name ?? "";
 
   const detail = current && (
     <TestCaseDetail
@@ -402,9 +402,9 @@ export function App() {
 
   const list = (
     <TestCaseList
-      products={products}
-      productId={productId}
-      onProduct={onProduct}
+      projects={projects}
+      projectId={projectId}
+      onProject={onProject}
       query={query}
       onQuery={setQuery}
       cases={filteredCases}
@@ -426,13 +426,13 @@ export function App() {
         gap: 4,
       }}
     >
-      <div style={{ fontSize: 15, color: "var(--text)", fontWeight: 600 }}>{productName}</div>
+      <div style={{ fontSize: 15, color: "var(--text)", fontWeight: 600 }}>{projectName}</div>
       <div style={{ fontSize: 13, color: "var(--text-dim)" }}>テストケースを選択してください</div>
     </div>
   );
 
   // 解決できないディープリンク向けの明示的な not-found 表示。
-  // 無関係なプロダクトを表示する代わりに、要求された対象を提示する。
+  // 無関係なプロジェクトを表示する代わりに、要求された対象を提示する。
   const notFoundState = (
     <div
       style={{
@@ -450,7 +450,7 @@ export function App() {
         テストケースが見つかりません
       </div>
       <div style={{ fontSize: 13, color: "var(--text-dim)" }}>
-        「{urlProduct}/{urlShortId}」に対応するテストケースは未作成です
+        「{urlProject}/{urlShortId}」に対応するテストケースは未作成です
       </div>
     </div>
   );

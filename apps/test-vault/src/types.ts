@@ -39,7 +39,7 @@ export type TestRun = {
   stepResults?: StepResult[]; // レガシー（旧フラット形式の互換用）
 };
 
-export type Product = {
+export type Project = {
   id: string;
   name: string;
   description?: string;
@@ -55,7 +55,7 @@ export type QueryParam = {
 
 export type TestCase = {
   id: string;
-  productId: string;
+  projectId: string;
   specId?: string; // 任意: 対応する Spec の id
   title: string;
   tags: string[];

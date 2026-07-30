@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { OnboardingSettings } from "@specvault/onboarding";
 import { statuses } from "../../constants";
-import type { Product, ProductId, Spec } from "../../types";
+import type { Project, ProjectId, Spec } from "../../types";
 import { c, inputStyle, listPanelStyle } from "../../ui/glass";
 
 const MONO = "'JetBrains Mono',monospace";
@@ -93,9 +93,9 @@ function TagBadge({ tags }: { tags: string[] }) {
 }
 
 type Props = {
-  products: Product[];
-  activeProductId: ProductId;
-  onProduct: (id: ProductId) => void;
+  projects: Project[];
+  activeProjectId: ProjectId;
+  onProject: (id: ProjectId) => void;
   search: string;
   onSearch: (q: string) => void;
   specs: Spec[];
@@ -105,9 +105,9 @@ type Props = {
 };
 
 export function SpecList({
-  products,
-  activeProductId,
-  onProduct,
+  projects,
+  activeProjectId,
+  onProject,
   search,
   onSearch,
   specs,
@@ -147,12 +147,12 @@ export function SpecList({
 
       <div style={{ padding: "0 12px 8px" }}>
         <select
-          data-tour="product"
-          value={activeProductId}
-          onChange={(e) => onProduct(e.target.value as ProductId)}
+          data-tour="project"
+          value={activeProjectId}
+          onChange={(e) => onProject(e.target.value as ProjectId)}
           style={{ ...inputStyle, cursor: "pointer" }}
         >
-          {products.map((p) => (
+          {projects.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}
             </option>

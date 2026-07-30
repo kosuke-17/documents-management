@@ -9,9 +9,9 @@ export const testTourSteps: TourStep[] = [
     body: "仕様から起こしたテストケースを管理・実行するツールです。主な使い方を 1 分でご案内します。",
   },
   {
-    target: '[data-tour="product"]',
-    title: "プロダクトを選ぶ",
-    body: "表示するプロダクトを切り替えます。一覧には選択中プロダクトのテストケースだけが並びます。",
+    target: '[data-tour="project"]',
+    title: "プロジェクトを選ぶ",
+    body: "表示するプロジェクトを切り替えます。一覧には選択中プロジェクトのテストケースだけが並びます。",
     placement: "right",
   },
   {

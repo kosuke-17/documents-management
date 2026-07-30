@@ -1,36 +1,36 @@
-import type { ProductFile, SpecFile } from "./schema";
-import type { Product, ProductId, Spec } from "./types";
+import type { ProjectFile, SpecFile } from "./schema";
+import type { Project, ProjectId, Spec } from "./types";
 
-// specs/**/product.ts を全て eager import
-const productModules = import.meta.glob<{ default: ProductFile }>("../specs/*/product.ts", {
+// specs/**/project.ts を全て eager import
+const projectModules = import.meta.glob<{ default: ProjectFile }>("../specs/*/project.ts", {
   eager: true,
 });
 
-// specs/**/*.ts のうち product.ts を除いた仕様書ファイルを全て eager import
+// specs/**/*.ts のうち project.ts を除いた仕様書ファイルを全て eager import
 const specModules = import.meta.glob<{ default: SpecFile }>("../specs/*/*.ts", {
   eager: true,
 });
 
-// ProductFile と Product は構造が同一なのでそのまま使用できる
-export const products: Record<string, Product> = Object.fromEntries(
-  Object.values(productModules).map((mod) => {
-    const p = mod.default as Product;
+// ProjectFile と Project は構造が同一なのでそのまま使用できる
+export const projects: Record<string, Project> = Object.fromEntries(
+  Object.values(projectModules).map((mod) => {
+    const p = mod.default as Project;
     return [p.id, p];
   }),
 );
 
 export const specs: Spec[] = Object.entries(specModules)
-  .filter(([path]) => !path.endsWith("/product.ts"))
+  .filter(([path]) => !path.endsWith("/project.ts"))
   .map(([path, mod]) => {
-    // パスから productId とファイルベースの id を生成
-    // 例: ../specs/aurora/auth-flow.ts → productId="aurora", id="aurora-auth-flow"
+    // パスから projectId とファイルベースの id を生成
+    // 例: ../specs/aurora/auth-flow.ts → projectId="aurora", id="aurora-auth-flow"
     const segments = path.replace("../specs/", "").replace(".ts", "").split("/");
-    const productId = segments[0] as ProductId;
+    const projectId = segments[0] as ProjectId;
     const fileId = segments.join("-");
     const s = mod.default;
     return {
       id: fileId,
-      productId,
+      projectId,
       title: s.title,
       category: s.category,
       tags: s.tags,

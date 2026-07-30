@@ -1,45 +1,45 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMatch, useNavigate } from "react-router-dom";
 import { OnboardingProvider } from "@specvault/onboarding";
-import { products, specs as initialSpecs } from "./loader";
+import { projects, specs as initialSpecs } from "./loader";
 import { useIsMobile } from "./hooks/useIsMobile";
 import { usePersistedState } from "./hooks/usePersistedState";
 import { DOCS_TOUR_KEY, docsTourSteps } from "./onboarding";
-import type { ProductId, Spec } from "./types";
+import type { ProjectId, Spec } from "./types";
 import { c, panelStyle, shellStyle } from "./ui/glass";
 import { FirstView, SpecDetail, SpecList } from "./features/spec";
 import type { Tab } from "./features/spec";
 
-const productList = Object.values(products);
+const projectList = Object.values(projects);
 
 export function App() {
   const navigate = useNavigate();
-  // URL からの id 起点ルーティング。プロダクト名を動的セグメントに持つ
-  // /spec/:productId/:fileId と /spec/:productId/:fileId/flow を扱う。
-  // Spec の内部 id は `${productId}-${fileId}`（loader.ts 参照）なので相互変換する。
-  const match = useMatch("/spec/:productId/:fileId/*");
-  const routeProductId = match?.params.productId ?? null;
+  // URL からの id 起点ルーティング。プロジェクト名を動的セグメントに持つ
+  // /spec/:projectId/:fileId と /spec/:projectId/:fileId/flow を扱う。
+  // Spec の内部 id は `${projectId}-${fileId}`（loader.ts 参照）なので相互変換する。
+  const match = useMatch("/spec/:projectId/:fileId/*");
+  const routeProjectId = match?.params.projectId ?? null;
   const routeFileId = match?.params.fileId ?? null;
-  const routeSpecId = routeProductId && routeFileId ? `${routeProductId}-${routeFileId}` : null;
+  const routeSpecId = routeProjectId && routeFileId ? `${routeProjectId}-${routeFileId}` : null;
   const activeTab: Tab = match?.params["*"] === "flow" ? "flow" : "content";
 
-  // 既定は読み込まれた最初のプロダクト。特定 id を直書きすると、その
-  // プロダクトが未同梱の環境（公開リポジトリのデモ等）で参照エラーになる。
-  // 選択中プロダクトはユーザー設定として localStorage に保存する。
-  const fallbackProductId = productList[0]?.id ?? "aurora";
-  const [storedProductId, setActiveProductId] = usePersistedState<ProductId>(
-    "docs-vault:activeProductId",
-    fallbackProductId,
+  // 既定は読み込まれた最初のプロジェクト。特定 id を直書きすると、その
+  // プロジェクトが未同梱の環境（公開リポジトリのデモ等）で参照エラーになる。
+  // 選択中プロジェクトはユーザー設定として localStorage に保存する。
+  const fallbackProjectId = projectList[0]?.id ?? "aurora";
+  const [storedProjectId, setActiveProjectId] = usePersistedState<ProjectId>(
+    "docs-vault:activeProjectId",
+    fallbackProjectId,
   );
   // 保存済み id が現環境に存在しない場合はフォールバックする。
-  const activeProductId = products[storedProductId] ? storedProductId : fallbackProductId;
+  const activeProjectId = projects[storedProjectId] ? storedProjectId : fallbackProjectId;
 
   const [specs, setSpecs] = useState<Spec[]>(initialSpecs);
   const [search, setSearch] = useState("");
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const isMobile = useIsMobile();
 
-  const product = products[activeProductId];
+  const project = projects[activeProjectId];
   const selectedSpec = specs.find((spec) => spec.id === routeSpecId) ?? null;
 
   // 不正な id への直リンクはトップへ戻す。
@@ -47,20 +47,20 @@ export function App() {
     if (routeSpecId && !selectedSpec) navigate("/", { replace: true });
   }, [routeSpecId, selectedSpec, navigate]);
 
-  // 別プロダクトの Spec に直リンクされたら、そのプロダクトへ自動で切り替える。
+  // 別プロジェクトの Spec に直リンクされたら、そのプロジェクトへ自動で切り替える。
   useEffect(() => {
-    if (selectedSpec && selectedSpec.productId !== activeProductId) {
-      setActiveProductId(selectedSpec.productId);
+    if (selectedSpec && selectedSpec.projectId !== activeProjectId) {
+      setActiveProjectId(selectedSpec.projectId);
     }
-  }, [selectedSpec, activeProductId, setActiveProductId]);
+  }, [selectedSpec, activeProjectId, setActiveProjectId]);
 
-  const productSpecs = specs.filter((spec) => spec.productId === activeProductId);
+  const projectSpecs = specs.filter((spec) => spec.projectId === activeProjectId);
   const tags = useMemo(
-    () => [...new Set(productSpecs.flatMap((spec) => spec.tags))],
-    [productSpecs],
+    () => [...new Set(projectSpecs.flatMap((spec) => spec.tags))],
+    [projectSpecs],
   );
   const filteredSpecs = useMemo(() => {
-    return productSpecs.filter((spec) => {
+    return projectSpecs.filter((spec) => {
       const query = search.trim().replace(/^#/, "").toLowerCase();
       const matchesSearch =
         !query ||
@@ -70,19 +70,19 @@ export function App() {
       const matchesTag = !activeTag || spec.tags.includes(activeTag);
       return matchesSearch && matchesTag;
     });
-  }, [productSpecs, search, activeTag]);
+  }, [projectSpecs, search, activeTag]);
 
-  const switchProduct = (id: ProductId) => {
-    setActiveProductId(id);
+  const switchProject = (id: ProjectId) => {
+    setActiveProjectId(id);
     setSearch("");
     setActiveTag(null);
     navigate("/");
   };
 
-  // Spec の内部 id（`${productId}-${fileId}`）から URL パスを生成する。
-  // productId 自体にハイフンを含んでも壊れないよう、長さで前置詞を除去する。
+  // Spec の内部 id（`${projectId}-${fileId}`）から URL パスを生成する。
+  // projectId 自体にハイフンを含んでも壊れないよう、長さで前置詞を除去する。
   const specPath = (spec: Spec) =>
-    `/spec/${spec.productId}/${spec.id.slice(spec.productId.length + 1)}`;
+    `/spec/${spec.projectId}/${spec.id.slice(spec.projectId.length + 1)}`;
 
   const selectSpec = (id: string) => {
     const spec = specs.find((s) => s.id === id);
@@ -90,8 +90,8 @@ export function App() {
   };
 
   const setActiveTab = (tab: Tab) => {
-    if (!routeProductId || !routeFileId) return;
-    const base = `/spec/${routeProductId}/${routeFileId}`;
+    if (!routeProjectId || !routeFileId) return;
+    const base = `/spec/${routeProjectId}/${routeFileId}`;
     navigate(tab === "flow" ? `${base}/flow` : base);
   };
 
@@ -101,9 +101,9 @@ export function App() {
 
   const list = (
     <SpecList
-      products={productList}
-      activeProductId={activeProductId}
-      onProduct={switchProduct}
+      projects={projectList}
+      activeProjectId={activeProjectId}
+      onProject={switchProject}
       search={search}
       onSearch={setSearch}
       specs={filteredSpecs}
@@ -124,7 +124,7 @@ export function App() {
         gap: 4,
       }}
     >
-      <div style={{ fontSize: 15, color: c.ink, fontWeight: 600 }}>{product?.name}</div>
+      <div style={{ fontSize: 15, color: c.ink, fontWeight: 600 }}>{project?.name}</div>
       <div style={{ fontSize: 13, color: c.dim }}>仕様書を選択してください</div>
     </div>
   );
@@ -139,11 +139,11 @@ export function App() {
         onBack={onBack}
         isMobile={isMobile}
       />
-    ) : isMobile || !product ? (
+    ) : isMobile || !project ? (
       emptyState
     ) : (
       <FirstView
-        product={product}
+        project={project}
         search={search}
         setSearch={setSearch}
         tags={tags}

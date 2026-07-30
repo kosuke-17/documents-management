@@ -7,7 +7,7 @@
  * 変更されていれば「Spec がコードの現状と乖離している可能性がある」とみなし、
  * 再検証が必要な Spec 一覧を出力する。
  *
- * リポジトリの場所は各プロダクトの `product.ts` の `repo.path` から取得する
+ * リポジトリの場所は各プロジェクトの `project.ts` の `repo.path` から取得する
  * （`~` はホームディレクトリに展開する）。`repo` / `codeRefs` / `source` の
  * いずれかを持たない Spec はチェック対象外としてスキップする。
  *
@@ -62,7 +62,7 @@ function fileChangedSince(repoPath, commit, relPath) {
   }
 }
 
-const productDirs = readdirSync(specsDir).filter((name) =>
+const projectDirs = readdirSync(specsDir).filter((name) =>
   statSync(join(specsDir, name)).isDirectory(),
 );
 
@@ -70,11 +70,11 @@ let staleCount = 0;
 let checkedCount = 0;
 let skippedCount = 0;
 
-for (const dir of productDirs) {
-  const product = await importDefault(join(specsDir, dir, "product.ts"));
+for (const dir of projectDirs) {
+  const project = await importDefault(join(specsDir, dir, "project.ts"));
 
   const specFiles = readdirSync(join(specsDir, dir)).filter(
-    (f) => f.endsWith(".ts") && f !== "product.ts",
+    (f) => f.endsWith(".ts") && f !== "project.ts",
   );
 
   for (const file of specFiles) {
@@ -85,13 +85,13 @@ for (const dir of productDirs) {
       skippedCount++;
       continue;
     }
-    if (!product.repo) {
-      console.log(`? ${specLabel}: product.repo が未設定のためチェックできません`);
+    if (!project.repo) {
+      console.log(`? ${specLabel}: project.repo が未設定のためチェックできません`);
       skippedCount++;
       continue;
     }
 
-    const repoPath = expandHome(product.repo.path);
+    const repoPath = expandHome(project.repo.path);
     if (!isGitRepo(repoPath)) {
       console.log(`? ${specLabel}: リポジトリ ${repoPath} が見つかりません`);
       skippedCount++;
