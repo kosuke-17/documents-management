@@ -233,12 +233,13 @@ Beginners use too-saturated colors everywhere → garish, tiring. Pros:
 ### Color for state
 
 Map states to semantic ramps consistently:
-| State | bg | border/icon | text |
-|---|---|---|---|
-| success | green-50 | green-500 | green-700/800 |
-| warning | amber-50 | amber-500 | amber-800 |
-| error | red-50 | red-500 | red-700/800 |
-| info | blue-50 | blue-500 | blue-700/800 |
+
+| State   | bg       | border/icon | text          |
+| ------- | -------- | ----------- | ------------- |
+| success | green-50 | green-500   | green-700/800 |
+| warning | amber-50 | amber-500   | amber-800     |
+| error   | red-50   | red-500     | red-700/800   |
+| info    | blue-50  | blue-500    | blue-700/800  |
 
 Interactive states from the primary ramp: default `500`, hover `600`, active/pressed `700`, focus ring `500 @ 40%` or a 3:1 outline, disabled = gray + reduced contrast (not just opacity over a busy bg).
 

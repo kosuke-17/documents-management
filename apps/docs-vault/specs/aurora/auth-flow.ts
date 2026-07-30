@@ -2,6 +2,7 @@ import type { SpecFile } from "../../src/schema";
 
 // サンプル仕様書（架空アプリ Aurora）。実在の人物・サービスとは無関係。
 const spec: SpecFile = {
+  documentId: "AURORA-1",
   title: "認証フロー設計書",
   category: "認証・セキュリティ",
   tags: ["auth", "UX", "mobile"],

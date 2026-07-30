@@ -47,6 +47,7 @@
  *         label: ""
  */
 
+import type { DocumentId } from "@specvault/domain";
 import type { NodeType, QueryParam, SpecStatus } from "./types";
 
 export type SpecFileNode = {
@@ -88,6 +89,13 @@ export type SpecFileSource = {
 };
 
 export type SpecFile = {
+  /**
+   * `<PROJECT_KEY>-<連番>` 形式の一意識別子（例 "TAMUSITE-1"）。
+   * 新規作成時は `node scripts/assign-document-ids.mjs --next <projectId>` で
+   * 次の空き番号を取得する。documentType は specs/ 配下にあることで
+   * SPECIFICATION と決まるため、ファイル側には書かない。
+   */
+  documentId: DocumentId;
   title: string;
   category: string;
   tags: string[];

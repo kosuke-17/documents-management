@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, UIEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { formatDocumentId, nextSequence, projectKeyOf } from "@specvault/domain";
 import { OnboardingProvider } from "@specvault/onboarding";
 import { projects, testcases as initialTestcases } from "./loader";
 import { TEST_TOUR_KEY, testTourSteps } from "./onboarding";
@@ -316,8 +317,22 @@ export function App() {
 
   const newCase = () => {
     const id = `tc-${Date.now()}`;
+    // 暫定の documentId。project 内の連番は SPECIFICATION と共有する番号空間だが、
+    // test-vault からは docs-vault 側の採番済み番号が見えないため確定値にできない。
+    // ファイルとして保存する際に `node scripts/assign-document-ids.mjs` が正式な
+    // 番号を割り当てる。
+    const projectKey = projectKeyOf(projects.find((p) => p.id === projectId) ?? { id: projectId });
+    const provisionalId = formatDocumentId(
+      projectKey,
+      nextSequence(
+        projectKey,
+        testcases.map((c) => c.documentId),
+      ),
+    );
     const nc: TestCase = {
       id,
+      documentId: provisionalId,
+      documentType: "TESTCASE",
       projectId,
       title: "新規テストケース",
       tags: [],

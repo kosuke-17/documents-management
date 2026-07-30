@@ -2,7 +2,7 @@
 // そのまま id になるため、リテラルの union ではなく string で受ける
 // （旧 ProductId union は loader 側で `as ProductId` とキャストされており、
 // 型安全性を提供していなかった）。
-import type { ProjectId } from "@specvault/domain";
+import type { DocumentId, ProjectId } from "@specvault/domain";
 
 export type { ProjectId };
 
@@ -68,7 +68,11 @@ export type QueryParam = {
 };
 
 export type Spec = {
+  /** パス由来の旧 id（`<projectId>-<ファイル名>`）。URL 生成に使う。Phase 5 で廃止予定。 */
   id: string;
+  /** `<PROJECT_KEY>-<連番>` 形式の正準キー（例 "TAMUSITE-1"） */
+  documentId: DocumentId;
+  documentType: "SPECIFICATION";
   projectId: ProjectId;
   title: string;
   category: string;

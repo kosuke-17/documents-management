@@ -17,6 +17,7 @@
  * runs: []                       # 省略可。初期実行履歴
  */
 
+import type { DocumentId } from "@specvault/domain";
 import type { QueryParam, RunStatus, StepResult } from "./types";
 
 export type TestRunFile = {
@@ -27,6 +28,13 @@ export type TestRunFile = {
 };
 
 export type TestCaseFile = {
+  /**
+   * `<PROJECT_KEY>-<連番>` 形式の一意識別子（例 "TAMUSITE-15"）。
+   * 新規作成時は `node scripts/assign-document-ids.mjs --next <projectId>` で
+   * 次の空き番号を取得する。documentType は testcases/ 配下にあることで
+   * TESTCASE と決まるため、ファイル側には書かない。
+   */
+  documentId: DocumentId;
   title: string;
   specId?: string;
   tags: string[];

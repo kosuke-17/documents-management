@@ -1,3 +1,4 @@
+import { assertUniqueDocumentIds } from "@specvault/domain";
 import type { ProjectFile, SpecFile } from "./schema";
 import type { Project, ProjectId, Spec } from "./types";
 
@@ -30,6 +31,10 @@ export const specs: Spec[] = Object.entries(specModules)
     const s = mod.default;
     return {
       id: fileId,
+      // documentId はファイルが明示的に持つ正準キー。documentType は
+      // specs/ 配下にあることで決まるためここで補う。
+      documentId: s.documentId,
+      documentType: "SPECIFICATION" as const,
       projectId,
       title: s.title,
       category: s.category,
@@ -45,3 +50,7 @@ export const specs: Spec[] = Object.entries(specModules)
     };
   })
   .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+
+// documentId の欠落・重複・形式不正はロード時に落とす。暗黙の id 規約に頼って
+// 壊れても気づけなかった過去（specId: "okamu-chat-001"）の再発防止。
+assertUniqueDocumentIds(specs);

@@ -1,3 +1,4 @@
+import { assertUniqueDocumentIds } from "@specvault/domain";
 import type { ProjectFile, TestCaseFile } from "./schema";
 import type { Project, TestCase } from "./types";
 
@@ -24,6 +25,10 @@ export const testcases: TestCase[] = Object.entries(testcaseModules)
     const tc = mod.default;
     return {
       id: fileId,
+      // documentId はファイルが明示的に持つ正準キー。documentType は
+      // testcases/ 配下にあることで決まるためここで補う。
+      documentId: tc.documentId,
+      documentType: "TESTCASE" as const,
       projectId,
       specId: tc.specId,
       title: tc.title,
@@ -36,3 +41,7 @@ export const testcases: TestCase[] = Object.entries(testcaseModules)
       queryParams: tc.queryParams,
     };
   });
+
+// documentId の欠落・重複・形式不正はロード時に落とす。暗黙の id 規約に頼って
+// 壊れても気づけなかった過去（specId: "okamu-chat-001"）の再発防止。
+assertUniqueDocumentIds(testcases);
