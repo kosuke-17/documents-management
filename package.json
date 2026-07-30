@@ -9,6 +9,7 @@
     "build": "pnpm --filter specvault --filter test-vault build",
     "preview": "pnpm --parallel --filter specvault --filter test-vault preview",
     "typecheck": "pnpm --filter specvault --filter test-vault typecheck",
+    "test": "pnpm --recursive --if-present test",
     "check": "vp check",
     "check:fix": "vp check --fix",
     "lint": "vp lint",
