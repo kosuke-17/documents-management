@@ -23,7 +23,7 @@ export function FlowView({ spec, updateSpec }: { spec: Spec; updateSpec: (spec: 
   useEffect(() => {
     setActiveUcId(spec.usecases[0]?.id ?? null);
     setSelectedNodeId(null);
-  }, [spec.id]);
+  }, [spec.documentId]);
 
   const updateUsecase = (ucId: string, fn: (usecase: Usecase) => Usecase) => {
     updateSpec({ ...spec, usecases: spec.usecases.map((uc) => (uc.id === ucId ? fn(uc) : uc)) });

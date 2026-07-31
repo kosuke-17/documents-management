@@ -183,11 +183,11 @@ export function SpecList({
       >
         {specs.map((spec) => {
           const status = statuses[spec.status];
-          const sel = spec.id === selectedSpecId;
+          const sel = spec.documentId === selectedSpecId;
           return (
             <div
-              key={spec.id}
-              onClick={() => onSelect(spec.id)}
+              key={spec.documentId}
+              onClick={() => onSelect(spec.documentId)}
               style={{
                 position: "relative",
                 zIndex: sel ? 1 : 0,

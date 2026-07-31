@@ -9,7 +9,7 @@
  *
  * # {testcase-id}.ts
  * title: メールOTPログイン
- * specId: aurora-auth-001        # 任意: 対応する Spec の id
+ * specificationId: AURORA-1      # 任意: 対応する Specification の documentId
  * tags: [auth, login, otp]
  * gherkin: |
  *   Feature: メールOTPログイン
@@ -36,7 +36,8 @@ export type TestCaseFile = {
    */
   documentId: DocumentId;
   title: string;
-  specId?: string;
+  /** 任意: 対応する SPECIFICATION の documentId（例 "TAMUSITE-1"）。単一値。 */
+  specificationId?: DocumentId;
   tags: string[];
   gherkin: string;
   createdAt?: string;

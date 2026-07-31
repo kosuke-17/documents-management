@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMatch, useNavigate } from "react-router-dom";
+import { parseDocumentId } from "@specvault/domain";
 import { OnboardingProvider } from "@specvault/onboarding";
 import { projects, specs as initialSpecs } from "./loader";
 import { useIsMobile } from "./hooks/useIsMobile";
@@ -14,13 +15,14 @@ const projectList = Object.values(projects);
 
 export function App() {
   const navigate = useNavigate();
-  // URL からの id 起点ルーティング。プロジェクト名を動的セグメントに持つ
-  // /spec/:projectId/:fileId と /spec/:projectId/:fileId/flow を扱う。
-  // Spec の内部 id は `${projectId}-${fileId}`（loader.ts 参照）なので相互変換する。
-  const match = useMatch("/spec/:projectId/:fileId/*");
-  const routeProjectId = match?.params.projectId ?? null;
-  const routeFileId = match?.params.fileId ?? null;
-  const routeSpecId = routeProjectId && routeFileId ? `${routeProjectId}-${routeFileId}` : null;
+  // documentId 起点のルーティング。/specification/:projectKey/:sequence と
+  // 同 /flow を扱う。URL の 2 セグメントを連結したものが documentId そのもの
+  // （例 /specification/TAMUSITE/1 → "TAMUSITE-1"）なので、変換は単純な連結・分割で済む。
+  const match = useMatch("/specification/:projectKey/:sequence/*");
+  const routeProjectKey = match?.params.projectKey ?? null;
+  const routeSequence = match?.params.sequence ?? null;
+  const routeDocumentId =
+    routeProjectKey && routeSequence ? `${routeProjectKey}-${routeSequence}` : null;
   const activeTab: Tab = match?.params["*"] === "flow" ? "flow" : "content";
 
   // 既定は読み込まれた最初のプロジェクト。特定 id を直書きすると、その
@@ -40,12 +42,12 @@ export function App() {
   const isMobile = useIsMobile();
 
   const project = projects[activeProjectId];
-  const selectedSpec = specs.find((spec) => spec.id === routeSpecId) ?? null;
+  const selectedSpec = specs.find((spec) => spec.documentId === routeDocumentId) ?? null;
 
-  // 不正な id への直リンクはトップへ戻す。
+  // 不正な documentId への直リンクはトップへ戻す。
   useEffect(() => {
-    if (routeSpecId && !selectedSpec) navigate("/", { replace: true });
-  }, [routeSpecId, selectedSpec, navigate]);
+    if (routeDocumentId && !selectedSpec) navigate("/", { replace: true });
+  }, [routeDocumentId, selectedSpec, navigate]);
 
   // 別プロジェクトの Spec に直リンクされたら、そのプロジェクトへ自動で切り替える。
   useEffect(() => {
@@ -79,24 +81,28 @@ export function App() {
     navigate("/");
   };
 
-  // Spec の内部 id（`${projectId}-${fileId}`）から URL パスを生成する。
-  // projectId 自体にハイフンを含んでも壊れないよう、長さで前置詞を除去する。
-  const specPath = (spec: Spec) =>
-    `/spec/${spec.projectId}/${spec.id.slice(spec.projectId.length + 1)}`;
+  // documentId から URL パスを生成する。最後のハイフンで分割するため、
+  // projectKey 自体がハイフンを含んでも（OKAMU-AGENT-1）安全に扱える。
+  const specPath = (spec: Spec) => {
+    const parsed = parseDocumentId(spec.documentId);
+    return parsed ? `/specification/${parsed.projectKey}/${parsed.sequence}` : "/";
+  };
 
-  const selectSpec = (id: string) => {
-    const spec = specs.find((s) => s.id === id);
+  const selectSpec = (documentId: string) => {
+    const spec = specs.find((s) => s.documentId === documentId);
     if (spec) navigate(specPath(spec));
   };
 
   const setActiveTab = (tab: Tab) => {
-    if (!routeProjectId || !routeFileId) return;
-    const base = `/spec/${routeProjectId}/${routeFileId}`;
+    if (!routeProjectKey || !routeSequence) return;
+    const base = `/specification/${routeProjectKey}/${routeSequence}`;
     navigate(tab === "flow" ? `${base}/flow` : base);
   };
 
   const updateSpec = (updated: Spec) => {
-    setSpecs((current) => current.map((spec) => (spec.id === updated.id ? updated : spec)));
+    setSpecs((current) =>
+      current.map((spec) => (spec.documentId === updated.documentId ? updated : spec)),
+    );
   };
 
   const list = (
@@ -107,7 +113,7 @@ export function App() {
       search={search}
       onSearch={setSearch}
       specs={filteredSpecs}
-      selectedSpecId={routeSpecId}
+      selectedSpecId={routeDocumentId}
       onSelect={selectSpec}
       isMobile={isMobile}
     />

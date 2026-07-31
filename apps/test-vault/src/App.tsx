@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, UIEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { formatDocumentId, nextSequence, projectKeyOf } from "@specvault/domain";
+import { formatDocumentId, nextSequence, parseDocumentId, projectKeyOf } from "@specvault/domain";
 import { OnboardingProvider } from "@specvault/onboarding";
 import { projects, testcases as initialTestcases } from "./loader";
 import { TEST_TOUR_KEY, testTourSteps } from "./onboarding";
@@ -17,21 +17,37 @@ const firstCase =
 
 const defaultProjectId = firstCase?.projectId ?? projects[0]?.id ?? "";
 
-// URL のセグメント表現。id はプロジェクト接頭辞を除いた短縮形にする。
-// 例: projectId="tamusite", id="tamusite-ai-roi-dashboard" → "ai-roi-dashboard"
-const shortId = (c: TestCase) =>
-  c.id.startsWith(`${c.projectId}-`) ? c.id.slice(c.projectId.length + 1) : c.id;
+// documentId 起点の URL。/:projectKey/:sequence[/:tab]（basename "/testcase" 配下）。
+// 2 セグメントを連結したものが documentId そのものになる。
+// 例: documentId="TAMUSITE-15" → /TAMUSITE/15
+const pathFor = (c: TestCase, tab?: Tab) => {
+  const parsed = parseDocumentId(c.documentId);
+  if (!parsed) return "/";
+  return (
+    "/" +
+    [parsed.projectKey, String(parsed.sequence), tab && tab !== "gherkin" ? tab : null]
+      .filter((x): x is string => !!x)
+      .map(encodeURIComponent)
+      .join("/")
+  );
+};
 
-// テストケース1件のパス（タブが gherkin の場合はタブを省略してURLを短く保つ）
-const pathFor = (c: TestCase, tab?: Tab) =>
-  "/" +
-  [c.projectId, shortId(c), tab && tab !== "gherkin" ? tab : null]
-    .filter((x): x is string => !!x)
-    .map(encodeURIComponent)
-    .join("/");
+// 一覧（プロジェクトのみ・詳細未選択）のパス。詳細と同じく projectKey（大文字）を
+// 使い、URL の第1セグメントの意味を1つに保つ。
+const listPath = (projectKey: string) => "/" + encodeURIComponent(projectKey);
 
-// 一覧（プロジェクトのみ・詳細未選択）のパス
-const listPath = (pid: string) => "/" + encodeURIComponent(pid);
+// projectId（小文字ケバブ）から projectKey（大文字）を求める。
+const keyOfProjectId = (pid: string) =>
+  projectKeyOf(projects.find((p) => p.id === pid) ?? { id: pid });
+
+// projectKey から projectId を引く。未知のキーは小文字化して最善努力で返す
+// （test-vault に無いプロジェクトへの直リンクでも、要求された対象を提示するため）。
+const projectIdOfKey = (key: string) =>
+  projects.find((p) => projectKeyOf(p) === key)?.id ?? key.toLowerCase();
+
+// docs-vault からの「この仕様に対応するテストを開く」問い合わせ用セグメント。
+// projectKey は必ず大文字なので、小文字のこの語と衝突しない。
+const BY_SPECIFICATION = "by-specification";
 
 const pendingScenarios = (gherkin: string): ScenarioRun[] =>
   getScenarios(gherkin).map((s) => ({
@@ -117,25 +133,42 @@ export function App() {
   );
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
-  // ---- URL から project / id / tab を導出（id 起点の画面遷移） ----
+  // ---- URL から project / documentId / tab を導出（documentId 起点の画面遷移） ----
   const seg = location.pathname.split("/").filter(Boolean).map(decodeURIComponent);
-  const [urlProject, urlShortId, urlTab] = seg;
-  const current =
-    urlProject && urlShortId
-      ? (testcases.find(
-          (c) => c.projectId === urlProject && (shortId(c) === urlShortId || c.id === urlShortId),
-        ) ?? null)
+  const [urlFirst, urlSecond, urlTab] = seg;
+
+  // 第1セグメントが "by-specification" なら、第2セグメントは相手アプリの
+  // Specification の documentId。specificationId による逆引きで解決する。
+  const bySpecificationId = urlFirst === BY_SPECIFICATION ? (urlSecond ?? null) : null;
+  const routeDocumentId =
+    !bySpecificationId && urlFirst && urlSecond ? `${urlFirst}-${urlSecond}` : null;
+
+  const current = bySpecificationId
+    ? (testcases.find((c) => c.specificationId === bySpecificationId) ?? null)
+    : routeDocumentId
+      ? (testcases.find((c) => c.documentId === routeDocumentId) ?? null)
       : null;
-  const selectedId = current?.id ?? null;
+  const selectedDocumentId = current?.documentId ?? null;
+
   // URL がプロジェクトを指す場合は（test-vault に存在しなくても）それを採用する。
   // 存在しない projectId へ無関係な既定プロジェクトでフォールバックすると、
   // 別アプリ（docs-vault）からの直リンクが誤ったプロジェクトを表示してしまう。
-  const projectId = current?.projectId ?? urlProject ?? defaultProjectId;
+  const requestedProjectKey =
+    bySpecificationId !== null
+      ? (parseDocumentId(bySpecificationId)?.projectKey ?? null)
+      : urlFirst && urlSecond
+        ? urlFirst
+        : null;
+  const projectId =
+    current?.projectId ??
+    (requestedProjectKey ? projectIdOfKey(requestedProjectKey) : null) ??
+    defaultProjectId;
+
   // 特定のテストケースを指すディープリンクなのに解決できなかった場合。
   // （対応 testcase 未作成 / プロジェクト自体が test-vault に無い等）
-  const notFound = Boolean(urlProject && urlShortId && !current);
+  const notFound = Boolean((bySpecificationId ?? routeDocumentId) && !current);
   const activeTab: Tab = urlTab === "history" ? "history" : "gherkin";
-  const mobileScreen: "list" | "detail" = selectedId || notFound ? "detail" : "list";
+  const mobileScreen: "list" | "detail" = selectedDocumentId || notFound ? "detail" : "list";
 
   const taRef = useRef<HTMLTextAreaElement | null>(null);
   const gutRef = useRef<HTMLDivElement | null>(null);
@@ -162,11 +195,17 @@ export function App() {
     );
   }, [testcases, projectId, query]);
 
-  // URL の id が変わったら、そのテストケースを読み込む（id 起点の画面遷移）。
+  // 逆引きで解決できたら正準 URL（/:projectKey/:sequence）へ置き換える。
+  // アドレスバーに問い合わせ形式が残ると、戻る/進むや共有時に紛らわしいため。
+  useEffect(() => {
+    if (bySpecificationId && current) navigate(pathFor(current), { replace: true });
+  }, [bySpecificationId, current, navigate]);
+
+  // URL の documentId が変わったら、そのテストケースを読み込む。
   // testcases を依存に入れないことで、チェック更新では再読込しない（編集内容を保持）。
   useEffect(() => {
-    if (!selectedId) return;
-    const c = testcases.find((x) => x.id === selectedId);
+    if (!selectedDocumentId) return;
+    const c = testcases.find((x) => x.documentId === selectedDocumentId);
     if (!c) return;
     clearTimers();
     setDraftGherkin(c.gherkin);
@@ -176,22 +215,24 @@ export function App() {
     setGherkinMode("view");
     setEditorFocused(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedId]);
+  }, [selectedDocumentId]);
 
   // ---- navigation actions ----
-  const selectCase = (id: string) => {
-    const c = testcases.find((x) => x.id === id);
+  const selectCase = (documentId: string) => {
+    const c = testcases.find((x) => x.documentId === documentId);
     if (c) navigate(pathFor(c));
   };
 
   const onProject = (pid: string) => {
     setQuery("");
     const first = testcases.find((c) => c.projectId === pid);
-    navigate(first ? pathFor(first) : listPath(pid));
+    navigate(first ? pathFor(first) : listPath(keyOfProjectId(pid)));
   };
 
   const onTitle = (v: string) => {
-    setTestcases((cs) => cs.map((c) => (c.id === selectedId ? { ...c, title: v } : c)));
+    setTestcases((cs) =>
+      cs.map((c) => (c.documentId === selectedDocumentId ? { ...c, title: v } : c)),
+    );
   };
 
   const setViewMode = () => {
@@ -233,7 +274,9 @@ export function App() {
     const now = nowStamp();
     setTestcases((cs) =>
       cs.map((c) =>
-        c.id === selectedId ? { ...c, gherkin: v, updatedAt: now, checkedIds: [] } : c,
+        c.documentId === selectedDocumentId
+          ? { ...c, gherkin: v, updatedAt: now, checkedIds: [] }
+          : c,
       ),
     );
     setDirty(false);
@@ -258,7 +301,7 @@ export function App() {
       scenarioResults: results,
     };
     setTestcases((cs) =>
-      cs.map((c) => (c.id === selectedId ? { ...c, runs: [run, ...c.runs] } : c)),
+      cs.map((c) => (c.documentId === selectedDocumentId ? { ...c, runs: [run, ...c.runs] } : c)),
     );
   };
 
@@ -294,16 +337,18 @@ export function App() {
   // ライブのチェック状態（pass のシナリオ）を testcase.checkedIds に同期し、
   // サイドバーのステータス（完了/実行中/未実行）と一覧表示を連動させる。
   useEffect(() => {
-    if (!selectedId) return;
+    if (!selectedDocumentId) return;
     const passIds = scenarios.filter((s) => scenarioStatus(s.steps) === "pass").map((s) => s.id);
     setTestcases((cs) => {
-      const c = cs.find((x) => x.id === selectedId);
+      const c = cs.find((x) => x.documentId === selectedDocumentId);
       if (!c) return cs;
       const prev = c.checkedIds ?? [];
       if (prev.length === passIds.length && passIds.every((id) => prev.includes(id))) return cs;
-      return cs.map((x) => (x.id === selectedId ? { ...x, checkedIds: passIds } : x));
+      return cs.map((x) =>
+        x.documentId === selectedDocumentId ? { ...x, checkedIds: passIds } : x,
+      );
     });
-  }, [scenarios, selectedId]);
+  }, [scenarios, selectedDocumentId]);
 
   const onToggleRun = (id: string) => {
     setExpanded((e) => ({ ...e, [id]: !e[id] }));
@@ -313,10 +358,9 @@ export function App() {
     if (current) navigate(pathFor(current, t));
   };
 
-  const onBack = () => navigate(listPath(projectId));
+  const onBack = () => navigate(listPath(keyOfProjectId(projectId)));
 
   const newCase = () => {
-    const id = `tc-${Date.now()}`;
     // 暫定の documentId。project 内の連番は SPECIFICATION と共有する番号空間だが、
     // test-vault からは docs-vault 側の採番済み番号が見えないため確定値にできない。
     // ファイルとして保存する際に `node scripts/assign-document-ids.mjs` が正式な
@@ -330,7 +374,6 @@ export function App() {
       ),
     );
     const nc: TestCase = {
-      id,
       documentId: provisionalId,
       documentType: "TESTCASE",
       projectId,
@@ -345,7 +388,7 @@ export function App() {
 
   const moveSel = (d: number) => {
     if (!filteredCases.length) return;
-    let idx = filteredCases.findIndex((c) => c.id === selectedId);
+    let idx = filteredCases.findIndex((c) => c.documentId === selectedDocumentId);
     idx = Math.max(0, Math.min(filteredCases.length - 1, idx < 0 ? 0 : idx + d));
     navigate(pathFor(filteredCases[idx]));
   };
@@ -423,7 +466,7 @@ export function App() {
       query={query}
       onQuery={setQuery}
       cases={filteredCases}
-      selectedId={selectedId}
+      selectedId={selectedDocumentId}
       onSelect={selectCase}
       onNew={newCase}
       isMobile={isMobile}
@@ -465,7 +508,9 @@ export function App() {
         テストケースが見つかりません
       </div>
       <div style={{ fontSize: 13, color: "var(--text-dim)" }}>
-        「{urlProject}/{urlShortId}」に対応するテストケースは未作成です
+        {bySpecificationId
+          ? `仕様「${bySpecificationId}」に対応するテストケースは未作成です`
+          : `「${routeDocumentId}」に対応するテストケースは未作成です`}
       </div>
     </div>
   );

@@ -17,20 +17,16 @@ export const projects: Project[] = Object.values(projectModules).map((mod) => mo
 export const testcases: TestCase[] = Object.entries(testcaseModules)
   .filter(([path]) => !path.endsWith("/project.ts"))
   .map(([path, mod]) => {
-    // パスから projectId とファイルベースの id を生成
-    // 例: ../testcases/aurora/login.ts → projectId="aurora", id="aurora-login"
-    const segments = path.replace("../testcases/", "").replace(".ts", "").split("/");
-    const projectId = segments[0];
-    const fileId = segments.join("-");
+    // projectId はディレクトリ名。例: ../testcases/aurora/login.ts → "aurora"
+    const projectId = path.replace("../testcases/", "").split("/")[0];
     const tc = mod.default;
     return {
-      id: fileId,
       // documentId はファイルが明示的に持つ正準キー。documentType は
       // testcases/ 配下にあることで決まるためここで補う。
       documentId: tc.documentId,
       documentType: "TESTCASE" as const,
       projectId,
-      specId: tc.specId,
+      specificationId: tc.specificationId,
       title: tc.title,
       tags: tc.tags,
       gherkin: tc.gherkin,

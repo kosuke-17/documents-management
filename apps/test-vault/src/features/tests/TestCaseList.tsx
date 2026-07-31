@@ -216,11 +216,11 @@ export function TestCaseList({
         {cases.map((c) => {
           const st = caseStatus(c);
           const col = st.color;
-          const sel = c.id === selectedId;
+          const sel = c.documentId === selectedId;
           return (
             <div
-              key={c.id}
-              onClick={() => onSelect(c.id)}
+              key={c.documentId}
+              onClick={() => onSelect(c.documentId)}
               style={{
                 position: "relative",
                 zIndex: sel ? 1 : 0,

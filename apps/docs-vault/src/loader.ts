@@ -23,14 +23,10 @@ export const projects: Record<string, Project> = Object.fromEntries(
 export const specs: Spec[] = Object.entries(specModules)
   .filter(([path]) => !path.endsWith("/project.ts"))
   .map(([path, mod]) => {
-    // パスから projectId とファイルベースの id を生成
-    // 例: ../specs/aurora/auth-flow.ts → projectId="aurora", id="aurora-auth-flow"
-    const segments = path.replace("../specs/", "").replace(".ts", "").split("/");
-    const projectId = segments[0] as ProjectId;
-    const fileId = segments.join("-");
+    // projectId はディレクトリ名。例: ../specs/aurora/auth-flow.ts → "aurora"
+    const projectId = path.replace("../specs/", "").split("/")[0] as ProjectId;
     const s = mod.default;
     return {
-      id: fileId,
       // documentId はファイルが明示的に持つ正準キー。documentType は
       // specs/ 配下にあることで決まるためここで補う。
       documentId: s.documentId,

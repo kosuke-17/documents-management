@@ -13,13 +13,15 @@ const MONO = "'JetBrains Mono',monospace";
 // 対応する test-vault（テスト）アプリのオリジン。dev/preview とも固定ポート。
 const TEST_VAULT_ORIGIN = "http://127.0.0.1:5174";
 
-// spec.id から test-vault のテストケースURL（basename "/test" 配下の /:project/:shortId）を組み立てる。
-const testVaultUrl = (spec: Spec) => {
-  const shortId = spec.id.startsWith(`${spec.projectId}-`)
-    ? spec.id.slice(spec.projectId.length + 1)
-    : spec.id;
-  return `${TEST_VAULT_ORIGIN}/test/${spec.projectId}/${shortId}`;
-};
+// 対応するテストケースへのリンク。
+//
+// Specification と TestCase は project 内の同一番号空間を共有するため、
+// 番号が一致しない（例 TAMUSITE-1 の仕様に対しテストは TAMUSITE-15）。
+// docs-vault は test-vault のデータを持たないので相手の documentId を知り得ない。
+// そこで「この仕様に対応するテスト」という**問い合わせ**を URL で表現し、
+// 解決は specificationId を持つ test-vault 側に委ねる。
+const testVaultUrl = (spec: Spec) =>
+  `${TEST_VAULT_ORIGIN}/testcase/by-specification/${spec.documentId}`;
 
 function CodeRefsPanel({ spec }: { spec: Spec }) {
   if (!spec.codeRefs?.length) return null;
@@ -64,7 +66,7 @@ export function SpecDetail({
   const sections = useMemo(() => splitSections(spec.content).sections, [spec.content]);
   const [open, setOpen] = useState<Set<number>>(() => new Set([0]));
   // spec 切替時は「概要のみ開く」へリセット。
-  useEffect(() => setOpen(new Set([0])), [spec.id]);
+  useEffect(() => setOpen(new Set([0])), [spec.documentId]);
 
   const allOpen = sections.length > 0 && open.size === sections.length;
   const toggleSection = (index: number) =>

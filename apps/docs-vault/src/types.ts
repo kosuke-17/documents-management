@@ -68,9 +68,7 @@ export type QueryParam = {
 };
 
 export type Spec = {
-  /** パス由来の旧 id（`<projectId>-<ファイル名>`）。URL 生成に使う。Phase 5 で廃止予定。 */
-  id: string;
-  /** `<PROJECT_KEY>-<連番>` 形式の正準キー（例 "TAMUSITE-1"） */
+  /** `<PROJECT_KEY>-<連番>` 形式の正準キー（例 "TAMUSITE-1"）。一覧の key・URL・照合に使う。 */
   documentId: DocumentId;
   documentType: "SPECIFICATION";
   projectId: ProjectId;

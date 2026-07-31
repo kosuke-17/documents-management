@@ -56,13 +56,12 @@ export type QueryParam = {
 };
 
 export type TestCase = {
-  /** パス由来の旧 id（`<projectId>-<ファイル名>`）。URL 生成に使う。Phase 5 で廃止予定。 */
-  id: string;
-  /** `<PROJECT_KEY>-<連番>` 形式の正準キー（例 "TAMUSITE-15"） */
+  /** `<PROJECT_KEY>-<連番>` 形式の正準キー（例 "TAMUSITE-15"）。一覧の key・URL・照合に使う。 */
   documentId: DocumentId;
   documentType: "TESTCASE";
   projectId: string;
-  specId?: string; // 任意: 対応する Spec の id
+  /** 任意: 対応する SPECIFICATION の documentId（例 "TAMUSITE-1"）。単一値。 */
+  specificationId?: DocumentId;
   title: string;
   tags: string[];
   gherkin: string; // Gherkin テキスト全文

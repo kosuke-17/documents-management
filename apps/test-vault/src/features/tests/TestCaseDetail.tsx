@@ -1,5 +1,6 @@
 import type { CSSProperties, KeyboardEvent, RefObject, UIEvent } from "react";
 import { ArrowLeft, FileText } from "lucide-react";
+import { parseDocumentId } from "@specvault/domain";
 import type { ScenarioRun, TestCase, TestRun } from "../../types";
 import { GherkinEditor } from "./GherkinEditor";
 import { TestRunHistory } from "./TestRunHistory";
@@ -10,13 +11,13 @@ export type Tab = "gherkin" | "history";
 // 対応する docs-vault（仕様）アプリのオリジン。dev/preview とも固定ポート。
 const DOCS_VAULT_ORIGIN = "http://127.0.0.1:5173";
 
-// docs-vault の Spec id（`${projectId}-${fileId}`）を、プロジェクト名が動的な
-// URL パス `/spec/${projectId}/${fileId}` に変換する。projectId は testcase の
-// ものと一致する前提。前置詞が一致しなければ id をそのまま末尾に置く。
-const specPath = (projectId: string, specId: string) =>
-  specId.startsWith(`${projectId}-`)
-    ? `/spec/${projectId}/${specId.slice(projectId.length + 1)}`
-    : `/spec/${projectId}/${specId}`;
+// 対応する仕様（Specification）の documentId から docs-vault の URL を組み立てる。
+// 最後のハイフンで分割するため、projectKey がハイフンを含んでも安全。
+// 形式が不正なら null を返し、リンク自体を出さない。
+const specPath = (specificationId: string) => {
+  const parsed = parseDocumentId(specificationId);
+  return parsed ? `/specification/${parsed.projectKey}/${parsed.sequence}` : null;
+};
 
 type Props = {
   testcase: TestCase;
@@ -66,6 +67,9 @@ const tabStyle = (active: boolean): CSSProperties => ({
 export function TestCaseDetail(props: Props) {
   const { testcase, activeTab, setTab, onTitle, onBack, dirty } = props;
 
+  const specificationRoute = testcase.specificationId ? specPath(testcase.specificationId) : null;
+  const specificationHref = specificationRoute ? `${DOCS_VAULT_ORIGIN}${specificationRoute}` : null;
+
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}>
       <div
@@ -107,11 +111,11 @@ export function TestCaseDetail(props: Props) {
               minWidth: 0,
             }}
           />
-          {testcase.specId && (
+          {specificationHref && (
             <a
-              href={`${DOCS_VAULT_ORIGIN}${specPath(testcase.projectId, testcase.specId)}`}
-              title={`仕様を開く: ${testcase.specId}`}
-              aria-label={`仕様を開く: ${testcase.specId}`}
+              href={specificationHref}
+              title={`仕様を開く: ${testcase.specificationId}`}
+              aria-label={`仕様を開く: ${testcase.specificationId}`}
               style={{
                 display: "inline-flex",
                 alignItems: "center",
