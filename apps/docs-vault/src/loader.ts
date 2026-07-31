@@ -1,6 +1,6 @@
 import { assertUniqueDocumentIds } from "@specvault/domain";
-import type { ProjectFile, SpecFile } from "./schema";
-import type { Project, ProjectId, Spec } from "./types";
+import type { ProjectFile, SpecificationFile } from "./schema";
+import type { Project, ProjectId, Specification } from "./types";
 
 // specs/**/project.ts を全て eager import
 const projectModules = import.meta.glob<{ default: ProjectFile }>("../specs/*/project.ts", {
@@ -8,7 +8,7 @@ const projectModules = import.meta.glob<{ default: ProjectFile }>("../specs/*/pr
 });
 
 // specs/**/*.ts のうち project.ts を除いた仕様書ファイルを全て eager import
-const specModules = import.meta.glob<{ default: SpecFile }>("../specs/*/*.ts", {
+const specificationModules = import.meta.glob<{ default: SpecificationFile }>("../specs/*/*.ts", {
   eager: true,
 });
 
@@ -20,7 +20,7 @@ export const projects: Record<string, Project> = Object.fromEntries(
   }),
 );
 
-export const specs: Spec[] = Object.entries(specModules)
+export const specifications: Specification[] = Object.entries(specificationModules)
   .filter(([path]) => !path.endsWith("/project.ts"))
   .map(([path, mod]) => {
     // projectId はディレクトリ名。例: ../specs/aurora/auth-flow.ts → "aurora"
@@ -38,7 +38,7 @@ export const specs: Spec[] = Object.entries(specModules)
       updatedAt: s.updatedAt,
       status: s.status,
       content: s.content,
-      usecases: s.usecases as Spec["usecases"],
+      usecases: s.usecases as Specification["usecases"],
       codeRefs: s.codeRefs,
       source: s.source,
       url: s.url,
@@ -49,4 +49,4 @@ export const specs: Spec[] = Object.entries(specModules)
 
 // documentId の欠落・重複・形式不正はロード時に落とす。暗黙の id 規約に頼って
 // 壊れても気づけなかった過去（specId: "okamu-chat-001"）の再発防止。
-assertUniqueDocumentIds(specs);
+assertUniqueDocumentIds(specifications);

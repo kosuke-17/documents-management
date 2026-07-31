@@ -2,14 +2,14 @@ import { useEffect, useMemo, useState } from "react";
 import { useMatch, useNavigate } from "react-router-dom";
 import { parseDocumentId } from "@specvault/domain";
 import { OnboardingProvider } from "@specvault/onboarding";
-import { projects, specs as initialSpecs } from "./loader";
+import { projects, specifications as initialSpecifications } from "./loader";
 import { useIsMobile } from "./hooks/useIsMobile";
 import { usePersistedState } from "./hooks/usePersistedState";
-import { DOCS_TOUR_KEY, docsTourSteps } from "./onboarding";
-import type { ProjectId, Spec } from "./types";
+import { SPECIFICATION_TOUR_KEY, specificationTourSteps } from "./onboarding";
+import type { ProjectId, Specification } from "./types";
 import { c, panelStyle, shellStyle } from "./ui/glass";
-import { FirstView, SpecDetail, SpecList } from "./features/spec";
-import type { Tab } from "./features/spec";
+import { FirstView, SpecificationDetail, SpecificationList } from "./features/specification";
+import type { Tab } from "./features/specification";
 
 const projectList = Object.values(projects);
 
@@ -30,49 +30,52 @@ export function App() {
   // 選択中プロジェクトはユーザー設定として localStorage に保存する。
   const fallbackProjectId = projectList[0]?.id ?? "aurora";
   const [storedProjectId, setActiveProjectId] = usePersistedState<ProjectId>(
-    "docs-vault:activeProjectId",
+    "specification-vault:activeProjectId",
     fallbackProjectId,
   );
   // 保存済み id が現環境に存在しない場合はフォールバックする。
   const activeProjectId = projects[storedProjectId] ? storedProjectId : fallbackProjectId;
 
-  const [specs, setSpecs] = useState<Spec[]>(initialSpecs);
+  const [specifications, setSpecifications] = useState<Specification[]>(initialSpecifications);
   const [search, setSearch] = useState("");
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const isMobile = useIsMobile();
 
   const project = projects[activeProjectId];
-  const selectedSpec = specs.find((spec) => spec.documentId === routeDocumentId) ?? null;
+  const selectedSpecification =
+    specifications.find((specification) => specification.documentId === routeDocumentId) ?? null;
 
   // 不正な documentId への直リンクはトップへ戻す。
   useEffect(() => {
-    if (routeDocumentId && !selectedSpec) navigate("/", { replace: true });
-  }, [routeDocumentId, selectedSpec, navigate]);
+    if (routeDocumentId && !selectedSpecification) navigate("/", { replace: true });
+  }, [routeDocumentId, selectedSpecification, navigate]);
 
-  // 別プロジェクトの Spec に直リンクされたら、そのプロジェクトへ自動で切り替える。
+  // 別プロジェクトの Specification に直リンクされたら、そのプロジェクトへ自動で切り替える。
   useEffect(() => {
-    if (selectedSpec && selectedSpec.projectId !== activeProjectId) {
-      setActiveProjectId(selectedSpec.projectId);
+    if (selectedSpecification && selectedSpecification.projectId !== activeProjectId) {
+      setActiveProjectId(selectedSpecification.projectId);
     }
-  }, [selectedSpec, activeProjectId, setActiveProjectId]);
+  }, [selectedSpecification, activeProjectId, setActiveProjectId]);
 
-  const projectSpecs = specs.filter((spec) => spec.projectId === activeProjectId);
-  const tags = useMemo(
-    () => [...new Set(projectSpecs.flatMap((spec) => spec.tags))],
-    [projectSpecs],
+  const projectSpecifications = specifications.filter(
+    (specification) => specification.projectId === activeProjectId,
   );
-  const filteredSpecs = useMemo(() => {
-    return projectSpecs.filter((spec) => {
+  const tags = useMemo(
+    () => [...new Set(projectSpecifications.flatMap((specification) => specification.tags))],
+    [projectSpecifications],
+  );
+  const filteredSpecifications = useMemo(() => {
+    return projectSpecifications.filter((specification) => {
       const query = search.trim().replace(/^#/, "").toLowerCase();
       const matchesSearch =
         !query ||
-        spec.title.toLowerCase().includes(query) ||
-        spec.category.toLowerCase().includes(query) ||
-        spec.tags.some((tag) => tag.toLowerCase().includes(query));
-      const matchesTag = !activeTag || spec.tags.includes(activeTag);
+        specification.title.toLowerCase().includes(query) ||
+        specification.category.toLowerCase().includes(query) ||
+        specification.tags.some((tag) => tag.toLowerCase().includes(query));
+      const matchesTag = !activeTag || specification.tags.includes(activeTag);
       return matchesSearch && matchesTag;
     });
-  }, [projectSpecs, search, activeTag]);
+  }, [projectSpecifications, search, activeTag]);
 
   const switchProject = (id: ProjectId) => {
     setActiveProjectId(id);
@@ -83,14 +86,14 @@ export function App() {
 
   // documentId から URL パスを生成する。最後のハイフンで分割するため、
   // projectKey 自体がハイフンを含んでも（OKAMU-AGENT-1）安全に扱える。
-  const specPath = (spec: Spec) => {
-    const parsed = parseDocumentId(spec.documentId);
+  const specificationPath = (specification: Specification) => {
+    const parsed = parseDocumentId(specification.documentId);
     return parsed ? `/specification/${parsed.projectKey}/${parsed.sequence}` : "/";
   };
 
-  const selectSpec = (documentId: string) => {
-    const spec = specs.find((s) => s.documentId === documentId);
-    if (spec) navigate(specPath(spec));
+  const selectSpecification = (documentId: string) => {
+    const specification = specifications.find((s) => s.documentId === documentId);
+    if (specification) navigate(specificationPath(specification));
   };
 
   const setActiveTab = (tab: Tab) => {
@@ -99,22 +102,24 @@ export function App() {
     navigate(tab === "flow" ? `${base}/flow` : base);
   };
 
-  const updateSpec = (updated: Spec) => {
-    setSpecs((current) =>
-      current.map((spec) => (spec.documentId === updated.documentId ? updated : spec)),
+  const updateSpecification = (updated: Specification) => {
+    setSpecifications((current) =>
+      current.map((specification) =>
+        specification.documentId === updated.documentId ? updated : specification,
+      ),
     );
   };
 
   const list = (
-    <SpecList
+    <SpecificationList
       projects={projectList}
       activeProjectId={activeProjectId}
       onProject={switchProject}
       search={search}
       onSearch={setSearch}
-      specs={filteredSpecs}
-      selectedSpecId={routeDocumentId}
-      onSelect={selectSpec}
+      specifications={filteredSpecifications}
+      selectedSpecificationId={routeDocumentId}
+      onSelect={selectSpecification}
       isMobile={isMobile}
     />
   );
@@ -136,12 +141,12 @@ export function App() {
   );
 
   const detailContent = (onBack?: () => void) =>
-    selectedSpec ? (
-      <SpecDetail
-        spec={selectedSpec}
+    selectedSpecification ? (
+      <SpecificationDetail
+        specification={selectedSpecification}
         activeTab={activeTab}
         setActiveTab={setActiveTab}
-        updateSpec={updateSpec}
+        updateSpecification={updateSpecification}
         onBack={onBack}
         isMobile={isMobile}
       />
@@ -155,13 +160,17 @@ export function App() {
         tags={tags}
         activeTag={activeTag}
         setActiveTag={setActiveTag}
-        filteredCount={filteredSpecs.length}
+        filteredCount={filteredSpecifications.length}
       />
     );
 
   const shell = isMobile ? (
     <div style={shellStyle(true)}>
-      {selectedSpec ? <div style={panelStyle}>{detailContent(() => navigate("/"))}</div> : list}
+      {selectedSpecification ? (
+        <div style={panelStyle}>{detailContent(() => navigate("/"))}</div>
+      ) : (
+        list
+      )}
     </div>
   ) : (
     <div style={shellStyle(false)}>
@@ -171,7 +180,7 @@ export function App() {
   );
 
   return (
-    <OnboardingProvider steps={docsTourSteps} storageKey={DOCS_TOUR_KEY}>
+    <OnboardingProvider steps={specificationTourSteps} storageKey={SPECIFICATION_TOUR_KEY}>
       {shell}
     </OnboardingProvider>
   );

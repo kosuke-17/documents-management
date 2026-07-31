@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { GitBranch } from "lucide-react";
 import { nodeTypes } from "../../constants";
-import type { FlowNode, NodeType, Usecase } from "../../types";
+import type { FlowNode, FlowNodeType, Usecase } from "../../types";
 
 export type Orientation = "horizontal" | "vertical";
 
@@ -48,8 +48,8 @@ function edgePath(x1: number, y1: number, x2: number, y2: number, horizontal: bo
   return `M${x1},${y1} C${x1},${y1 + c} ${x2},${y2 - c} ${x2},${y2}`;
 }
 
-function nodeColors(type: NodeType, selected: boolean) {
-  const byType: Record<NodeType, { bg: string; border: string; text: string }> = {
+function nodeColors(type: FlowNodeType, selected: boolean) {
+  const byType: Record<FlowNodeType, { bg: string; border: string; text: string }> = {
     start: {
       bg: "color-mix(in srgb, var(--node-start) 22%, transparent)",
       border: "var(--node-start)",
@@ -75,10 +75,10 @@ function nodeColors(type: NodeType, selected: boolean) {
   return byType[type];
 }
 
-// 画面ノードに表示する URL。ノード個別の url を優先し、無ければ Spec の url を使う
-function screenUrl(node: FlowNode, specUrl?: string) {
+// 画面ノードに表示する URL。ノード個別の url を優先し、無ければ Specification の url を使う
+function screenUrl(node: FlowNode, specificationUrl?: string) {
   if (node.type !== "screen") return undefined;
-  return node.url ?? specUrl;
+  return node.url ?? specificationUrl;
 }
 
 // ノード幅(140px)・等幅フォントに収まるよう URL を切り詰める
@@ -88,7 +88,7 @@ function truncateUrl(url: string, max = 20) {
 
 export function FlowCanvas({
   usecase,
-  specUrl,
+  specificationUrl,
   selectedNodeId,
   editMode,
   orientation = "horizontal",
@@ -98,7 +98,7 @@ export function FlowCanvas({
   onDeleteEdge,
 }: {
   usecase: Usecase;
-  specUrl?: string;
+  specificationUrl?: string;
   selectedNodeId: string | null;
   editMode: boolean;
   orientation?: Orientation;
@@ -236,7 +236,7 @@ export function FlowCanvas({
           const x = pos.cx - NODE_W / 2;
           const y = pos.cy - NODE_H / 2;
           const label = node.label.length > 12 ? `${node.label.slice(0, 12)}...` : node.label;
-          const url = screenUrl(node, specUrl);
+          const url = screenUrl(node, specificationUrl);
           return (
             <g
               key={node.id}

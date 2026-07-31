@@ -2,7 +2,7 @@ import { ArrowLeft, CheckCircle2, Code2, FlaskConical } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { statuses } from "../../constants";
 
-import type { Spec } from "../../types";
+import type { Specification } from "../../types";
 import { c, tabStyle } from "../../ui/glass";
 import { MarkdownView, splitSections } from "../markdown";
 import { FlowView } from "../flow";
@@ -11,7 +11,7 @@ import { ScreenInfo } from "./ScreenInfo";
 const MONO = "'JetBrains Mono',monospace";
 
 // 対応する test-vault（テスト）アプリのオリジン。dev/preview とも固定ポート。
-const TEST_VAULT_ORIGIN = "http://127.0.0.1:5174";
+const TESTCASE_VAULT_ORIGIN = "http://127.0.0.1:5174";
 
 // 対応するテストケースへのリンク。
 //
@@ -20,11 +20,11 @@ const TEST_VAULT_ORIGIN = "http://127.0.0.1:5174";
 // docs-vault は test-vault のデータを持たないので相手の documentId を知り得ない。
 // そこで「この仕様に対応するテスト」という**問い合わせ**を URL で表現し、
 // 解決は specificationId を持つ test-vault 側に委ねる。
-const testVaultUrl = (spec: Spec) =>
-  `${TEST_VAULT_ORIGIN}/testcase/by-specification/${spec.documentId}`;
+const testcaseVaultUrl = (specification: Specification) =>
+  `${TESTCASE_VAULT_ORIGIN}/testcase/by-specification/${specification.documentId}`;
 
-function CodeRefsPanel({ spec }: { spec: Spec }) {
-  if (!spec.codeRefs?.length) return null;
+function CodeRefsPanel({ specification }: { specification: Specification }) {
+  if (!specification.codeRefs?.length) return null;
   return (
     <div className="mb-5 rounded-app-sm border border-app-border bg-app-card px-3 py-2.5">
       <div className="flex items-center gap-1.5 font-mono text-[0.64rem] uppercase tracking-[0.14em] text-app-muted">
@@ -32,7 +32,7 @@ function CodeRefsPanel({ spec }: { spec: Spec }) {
         コード参照
       </div>
       <ul className="mt-2 space-y-1">
-        {spec.codeRefs.map((ref) => (
+        {specification.codeRefs.map((ref) => (
           <li key={ref.path} className="flex flex-wrap items-baseline gap-x-2 font-mono text-xs">
             <span className="text-app-accent-text">{ref.path}</span>
             {ref.note ? <span className="text-app-muted">— {ref.note}</span> : null}
@@ -45,28 +45,31 @@ function CodeRefsPanel({ spec }: { spec: Spec }) {
 
 export type Tab = "content" | "flow";
 
-export function SpecDetail({
-  spec,
+export function SpecificationDetail({
+  specification,
   activeTab,
   setActiveTab,
-  updateSpec,
+  updateSpecification,
   onBack,
   isMobile,
 }: {
-  spec: Spec;
+  specification: Specification;
   activeTab: Tab;
   setActiveTab: (tab: Tab) => void;
-  updateSpec: (spec: Spec) => void;
+  updateSpecification: (specification: Specification) => void;
   onBack?: () => void;
   isMobile?: boolean;
 }) {
-  const status = statuses[spec.status];
+  const status = statuses[specification.status];
 
   // アコーディオンの開閉状態を概要セクションの「すべて展開」操作と共有するため親で保持する。
-  const sections = useMemo(() => splitSections(spec.content).sections, [spec.content]);
+  const sections = useMemo(
+    () => splitSections(specification.content).sections,
+    [specification.content],
+  );
   const [open, setOpen] = useState<Set<number>>(() => new Set([0]));
-  // spec 切替時は「概要のみ開く」へリセット。
-  useEffect(() => setOpen(new Set([0])), [spec.documentId]);
+  // specification 切替時は「概要のみ開く」へリセット。
+  useEffect(() => setOpen(new Set([0])), [specification.documentId]);
 
   const allOpen = sections.length > 0 && open.size === sections.length;
   const toggleSection = (index: number) =>
@@ -93,16 +96,19 @@ export function SpecDetail({
           )}
           <div className="min-w-0 flex-1">
             <div className="font-mono text-[0.64rem] uppercase tracking-[0.14em] text-app-muted">
-              {spec.category}
+              {specification.category}
             </div>
-            <h2 className="mt-1 truncate text-base font-semibold text-app-text">{spec.title}</h2>
-            {spec.source ? (
+            <h2 className="mt-1 truncate text-base font-semibold text-app-text">
+              {specification.title}
+            </h2>
+            {specification.source ? (
               <div
                 className="mt-1 inline-flex items-center gap-1 font-mono text-[0.64rem] text-app-muted"
-                title={`commit ${spec.source.commit}`}
+                title={`commit ${specification.source.commit}`}
               >
                 <CheckCircle2 size={12} className="text-app-accent-text" />
-                検証済み {spec.source.commit.slice(0, 7)} · {spec.source.verifiedAt}
+                検証済み {specification.source.commit.slice(0, 7)} ·{" "}
+                {specification.source.verifiedAt}
               </div>
             ) : null}
           </div>
@@ -125,7 +131,7 @@ export function SpecDetail({
               仕様書
             </button>
             <button onClick={() => setActiveTab("flow")} style={tabStyle(activeTab === "flow")}>
-              フロー ({spec.usecases.length})
+              フロー ({specification.usecases.length})
             </button>
           </div>
           <div
@@ -148,7 +154,7 @@ export function SpecDetail({
               </button>
             )}
             <a
-              href={testVaultUrl(spec)}
+              href={testcaseVaultUrl(specification)}
               title="対応するテストを開く"
               aria-label="対応するテストを開く"
               style={{ textDecoration: "none" }}
@@ -184,7 +190,7 @@ export function SpecDetail({
             </span>
             {!isMobile && (
               <span style={{ fontFamily: MONO, fontSize: 10, color: c.dim }}>
-                更新 {spec.updatedAt}
+                更新 {specification.updatedAt}
               </span>
             )}
           </div>
@@ -192,12 +198,16 @@ export function SpecDetail({
       </header>
       {activeTab === "content" ? (
         <main className="flex-1 overflow-auto px-4 py-5">
-          <ScreenInfo url={spec.url} queryParams={spec.queryParams} isMobile={isMobile} />
-          <CodeRefsPanel spec={spec} />
-          <MarkdownView text={spec.content} open={open} onToggle={toggleSection} />
+          <ScreenInfo
+            url={specification.url}
+            queryParams={specification.queryParams}
+            isMobile={isMobile}
+          />
+          <CodeRefsPanel specification={specification} />
+          <MarkdownView text={specification.content} open={open} onToggle={toggleSection} />
         </main>
       ) : (
-        <FlowView spec={spec} updateSpec={updateSpec} />
+        <FlowView specification={specification} updateSpecification={updateSpecification} />
       )}
     </div>
   );

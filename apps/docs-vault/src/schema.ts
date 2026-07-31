@@ -13,7 +13,7 @@
  *   path: ~/aurora
  *   defaultBranch: main
  *
- * # {spec-id}.ts
+ * # {specification-id}.ts
  * title: 認証フロー設計書
  * category: 認証・セキュリティ
  * tags: [auth, UX, mobile]
@@ -22,7 +22,7 @@
  * content: |
  *   # 認証フロー設計書
  *   ...
- * codeRefs:                 # 省略可。この Spec が参照するコード上のファイル
+ * codeRefs:                 # 省略可。この Specification が参照するコード上のファイル
  *   - path: web/src/pages/AuthPage.tsx
  *     note: ログインフォーム本体
  * source:                   # 省略可。最後にコードと突き合わせて検証した時点
@@ -48,47 +48,47 @@
  */
 
 import type { DocumentId } from "@specvault/domain";
-import type { NodeType, QueryParam, SpecStatus } from "./types";
+import type { FlowNodeType, QueryParam, SpecificationStatus } from "./types";
 
-export type SpecFileNode = {
+export type SpecificationFileNode = {
   id: string;
-  type: NodeType;
+  type: FlowNodeType;
   label: string;
   x: number;
   y: number;
   description: string;
   imageUrl?: string;
-  // 任意: この画面ノードに対応する URL（パス）。未指定の画面ノードは Spec の url が使われる
+  // 任意: この画面ノードに対応する URL（パス）。未指定の画面ノードは Specification の url が使われる
   url?: string;
 };
 
-export type SpecFileEdge = {
+export type SpecificationFileEdge = {
   id: string;
   from: string;
   to: string;
   label: string;
 };
 
-export type SpecFileUsecase = {
+export type SpecificationFileUsecase = {
   id: string;
   title: string;
   description: string;
-  nodes: SpecFileNode[];
-  edges: SpecFileEdge[];
+  nodes: SpecificationFileNode[];
+  edges: SpecificationFileEdge[];
 };
 
-export type SpecFileCodeRef = {
+export type SpecificationFileCodeRef = {
   path: string;
   note?: string;
 };
 
-/** この Spec を最後にコードと突き合わせて正しさを確認した時点の情報。 */
-export type SpecFileSource = {
+/** この Specification を最後にコードと突き合わせて正しさを確認した時点の情報。 */
+export type SpecificationFileSource = {
   commit: string;
   verifiedAt: string;
 };
 
-export type SpecFile = {
+export type SpecificationFile = {
   /**
    * `<PROJECT_KEY>-<連番>` 形式の一意識別子（例 "TAMUSITE-1"）。
    * 新規作成時は `node scripts/assign-document-ids.mjs --next <projectId>` で
@@ -99,13 +99,13 @@ export type SpecFile = {
   title: string;
   category: string;
   tags: string[];
-  status: SpecStatus;
+  status: SpecificationStatus;
   updatedAt: string;
   content: string;
-  usecases: SpecFileUsecase[];
-  /** この Spec が参照するソースコード上のファイル（project.repo.path からの相対パス） */
-  codeRefs?: SpecFileCodeRef[];
-  source?: SpecFileSource;
+  usecases: SpecificationFileUsecase[];
+  /** この Specification が参照するソースコード上のファイル（project.repo.path からの相対パス） */
+  codeRefs?: SpecificationFileCodeRef[];
+  source?: SpecificationFileSource;
   // 任意: 対応画面の URL（パス）とクエリパラメータ
   url?: string;
   queryParams?: QueryParam[];

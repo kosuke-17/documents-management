@@ -4,11 +4,11 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { formatDocumentId, nextSequence, parseDocumentId, projectKeyOf } from "@specvault/domain";
 import { OnboardingProvider } from "@specvault/onboarding";
 import { projects, testcases as initialTestcases } from "./loader";
-import { TEST_TOUR_KEY, testTourSteps } from "./onboarding";
-import { getScenarios } from "./features/tests/gherkinParser";
+import { TESTCASE_TOUR_KEY, testcaseTourSteps } from "./onboarding";
+import { getScenarios } from "./features/testcase/gherkinParser";
 import { rollupRunStatus, scenarioStatus } from "./constants";
-import { TestCaseDetail, TestCaseList } from "./features/tests";
-import type { Tab } from "./features/tests";
+import { TestCaseDetail, TestCaseList } from "./features/testcase";
+import type { Tab } from "./features/testcase";
 import { useIsMobile } from "./hooks/useIsMobile";
 import type { ScenarioResult, ScenarioRun, StepResult, TestCase, TestRun } from "./types";
 
@@ -555,7 +555,7 @@ export function App() {
   );
 
   return (
-    <OnboardingProvider steps={testTourSteps} storageKey={TEST_TOUR_KEY}>
+    <OnboardingProvider steps={testcaseTourSteps} storageKey={TESTCASE_TOUR_KEY}>
       {shell}
     </OnboardingProvider>
   );

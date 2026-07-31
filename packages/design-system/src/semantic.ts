@@ -6,8 +6,8 @@
  * 値の正を 1 箇所にする。各アプリは自分の型に合わせた薄いラッパーで参照する。
  */
 
-/** Spec のレビュー状態（docs-vault） */
-export const specStatusColor = {
+/** Specification のレビュー状態（docs-vault） */
+export const specificationStatusColor = {
   approved: "#16A34A",
   review: "#D97706",
   draft: "#94A3B8",

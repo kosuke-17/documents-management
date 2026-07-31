@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { OnboardingSettings } from "@specvault/onboarding";
 import { statuses } from "../../constants";
-import type { Project, ProjectId, Spec } from "../../types";
+import type { Project, ProjectId, Specification } from "../../types";
 import { c, inputStyle, listPanelStyle } from "../../ui/glass";
 
 const MONO = "'JetBrains Mono',monospace";
@@ -98,20 +98,20 @@ type Props = {
   onProject: (id: ProjectId) => void;
   search: string;
   onSearch: (q: string) => void;
-  specs: Spec[];
-  selectedSpecId: string | null;
+  specifications: Specification[];
+  selectedSpecificationId: string | null;
   onSelect: (id: string) => void;
   isMobile?: boolean;
 };
 
-export function SpecList({
+export function SpecificationList({
   projects,
   activeProjectId,
   onProject,
   search,
   onSearch,
-  specs,
-  selectedSpecId,
+  specifications,
+  selectedSpecificationId,
   onSelect,
   isMobile = false,
 }: Props) {
@@ -181,13 +181,13 @@ export function SpecList({
           gap: 4,
         }}
       >
-        {specs.map((spec) => {
-          const status = statuses[spec.status];
-          const sel = spec.documentId === selectedSpecId;
+        {specifications.map((specification) => {
+          const status = statuses[specification.status];
+          const sel = specification.documentId === selectedSpecificationId;
           return (
             <div
-              key={spec.documentId}
-              onClick={() => onSelect(spec.documentId)}
+              key={specification.documentId}
+              onClick={() => onSelect(specification.documentId)}
               style={{
                 position: "relative",
                 zIndex: sel ? 1 : 0,
@@ -240,7 +240,7 @@ export function SpecList({
                       textOverflow: "ellipsis",
                     }}
                   >
-                    {spec.title}
+                    {specification.title}
                   </span>
                 </div>
                 <div
@@ -253,13 +253,13 @@ export function SpecList({
                     color: c.dim,
                   }}
                 >
-                  {spec.tags.length > 0 && <TagBadge tags={spec.tags} />}
+                  {specification.tags.length > 0 && <TagBadge tags={specification.tags} />}
                 </div>
               </div>
             </div>
           );
         })}
-        {specs.length === 0 && (
+        {specifications.length === 0 && (
           <div style={{ padding: "12px 8px", fontSize: 12, color: c.faint }}>
             該当する仕様書がありません
           </div>

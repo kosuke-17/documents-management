@@ -1,7 +1,7 @@
-import type { SpecFile } from "../../src/schema";
+import type { SpecificationFile } from "../../src/schema";
 
 // サンプル仕様書（架空アプリ Aurora）。実在の人物・サービスとは無関係。
-const spec: SpecFile = {
+const spec: SpecificationFile = {
   documentId: "AURORA-1",
   title: "認証フロー設計書",
   category: "認証・セキュリティ",

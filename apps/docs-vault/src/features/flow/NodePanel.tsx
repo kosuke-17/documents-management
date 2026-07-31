@@ -4,12 +4,12 @@ import type { FlowNode } from "../../types";
 
 export function NodePanel({
   node,
-  specUrl,
+  specificationUrl,
   editMode,
   onUpdate,
 }: {
   node: FlowNode;
-  specUrl?: string;
+  specificationUrl?: string;
   editMode: boolean;
   onUpdate: (node: FlowNode) => void;
 }) {
@@ -17,8 +17,8 @@ export function NodePanel({
 
   useEffect(() => setDraft(node), [node]);
 
-  // 画面ノードの対応URL（個別指定が無ければ Spec の url を使う）
-  const effectiveUrl = node.type === "screen" ? (node.url ?? specUrl) : undefined;
+  // 画面ノードの対応URL（個別指定が無ければ Specification の url を使う）
+  const effectiveUrl = node.type === "screen" ? (node.url ?? specificationUrl) : undefined;
 
   return (
     <aside className="glass hidden w-72 shrink-0 border-l border-app-border md:flex md:flex-col">
@@ -50,12 +50,12 @@ export function NodePanel({
             {draft.type === "screen" && (
               <label className="block">
                 <span className="mb-1 block font-mono text-[0.68rem] text-app-muted">
-                  対応URL{specUrl ? `（既定: ${specUrl}）` : ""}
+                  対応URL{specificationUrl ? `（既定: ${specificationUrl}）` : ""}
                 </span>
                 <input
                   className="w-full rounded-app-sm border border-app-border bg-app-bg px-3 py-2 font-mono text-xs text-app-text outline-none focus:border-app-accent"
                   value={draft.url ?? ""}
-                  placeholder={specUrl ?? "/path"}
+                  placeholder={specificationUrl ?? "/path"}
                   onChange={(event) => setDraft({ ...draft, url: event.target.value })}
                 />
               </label>

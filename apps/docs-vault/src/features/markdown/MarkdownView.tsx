@@ -287,7 +287,7 @@ function SectionCardGrid({ items }: { items: CardItem[] }) {
 }
 
 /**
- * 開閉状態は親（SpecDetail）が制御する controlled component。
+ * 開閉状態は親（SpecificationDetail）が制御する controlled component。
  * 「すべて展開／畳む」操作はヘッダー側に移したため、ここでは描画と個別トグルのみ担う。
  */
 function AccordionView({

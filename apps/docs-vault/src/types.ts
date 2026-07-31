@@ -1,7 +1,7 @@
 /**
  * ドメイン型は `@specvault/domain` が唯一の正。
  *
- * 以前はこのファイルが `Spec` 等をアプリ独自に定義していたが、domain の
+ * 以前はこのファイルが `Specification` 等をアプリ独自に定義していたが、domain の
  * `Specification` とほぼ同一の重複だった。定義は domain に一本化し、
  * ここは import 経路を短く保つための再エクスポートに徹する。
  *

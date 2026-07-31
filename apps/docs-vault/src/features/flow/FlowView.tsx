@@ -1,32 +1,41 @@
 import { useEffect, useState } from "react";
 import { MoveHorizontal, MoveVertical, Pencil, Plus } from "lucide-react";
 import { nodeTypes } from "../../constants";
-import type { FlowNode, NodeType, Spec, Usecase } from "../../types";
+import type { FlowNode, FlowNodeType, Specification, Usecase } from "../../types";
 import { cx } from "../../utils/theme";
 import { usePersistedState } from "../../hooks/usePersistedState";
 import { FlowCanvas, type Orientation } from "./FlowCanvas";
 import { NodePanel } from "./NodePanel";
 
-export function FlowView({ spec, updateSpec }: { spec: Spec; updateSpec: (spec: Spec) => void }) {
-  const [activeUcId, setActiveUcId] = useState(spec.usecases[0]?.id ?? null);
+export function FlowView({
+  specification,
+  updateSpecification,
+}: {
+  specification: Specification;
+  updateSpecification: (specification: Specification) => void;
+}) {
+  const [activeUcId, setActiveUcId] = useState(specification.usecases[0]?.id ?? null);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [editMode, setEditMode] = useState(false);
   const [orientation, setOrientation] = usePersistedState<Orientation>(
-    "docs-vault:flowOrientation",
+    "specification-vault:flowOrientation",
     "horizontal",
   );
   const [addLabel, setAddLabel] = useState("");
-  const [addType, setAddType] = useState<NodeType>("screen");
-  const activeUc = spec.usecases.find((uc) => uc.id === activeUcId) ?? null;
+  const [addType, setAddType] = useState<FlowNodeType>("screen");
+  const activeUc = specification.usecases.find((uc) => uc.id === activeUcId) ?? null;
   const selectedNode = activeUc?.nodes.find((node) => node.id === selectedNodeId) ?? null;
 
   useEffect(() => {
-    setActiveUcId(spec.usecases[0]?.id ?? null);
+    setActiveUcId(specification.usecases[0]?.id ?? null);
     setSelectedNodeId(null);
-  }, [spec.documentId]);
+  }, [specification.documentId]);
 
   const updateUsecase = (ucId: string, fn: (usecase: Usecase) => Usecase) => {
-    updateSpec({ ...spec, usecases: spec.usecases.map((uc) => (uc.id === ucId ? fn(uc) : uc)) });
+    updateSpecification({
+      ...specification,
+      usecases: specification.usecases.map((uc) => (uc.id === ucId ? fn(uc) : uc)),
+    });
   };
 
   const addNode = () => {
@@ -47,7 +56,7 @@ export function FlowView({ spec, updateSpec }: { spec: Spec; updateSpec: (spec: 
   return (
     <div className="flex h-full min-w-0 flex-1 flex-col overflow-hidden">
       <div className="glass flex min-h-12 items-center gap-2 overflow-x-auto border-b border-app-border px-3 py-2">
-        {spec.usecases.map((uc) => (
+        {specification.usecases.map((uc) => (
           <button
             key={uc.id}
             className={cx(
@@ -101,7 +110,7 @@ export function FlowView({ spec, updateSpec }: { spec: Spec; updateSpec: (spec: 
           <select
             className="rounded-app-sm border border-app-border bg-app-bg px-2 py-1 text-xs text-app-text outline-none"
             value={addType}
-            onChange={(event) => setAddType(event.target.value as NodeType)}
+            onChange={(event) => setAddType(event.target.value as FlowNodeType)}
           >
             {Object.entries(nodeTypes).map(([key, value]) => (
               <option key={key} value={key}>
@@ -130,7 +139,7 @@ export function FlowView({ spec, updateSpec }: { spec: Spec; updateSpec: (spec: 
           <>
             <FlowCanvas
               usecase={activeUc}
-              specUrl={spec.url}
+              specificationUrl={specification.url}
               selectedNodeId={selectedNodeId}
               editMode={editMode}
               orientation={orientation}
@@ -159,7 +168,7 @@ export function FlowView({ spec, updateSpec }: { spec: Spec; updateSpec: (spec: 
             {selectedNode && (
               <NodePanel
                 node={selectedNode}
-                specUrl={spec.url}
+                specificationUrl={specification.url}
                 editMode={editMode}
                 onUpdate={(node) =>
                   updateUsecase(activeUc.id, (uc) => ({

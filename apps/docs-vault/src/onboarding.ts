@@ -1,9 +1,9 @@
 import type { TourStep } from "@specvault/onboarding";
 
 /** docs-vault のオンボーディングツアー定義。内容を変えたら storageKey の版を上げる。 */
-export const DOCS_TOUR_KEY = "docs-vault:onboarding:v1";
+export const SPECIFICATION_TOUR_KEY = "specification-vault:onboarding:v1";
 
-export const docsTourSteps: TourStep[] = [
+export const specificationTourSteps: TourStep[] = [
   {
     title: "SpecVault へようこそ 👋",
     body: "プロジェクトの仕様書を素早く探して読むためのツールです。主な使い方を 1 分でご案内します。",

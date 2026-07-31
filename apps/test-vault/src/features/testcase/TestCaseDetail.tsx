@@ -9,12 +9,12 @@ import { ScreenInfo } from "./ScreenInfo";
 export type Tab = "gherkin" | "history";
 
 // 対応する docs-vault（仕様）アプリのオリジン。dev/preview とも固定ポート。
-const DOCS_VAULT_ORIGIN = "http://127.0.0.1:5173";
+const SPECIFICATION_VAULT_ORIGIN = "http://127.0.0.1:5173";
 
 // 対応する仕様（Specification）の documentId から docs-vault の URL を組み立てる。
 // 最後のハイフンで分割するため、projectKey がハイフンを含んでも安全。
 // 形式が不正なら null を返し、リンク自体を出さない。
-const specPath = (specificationId: string) => {
+const specificationPath = (specificationId: string) => {
   const parsed = parseDocumentId(specificationId);
   return parsed ? `/specification/${parsed.projectKey}/${parsed.sequence}` : null;
 };
@@ -67,8 +67,12 @@ const tabStyle = (active: boolean): CSSProperties => ({
 export function TestCaseDetail(props: Props) {
   const { testcase, activeTab, setTab, onTitle, onBack, dirty } = props;
 
-  const specificationRoute = testcase.specificationId ? specPath(testcase.specificationId) : null;
-  const specificationHref = specificationRoute ? `${DOCS_VAULT_ORIGIN}${specificationRoute}` : null;
+  const specificationRoute = testcase.specificationId
+    ? specificationPath(testcase.specificationId)
+    : null;
+  const specificationHref = specificationRoute
+    ? `${SPECIFICATION_VAULT_ORIGIN}${specificationRoute}`
+    : null;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}>
