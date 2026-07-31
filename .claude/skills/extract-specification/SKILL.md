@@ -1,8 +1,8 @@
 ---
-name: extract-spec
+name: extract-specification
 description: >
-  コードベースから選択した画面（ページ）の仕様書を生成し、SpecVault の specs/ ディレクトリに追加するスキル。
-  ユーザーが「仕様を生成したい」「スペックを作りたい」「画面を仕様化したい」「/extract-spec」と言ったとき、
+  コードベースから選択した画面（ページ）の仕様書を生成し、SpecificationVault の specifications/ ディレクトリに追加するスキル。
+  ユーザーが「仕様を生成したい」「スペックを作りたい」「画面を仕様化したい」「/extract-specification」と言ったとき、
   または /discover-screens 実行後に「これらの画面を仕様化して」と言ったときに使う。
   必ず /discover-screens で screens-inventory.json を作成してから実行すること。
   対象スコープは画面（ページ・ルート）のみ。内部実装（コンポーネント・フック・コントローラー等）は仕様書に記述しない。
@@ -10,7 +10,7 @@ description: >
 
 # extract-spec
 
-`screens-inventory.json` で発見済みの**画面**を選んで仕様書を生成し、`apps/specvault/specs/<productId>/` に追加する。
+`screens-inventory.json` で発見済みの**画面**を選んで仕様書を生成し、`apps/specification-vault/specifications/<projectId>/` に追加する。
 
 ## 仕様化の対象スコープ
 
@@ -21,20 +21,20 @@ description: >
 ## 呼び出し方
 
 ```
-/extract-spec --target <パス> --product <productId> --screens "<id1,id2,...>"
+/extract-specification --target <パス> --project <projectId> --screens "<id1,id2,...>"
 ```
 
 オプション:
 
 - `--target`: 対象コードベースのルートパス（絶対または相対）
-- `--product`: productId スラグ（小文字・ハイフン可・スペース不可）
+- `--project`: projectId スラグ（小文字・ハイフン可・スペース不可）
 - `--screens`: `/discover-screens` で出力された画面 id をカンマ区切りで指定
 - `--dry-run`: ファイルに書き込まずプレビューだけ表示する
 
 例:
 
 ```
-/extract-spec --target ~/okamu-agent --product okamu-agent --screens "session-list,chat"
+/extract-specification --target ~/okamu-agent --project okamu-agent --screens "session-list,chat"
 ```
 
 ## 手順
@@ -44,7 +44,7 @@ description: >
 ユーザーメッセージから以下を抽出する:
 
 - `targetPath`（`--target` の後）
-- `productId`（`--product` の後）
+- `projectId`（`--project` の後）
 - `screenIds`（`--screens` の後、カンマで分割）
 - `dryRun`（`--dry-run` が含まれる場合 true）
 
@@ -57,33 +57,33 @@ description: >
 
 `screenIds` を `inventory.screens[].id` と照合し、マッチしなかった id があれば報告してから、マッチしたものだけで続行する。
 
-### Step 3 — プロダクトの存在確認
+### Step 3 — プロジェクトの存在確認
 
 以下を並列で確認する:
 
-- `apps/specvault/specs/<productId>/product.ts` が存在するか
-- `apps/specvault/src/types.ts` の `ProductId` Union 型に `productId` が含まれるか
+- `apps/specification-vault/specifications/<projectId>/project.ts` が存在するか
+- `apps/specification-vault/src/types.ts` の `ProjectId` Union 型に `projectId` が含まれるか
 
 判定パターン:
 
-| product.ts | types.ts   | 対応                                             |
-| ---------- | ---------- | ------------------------------------------------ |
-| 存在する   | 存在する   | Spec のみ追加。Product 生成スキップ              |
-| 存在しない | 存在しない | Product + Spec を生成。**types.ts も更新が必要** |
-| 存在しない | 存在する   | 異常状態。ユーザーに確認を求めて中断             |
-| 存在する   | 存在しない | 異常状態。ユーザーに確認を求めて中断             |
+| project.ts | types.ts   | 対応                                                      |
+| ---------- | ---------- | --------------------------------------------------------- |
+| 存在する   | 存在する   | Specification のみ追加。Project 生成スキップ              |
+| 存在しない | 存在しない | Project + Specification を生成。**types.ts も更新が必要** |
+| 存在しない | 存在する   | 異常状態。ユーザーに確認を求めて中断                      |
+| 存在する   | 存在しない | 異常状態。ユーザーに確認を求めて中断                      |
 
-**新規プロダクトの場合（isNewProduct = true）:**
+**新規プロジェクトの場合（isNewProject = true）:**
 
 Workflow 実行前に以下をユーザーに提示して確認を取る:
 
 ```
-⚠️  新しいプロダクト "<productId>" を追加します。
-    specs/<productId>/product.ts を新規作成し、types.ts の ProductId 型も更新します。
+⚠️  新しいプロジェクト "<projectId>" を追加します。
+    specifications/<projectId>/project.ts を新規作成し、types.ts の ProjectId 型も更新します。
 
     types.ts の変更:
-    - 変更前: export type ProductId = "aurora" | "forge" | "lumis";
-    - 変更後: export type ProductId = "aurora" | "forge" | "lumis" | "<productId>";
+    - 変更前: export type ProjectId = "aurora" | "forge" | "lumis";
+    - 変更後: export type ProjectId = "aurora" | "forge" | "lumis" | "<projectId>";
 
     続けますか？ (y/n)
 ```
@@ -93,29 +93,29 @@ Workflow 実行前に以下をユーザーに提示して確認を取る:
 ### Step 4 — extract-spec Workflow を実行する
 
 以下の Workflow を起動する:
-`.claude/skills/extract-spec/scripts/extract-spec-workflow.js`
+`.claude/skills/extract-specification/scripts/extract-specification-workflow.js`
 
 args に渡す値:
 
 ```json
 {
   "targetPath": "<絶対パスに解決したもの>",
-  "productId": "<productId>",
+  "projectId": "<projectId>",
   "screens": [<インベントリからマッチした画面情報の配列>],
-  "productSuggestion": "<inventory.productSuggestion>",
-  "isNewProduct": "<boolean>"
+  "projectSuggestion": "<inventory.projectSuggestion>",
+  "isNewProject": "<boolean>"
 }
 ```
 
 Workflow の各エージェントには以下を指示すること:
 
-- 画面のソースコードを読んで SpecFile を生成する
+- 画面のソースコードを読んで SpecificationFile を生成する
 - `content` の Markdown に以下のセクションを含める:
   - `## 概要`: 画面の役割・対応 URL を平易な日本語で記述する
   - `## 画面構成`: ユーザーが目にする UI エリアを **機能ブロックの箇条書き** で列挙する
   - `## ユーザーアクション`: ユーザーが行える操作を平易な日本語で列挙する
   - `## 受け入れ条件`: Gherkin 形式（Feature / Scenario / Given / When / Then）
-- SpecFile の `url`（対応画面のパス）と `queryParams`（クエリパラメータ）を設定する:
+- SpecificationFile の `url`（対応画面のパス）と `queryParams`（クエリパラメータ）を設定する:
   - `url`: ルート定義から導いたパス（例 `/`, `/career/mandala`, `/blog/:id`）。動的セグメントは `:id` 形式で残す。
   - `queryParams`: `{ key, value, description }` の配列。コード（ルート定義・`useSearchParams`・`URLSearchParams`・`router.query`・`$_GET` など）から読み取る。
     `key`=パラメータ名、`value`=既定値や代表例、`description`=用途の平易な日本語説明。
@@ -151,31 +151,53 @@ Workflow の各エージェントには以下を指示すること:
 
 Workflow 完了後、以下を表示する:
 
-- 生成された Spec の件数
-- 各 Spec のタイトルとカテゴリ
-- 新規 Product エントリが含まれるかどうか
+- 生成された Specification の件数
+- 各 Specification のタイトルとカテゴリ
+- 新規 Project エントリが含まれるかどうか
 
 「ファイルに書き込みますか？ (y/n)」と聞く。
 
 `--dry-run` の場合はここで終了する。
 
-### Step 6 — specs/ に書き込む
+### Step 6 — specifications/ に書き込む
 
 ユーザーが確認した場合:
 
-**① types.ts を先に編集する（新規プロダクトのみ）:**
+**① project.ts を作成する（新規プロジェクトのみ）:**
 
-`apps/specvault/src/types.ts` の `ProductId` Union 型に productId を追記する。
+`apps/specification-vault/specifications/<projectId>/project.ts` を新規作成する。
 
-**② product.ts を作成する（新規プロダクトのみ）:**
+> `ProjectId` は `@specificationvault/domain` の `string` 型なので、型定義への追記は不要。
+> ディレクトリを置けば `import.meta.glob` が自動で認識する。
 
-`apps/specvault/specs/<productId>/product.ts` を新規作成する。
+**② documentId を採番する:**
 
-**③ 各 Spec ファイルを作成する:**
+```bash
+node scripts/assign-document-ids.mjs --next <projectId>
+```
 
-`apps/specvault/specs/<productId>/<screen-id>.ts` を 1 ファイルずつ作成する。
+次に空いている documentId（例 `TAMUSITE-29`）が返る。**複数ファイルを作る場合は
+そこから連番で割り当てる**（`TAMUSITE-29`, `TAMUSITE-30`, …）。
 
-SpecFile の `content` は必ず配列 `.join("\n")` 形式で書く（バックティックエスケープバグ防止）:
+採番スコープは project 単位で、SPECIFICATION と TESTCASE は**同一番号空間を共有する**。
+そのため testcase-vault 側の番号も考慮した値が返る。
+
+**③ 各 Specification ファイルを作成する:**
+
+`apps/specification-vault/specifications/<projectId>/<screen-id>.ts` を 1 ファイルずつ作成する。
+
+**`documentId` は必須**。欠落・重複・形式不正があると `assertUniqueDocumentIds` が
+ロード時に throw し、アプリが起動しない。
+
+```typescript
+const specification: SpecificationFile = {
+  documentId: "TAMUSITE-29", // ② で採番した値
+  title: "...",
+  // ...
+};
+```
+
+SpecificationFile の `content` は必ず配列 `.join("\n")` 形式で書く（バックティックエスケープバグ防止）:
 
 ```typescript
 content: [
@@ -188,7 +210,7 @@ content: [
 `url` / `queryParams` がある場合は構造化フィールドとして併記する（値が無ければ省略）:
 
 ```typescript
-const spec: SpecFile = {
+const spec: SpecificationFile = {
   // ...title / category / tags / status / updatedAt ...
   url: "/career/mandala",
   queryParams: [

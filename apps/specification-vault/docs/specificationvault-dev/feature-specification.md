@@ -1,4 +1,4 @@
-# SpecVault — 機能仕様まとめ
+# SpecificationVault — 機能仕様まとめ
 
 ## 全体構造
 

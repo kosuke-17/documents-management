@@ -53,7 +53,7 @@ Claudeが返すのは以下の2つ：
 2. **zipファイル** — 以下の9ファイルを含む
 
 ```
-docs-vault/
+specification-vault/
 ├── README.md
 ├── spec-manager.jsx
 ├── DESIGN.md

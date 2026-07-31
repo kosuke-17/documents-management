@@ -1,18 +1,18 @@
-# SpecVault 最終プロダクト仕様
+# SpecificationVault 最終プロダクト仕様
 
-SpecVault は、複数プロダクトの仕様書をプロダクト別の見た目で閲覧できる、軽量な仕様書ビューアである。
+SpecificationVault は、複数プロダクトの仕様書をプロダクト別の見た目で閲覧できる、軽量な仕様書ビューアである。
 
-この定義では、SpecVault を本番 SaaS や共同編集ツールとして扱わない。現在の到達点は、Claude Design / dc-runtime 上で動く、見栄えの良いプロトタイプであり、仕様書・受け入れ条件・ユースケースフローを一画面で確認するための閲覧体験を重視する。
+この定義では、SpecificationVault を本番 SaaS や共同編集ツールとして扱わない。現在の到達点は、Claude Design / dc-runtime 上で動く、見栄えの良いプロトタイプであり、仕様書・受け入れ条件・ユースケースフローを一画面で確認するための閲覧体験を重視する。
 
 ## プロダクトの目的
 
-SpecVault の目的は、プロダクトごとの仕様書を素早く探し、内容と画面フローを同じ文脈で確認できる状態にすること。
+SpecificationVault の目的は、プロダクトごとの仕様書を素早く探し、内容と画面フローを同じ文脈で確認できる状態にすること。
 
 対象ユーザーは、PM、デザイナー、開発者、QA など、仕様書を読む頻度が高いメンバーである。作成・運用の完全なワークフローよりも、レビューや共有時に「それっぽく、分かりやすく、すぐ読める」ことを優先する。
 
 ## 初期構想からの変更
 
-初期構想では、SpecVault は 3 ペイン構成の仕様書管理ツールだった。
+初期構想では、SpecificationVault は 3 ペイン構成の仕様書管理ツールだった。
 
 現在の実装では、方向性が変わっている。
 
@@ -60,7 +60,7 @@ SpecVault の目的は、プロダクトごとの仕様書を素早く探し、�
 
 ## プロダクト価値
 
-SpecVault の価値は、仕様書を単なる Markdown としてではなく、プロダクトらしい見た目と画面フロー付きで見せられることにある。
+SpecificationVault の価値は、仕様書を単なる Markdown としてではなく、プロダクトらしい見た目と画面フロー付きで見せられることにある。
 
 特に価値が出る場面は以下。
 
@@ -75,7 +75,7 @@ SpecVault の価値は、仕様書を単なる Markdown としてではなく、
 現時点の確認対象は以下。
 
 - `Downloads/Specvault prototyping request/spec-manager.jsx`
-- `Downloads/Specvault prototyping request/SpecVault.dc.html`
+- `Downloads/Specvault prototyping request/SpecificationVault.dc.html`
 - `Downloads/Specvault prototyping request/support.js`
 
 既存の `docs/` は、初期構想と再構築手順の記録として残す。

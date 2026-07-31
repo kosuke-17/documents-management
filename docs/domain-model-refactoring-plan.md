@@ -359,16 +359,18 @@ export type Document = Specification | TestCase; // documentType による判別
 
 ### 現在地（第 I 部の進捗）
 
-| Phase                           | 状態      | 根拠                                                       |
-| ------------------------------- | --------- | ---------------------------------------------------------- |
-| 1. `packages/domain` 新設       | ✅ 完了   | `89688a2`                                                  |
-| 2. `product` → `project`        | ✅ 完了   | `ab10742`                                                  |
-| 3. `documentId` の明示付与      | ✅ 完了   | `8b6dd1c`。32 ファイルが `documentId` を持ち loader が検証 |
-| 4. `specId` → `specificationId` | ❌ 未着手 | `schema.ts` / `types.ts` / 15 テストケースに `specId` 残存 |
-| 5. URL 体系の切り替え           | ❌ 未着手 | `id.slice(projectId.length + 1)` が 4 箇所生存             |
-| 6. 周辺追随                     | ❌ 未着手 | スキル 3 件・`check-spec-drift.mjs`・各 md                 |
+| Phase                           | 状態    | 根拠                                                       |
+| ------------------------------- | ------- | ---------------------------------------------------------- |
+| 1. `packages/domain` 新設       | ✅ 完了 | `89688a2`                                                  |
+| 2. `product` → `project`        | ✅ 完了 | `ab10742`                                                  |
+| 3. `documentId` の明示付与      | ✅ 完了 | `8b6dd1c`。32 ファイルが `documentId` を持ち loader が検証 |
+| 4. `specId` → `specificationId` | ✅ 完了 | `d21d4e4`（Phase 5 と統合）                                |
+| 5. URL 体系の切り替え           | ✅ 完了 | `d21d4e4`                                                  |
+| 6. 周辺追随                     | ✅ 完了 | 第 II 部 Phase 9 として実施                                |
 
-**未完了 Phase 4〜6 は本追記に統合して再編する**（下記 10 節）。
+**未完了 Phase 4〜6 は本追記に統合して再編した**（下記 10 節）。
+
+> 上記は第 I 部の Phase 番号。再編後の進捗は 19 節を参照。
 
 ---
 
@@ -626,3 +628,58 @@ SpecVault / TestVault     → SpecificationVault
 - [ ] 両アプリが 5173 / 5174 で起動し、デザイン・オンボーディング・クロスリンクが動く
 - [ ] `CLAUDE.md` から Artifact 版前提の記述が消えている
 - [ ] projects-wiki の `decisions.md` に本決定が記録されている
+
+---
+
+## 19. 実施結果（2026-07-31）
+
+ブランチ `refactor/naming-and-brand`。
+
+| Phase | 内容                              | コミット   |
+| ----- | --------------------------------- | ---------- |
+| —     | 計画書 第 II 部 追記              | `5f85f31`  |
+| 4+5   | `specId` 廃止・URL 最終形へ       | `d21d4e4`  |
+| 6-a   | ドメイン型を domain へ集約（WIP） | `954c2aa`  |
+| 6-b   | アプリ層の識別子から略語を排除    | `83a9a0f`  |
+| 7     | ディレクトリ・アプリ名のリネーム  | `9e24945`  |
+| 8     | ブランド改称                      | `04d728b`  |
+| 9     | 周辺追随（skills・scripts・docs） | 本コミット |
+
+### 計画から変えた点
+
+1. **Phase 4 と 5 を 1 コミットに統合した。** `specificationId` の値は documentId
+   （`TAMUSITE-1`）であり旧 URL 形式では表現できないため、分けるとどちらかの
+   コミットでアプリが壊れる。
+
+2. **specification → testcase のクロスリンクを「問い合わせ」方式に変えた。**
+   両者は同一番号空間の連番を共有するので番号が一致せず（`TAMUSITE-1` の仕様に対し
+   テストは `TAMUSITE-15`）、specification-vault は相手の documentId を知り得ない。
+   `/testcase/by-specification/:documentId` へ問い合わせ、解決を testcase-vault に委ねる。
+
+3. **`updatedAt` を `DocumentBase` から各具体型へ移した。** Specification は必須
+   （一覧の並び順に使う）、TestCase は任意（`okamu-agent/chat.ts` が持たない）。
+   要求水準が型ごとに違うなら共通基底に置くこと自体が誤りだった。
+
+4. **画面上のブランド表記は「Specifications」「Testcases」にした。**
+   ブランド名 SpecificationVault はリポジトリ・package 側が持ち、画面は扱う
+   ドキュメント種別を直接示す（旧 SpecVault / TestVault の 2 ブランド構成をやめた）。
+
+### 途中で見つかった既存の不具合
+
+- **`vite.config.ts` の lint override が旧パス（`apps/docs-vault/**`）を指したままだった。**
+  Phase 7 のディレクトリ移動で気づいた。React 用ルールが両アプリに適用されていなかった。
+- **スキル 4 件が Phase 2・3 に未追随だった。** `product` 語彙のままで、かつ
+  `documentId` の採番手順が無かった。そのまま `/extract-specification` を実行すると
+  `documentId` の無いファイルが生成され、`assertUniqueDocumentIds` がロード時に
+  throw してアプリが起動しなくなる状態だった。Phase 9 で採番手順を追加して解消。
+- **データファイル 17 件は `tsc -b` の `include: ["src"]` の外**にあり、型チェックが
+  `SpecificationFile` への import 切れを見逃した（lint が検出）。
+
+### 意図的に残したもの
+
+- `loader.ts` の「壊れても気づけなかった過去（`specId: "okamu-chat-001"`）」というコメント
+  — assertion が存在する理由の記録
+- `documentId.ts` / `CLAUDE.md` の `id.slice(projectId.length + 1)` への言及
+  — アンチパターンとして明示するため
+- `verify-specification` の説明文にある「Specを検証して」— ユーザーが実際に打つトリガー語句
+- `old_specification-manager.jsx` と `chat-history.md` — 履歴資料

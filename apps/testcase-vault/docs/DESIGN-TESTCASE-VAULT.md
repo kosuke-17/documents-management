@@ -1,4 +1,4 @@
-# DESIGN.md — TestVault デザイン仕様書
+# DESIGN.md — SpecificationVault デザイン仕様書
 
 ---
 
@@ -6,13 +6,13 @@
 
 > **"Software should disappear."**
 
-TestVault の UI は、目立ってはいけない。
+SpecificationVault の UI は、目立ってはいけない。
 テスターが感じるべきは「ツールを操作している感覚」ではなく、
 「Gherkin を書いている快感」と「テストが通った瞬間の静かな達成感」だけだ。
 
 ### 5つの原則
 
-| 原則                 | TestVault での意味                                                                             |
+| 原則                 | SpecificationVault での意味                                                                    |
 | -------------------- | ---------------------------------------------------------------------------------------------- |
 | **Invisible**        | Chrome（サイドバー・タブ・ボーダー）を極限まで静かにする。Gherkin テキストと実行結果が常に主役 |
 | **Speed**            | 検索・フィルター・ステップ実行の応答は即座。待機中のローディングスピナーを見せない             |
@@ -40,7 +40,7 @@ Chrome（サイドバー・ヘッダー・ボーダー）は徹底的に目立�
 
 ## 3. デザイントークン
 
-TestVault は docs-vault のプロダクト別テーマとは独立した、
+SpecificationVault は specification-vault のプロダクト別テーマとは独立した、
 アプリ固有のシングルトークンセット。
 
 ### 3-1. カラートークン
@@ -222,7 +222,7 @@ TestVault は docs-vault のプロダクト別テーマとは独立した、
 
 ### スマホ（768px 未満）：スタック型
 
-- list / detail の 1 画面ずつ表示（docs-vault と同方式）
+- list / detail の 1 画面ずつ表示（specification-vault と同方式）
 - `useIsMobile()` フックで `window.innerWidth < 768` を検知
 
 ---

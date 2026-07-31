@@ -1,13 +1,13 @@
-# DESIGN.md — SpecVault デザイン仕様書
+# DESIGN.md — SpecificationVault デザイン仕様書
 
 ## 0. 単一デザインシステム（最重要）
 
-SpecVault のデザイントークンは **root の共有ワークスペース package
-`@specvault/design-system` が唯一の正（Single Source of Truth）** である。
+SpecificationVault のデザイントークンは **root の共有ワークスペース package
+`@specificationvault/design-system` が唯一の正（Single Source of Truth）** である。
 
 - **プロダクトごとに別テーマを当てる仕組みは廃止された。** 旧来の
   `ProductTokens` / `product.tokens` / `themeStyle()` は存在しない。
-- docs-vault・test-vault は同じ package を参照し、**同一のライトグラス調**で描画される。
+- specification-vault・testcase-vault は同じ package を参照し、**同一のライトグラス調**で描画される。
 - 値を変えたいときは `packages/design-system/` を編集する。アプリ側のコンポーネントは
   トークンのキー（CSS 変数 / Tailwind `app-*` クラス）だけを参照し、具体的な値を持たない。
 
@@ -27,7 +27,7 @@ packages/design-system/
 
 ## 1. デザイン原則
 
-SpecVaultは「**仕事の道具**」である。毎日使う開発者・PMが、素早く・正確に仕様書へたどり着けることを最優先とする。
+SpecificationVaultは「**仕事の道具**」である。毎日使う開発者・PMが、素早く・正確に仕様書へたどり着けることを最優先とする。
 
 | 原則                 | 意味                                                                            |
 | -------------------- | ------------------------------------------------------------------------------- |
@@ -82,11 +82,11 @@ tokens.ts（実値）
 
 `semantic.ts` に集約。テーマに追従させず「記号」として一定に保つ。
 
-- Spec ステータス：`approved #16A34A` / `review #D97706` / `draft #94A3B8`
-- テスト実行ステータス（test-vault）：`pass` / `fail` / `partial` / `pending` / `running` ほか
-- Gherkin キーワード（test-vault の実行ビュー）：`Given #2F8F5B` / `When #3B6FA8` / `Then #8A6D2E` …
+- Specification ステータス：`approved #16A34A` / `review #D97706` / `draft #94A3B8`
+- テスト実行ステータス（testcase-vault）：`pass` / `fail` / `partial` / `pending` / `running` ほか
+- Gherkin キーワード（testcase-vault の実行ビュー）：`Given #2F8F5B` / `When #3B6FA8` / `Then #8A6D2E` …
 
-> docs-vault の Markdown 内 Gherkin ブロックは、別途**専用のダークコードパネル**
+> specification-vault の Markdown 内 Gherkin ブロックは、別途**専用のダークコードパネル**
 > （背景 `#0F0D1A` ほか）で描画する。これは仕様書ツールとしての可読性を優先した
 > 意図的な固定スタイルで、ライトグラスのテーマには追従しない。
 
@@ -131,14 +131,14 @@ body グラデーションを透かす。
 ### 4-1. サイドバー（プロダクトナビ）
 
 - 開閉式：開 `w-56` / 閉 `w-14`（`transition-[width]`）。`.glass` を適用
-- プロダクトは `<select>` で切替（テーマは変わらず、表示する Spec のグルーピングのみ）
+- プロダクトは `<select>` で切替（テーマは変わらず、表示する Specification のグルーピングのみ）
 - フッター：Tokens トグル（`TokensView` を表示）
 
 ### 4-2. 仕様書カード
 
 - 背景：通常はリスト項目（hover で `bg-app-card`）、モバイルカードは `.glass-card`
 - 選択時：`bg-app-accent-soft` + `border-app-accent` 系 + `shadow-active`
-- ステータスドット：円。色は `semantic.ts` の Spec ステータス色
+- ステータスドット：円。色は `semantic.ts` の Specification ステータス色
 - タグ：pill 型（`rounded-full`）、`bg-app-tag` / `text-app-tag-text`
 
 ### 4-3. フロー図ノード
@@ -156,7 +156,7 @@ body グラデーションを透かす。
 `color-mix(in srgb, var(--node-end) 22%, transparent)`）。エッジはベジェ曲線、
 矢印は SVG `<marker>`。選択ノード接続時は `var(--accent)` でハイライト。
 
-### 4-4. Gherkin ブロック（docs-vault Markdown）
+### 4-4. Gherkin ブロック（specification-vault Markdown）
 
 テーマ非依存の固定スタイル（2-3 参照）。
 
@@ -178,7 +178,7 @@ body グラデーションを透かす。
 ```
 ┌──────────┬───────────────────────────────┐
 │サイドバー │  メイン                        │
-│ w-56/w-14│  FirstView / SpecDetail /      │
+│ w-56/w-14│  FirstView / SpecificationDetail /      │
 │ (glass)  │  TokensView                    │
 └──────────┴───────────────────────────────┘
 ```
@@ -204,10 +204,10 @@ body グラデーションを透かす。
 
 ## 7. プロダクト追加・デザイン変更の手順
 
-### プロダクトを追加する（= Spec のグルーピングを増やすだけ）
+### プロダクトを追加する（= Specification のグルーピングを増やすだけ）
 
 `specs/<id>/product.ts` を置く。**`tokens` は持たない**（id / name / description /
-icon のみ）。`specs/<id>/*.ts` に Spec を追加すれば `import.meta.glob` が自動ロードする。
+icon のみ）。`specs/<id>/*.ts` に Specification を追加すれば `import.meta.glob` が自動ロードする。
 `types.ts` の `ProductId` に id を追記する。
 
 > 旧仕様の名残で `tokens` フィールドが残っている product.ts は、

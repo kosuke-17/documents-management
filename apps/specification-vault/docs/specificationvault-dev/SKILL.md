@@ -1,8 +1,8 @@
-# SKILL.md — SpecVault ワンセッション構築スキル
+# SKILL.md — SpecificationVault ワンセッション構築スキル
 
 ## スキルの目的
 
-このスキルは「仕様書管理ツール（SpecVault）をゼロから1回のセッションで構築する」ためのagent skillです。
+このスキルは「仕様書管理ツール（SpecificationVault）をゼロから1回のセッションで構築する」ためのagent skillです。
 過去のヒアリング・設計判断・実装経験をすべて織り込んでいるため、ユーザーへの確認を最小限に抑えながら完成品を届けます。
 
 ---
@@ -12,9 +12,9 @@
 以下のような依頼が来たときにこのスキルを使う：
 
 - 「仕様書管理ツールを作って」
-- 「SpecVaultを作って」
+- 「SpecificationVaultを作って」
 - 「プロダクトごとのデザイントークンで仕様書を管理する画面が欲しい」
-- 「CLAUDE.mdを渡すので、SpecVaultを再構築して」
+- 「CLAUDE.mdを渡すので、SpecificationVaultを再構築して」
 
 ---
 
@@ -154,7 +154,7 @@ function edgePath(x1, y1, x2, y2) {
 /tmp/section_c.jsx  ← layoutNodes + edgePath + nodeStyle + FlowCanvas
 /tmp/section_d.jsx  ← NodePanel + FlowView
 /tmp/section_e.jsx  ← GHERKIN_KEYWORDS + renderGherkinLine + renderMd
-/tmp/section_f.jsx  ← useIsMobile + SpecList + SpecDetail + SpecManager
+/tmp/section_f.jsx  ← useIsMobile + SpecificationList + SpecificationDetail + SpecManager
 ```
 
 結合コマンド：
@@ -182,8 +182,8 @@ print('missing commas:', bad)
 5. `GHERKIN_KEYWORDS` 定数 + `renderGherkinLine()`
 6. `renderMd()` — Markdownレンダラー（gherkinブロック対応）
 7. `useIsMobile()` フック
-8. `SpecList` — カード一覧（PC/スマホ共用）
-9. `SpecDetail` — 詳細パネル（PC/スマホ共用）
+8. `SpecificationList` — カード一覧（PC/スマホ共用）
+9. `SpecificationDetail` — 詳細パネル（PC/スマホ共用）
 10. `SpecManager` — メインApp（PC/スマホレイアウト分岐）
 
 #### 2-5. ノードタイプ
@@ -239,7 +239,7 @@ function useIsMobile() {
 以下の7ファイルを生成してzipにまとめる。
 
 ```
-docs-vault/
+specification-vault/
 ├── README.md           # 概要・起動方法
 ├── spec-manager.jsx    # メインソース（最終版）
 ├── DESIGN.md           # デザイントークン・コンポーネント仕様
@@ -275,10 +275,10 @@ docs-vault/
 ### Step 4: zip化して納品
 
 ```bash
-mkdir -p /home/claude/docs-vault
-# 各ファイルを /home/claude/docs-vault/ に配置
-cp /mnt/user-data/outputs/spec-manager.jsx /home/claude/docs-vault/
-cd /home/claude && zip -r specvault.zip docs-vault/
+mkdir -p /home/claude/specification-vault
+# 各ファイルを /home/claude/specification-vault/ に配置
+cp /mnt/user-data/outputs/spec-manager.jsx /home/claude/specification-vault/
+cd /home/claude && zip -r specvault.zip specification-vault/
 cp specvault.zip /mnt/user-data/outputs/specvault.zip
 ```
 

@@ -1,10 +1,10 @@
-# SpecVault UIレビューと次の改善
+# SpecificationVault UIレビューと次の改善
 
-このレビューは、現在の `spec-manager.jsx`、`SpecVault.dc.html`、`support.js` を確認し、実表示で初期画面、仕様書詳細、Gherkin、フロー表示を見た結果にもとづく。
+このレビューは、現在の `spec-manager.jsx`、`SpecificationVault.dc.html`、`support.js` を確認し、実表示で初期画面、仕様書詳細、Gherkin、フロー表示を見た結果にもとづく。
 
 ## 総評
 
-現在の SpecVault は、見栄えの良い仕様書ビューアとして成立している。
+現在の SpecificationVault は、見栄えの良い仕様書ビューアとして成立している。
 
 初期構想の「仕様書管理ツール」として見ると、情報量と運用機能は足りない。しかし、今回の前提である「見栄えの良い仕様書ビューア」でよいなら、現在の方向性は妥当である。
 

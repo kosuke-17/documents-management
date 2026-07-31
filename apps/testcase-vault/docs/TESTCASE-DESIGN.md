@@ -1,11 +1,11 @@
-# TestVault — BDD テストケース管理 設計方針
+# SpecificationVault — BDD テストケース管理 設計方針
 
 ## プロダクトビジョン
 
 > **"テストを書くことを、摩擦のない習慣にする。"**
 
 BDD テストの課題は、ツールが重くて使いにくいために「書くのが面倒」になることだ。
-TestVault は、Gherkin シナリオを書き・実行し・結果を確認するまでの
+SpecificationVault は、Gherkin シナリオを書き・実行し・結果を確認するまでの
 一連のワークフローを、**思考を止めずに完結できる環境**として設計する。
 
 ツールは主役ではない。テスターが「次のシナリオを書きたい」と自然に感じる状態を作ることが、このプロダクトの目標である。
@@ -14,9 +14,9 @@ TestVault は、Gherkin シナリオを書き・実行し・結果を確認す�
 
 ## 体験原則
 
-Linear の設計思想から次の5原則を TestVault に取り込む。
+Linear の設計思想から次の5原則を SpecificationVault に取り込む。
 
-| 原則                 | TestVault における意味                                                                          |
+| 原則                 | SpecificationVault における意味                                                                 |
 | -------------------- | ----------------------------------------------------------------------------------------------- |
 | **Invisible**        | Gherkin の文章だけに集中できる。ツールの存在を意識させない                                      |
 | **Speed**            | 検索・フィルター・ステップ実行は即座に反応する。待ち時間はゼロを目指す                          |
@@ -28,8 +28,8 @@ Linear の設計思想から次の5原則を TestVault に取り込む。
 
 ## 技術構成
 
-POC として `apps/test-vault/` を独立アプリとして作成し、動作確認済み。
-本実装では `apps/docs-vault/` に統合する（下記アーキテクチャ方針参照）。
+POC として `apps/testcase-vault/` を独立アプリとして作成し、動作確認済み。
+本実装では `apps/specification-vault/` に統合する（下記アーキテクチャ方針参照）。
 
 | 項目               | 内容                                                           |
 | ------------------ | -------------------------------------------------------------- |
@@ -45,7 +45,7 @@ POC として `apps/test-vault/` を独立アプリとして作成し、動作�
 ### ディレクトリ構成（POC 実績）
 
 ```
-apps/test-vault/
+apps/testcase-vault/
   testcases/                   # テストケースデータ（.ts ファイル）
     {productId}/
       product.ts               # プロダクトメタデータ
@@ -57,7 +57,7 @@ apps/test-vault/
     constants.ts               # testStatuses / stepStatuses / GHERKIN_KEYWORDS
     hooks/useIsMobile.ts
     utils/theme.ts             # cx() ユーティリティ
-    features/tests/
+    features/testcase/
       gherkinParser.ts         # Gherkin パーサー
       GherkinEditor.tsx        # 編集 + ライブプレビュー
       TestRunner.tsx           # ステップ実行シミュレーター
@@ -71,9 +71,9 @@ apps/test-vault/
 
 ## アーキテクチャ方針
 
-- **既存 `docs-vault` への統合**: 新規アプリは作らない
+- **既存 `specification-vault` への統合**: 新規アプリは作らない
 - **テスト実行**: シミュレーション実行（ブラウザ完結、実コード実行なし）
-- **Spec との紐付け**: TestCase は `specId` で既存 Spec と任意にリンク可能
+- **Specification との紐付け**: TestCase は `specificationId` で既存 Specification と任意にリンク可能
 - **外部ライブラリ追加なし**: 既存の制約（依存ゼロ）を維持
 
 ---
@@ -81,7 +81,7 @@ apps/test-vault/
 ## UI 構成
 
 ```
-docs-vault（既存）
+specification-vault（既存）
   └─ サイドバー上部に「仕様書 / テスト」モード切替タブを追加
        ├─ 仕様書モード（現行のまま）
        └─ テストモード（新規）
@@ -148,7 +148,7 @@ pending（灰） → running（パルス） → pass（緑）
 type TestCase = {
   id: string;
   productId: ProductId; // 既存プロダクトとの紐付け
-  specId?: string; // 任意: 対応する Spec の id
+  specificationId?: string; // 任意: 対応する Specification の id
   title: string;
   tags: string[];
   gherkin: string; // Gherkin テキスト全文
@@ -187,7 +187,7 @@ type StepResult = {
 ### 新規作成
 
 ```
-apps/docs-vault/
+apps/specification-vault/
   testcases/
     aurora/
       login.ts               # メールOTPログイン シナリオ
@@ -201,7 +201,7 @@ apps/docs-vault/
       chat.ts                # チャット シナリオ
 
   src/
-    features/tests/
+    features/testcase/
       index.ts
       gherkinParser.ts       # Gherkin パーサーユーティリティ
       TestCaseList.tsx       # サイドバー: テストケース一覧
@@ -293,7 +293,7 @@ function parseGherkin(text: string): ParsedFeature { ... }
 | 実行    | `R`  | TestRunner（シミュレーション実行）   |
 | 履歴    | `H`  | TestRunHistory（過去の実行結果一覧） |
 
-- ヘッダーに対応 Spec へのリンクを表示（`specId` が設定されている場合）
+- ヘッダーに対応 Specification へのリンクを表示（`specificationId` が設定されている場合）
 - タイトルはクリックでインライン編集可能
 
 ### TestRunHistory
@@ -305,7 +305,7 @@ function parseGherkin(text: string): ParsedFeature { ... }
 
 ## サンプルデータ方針
 
-各プロダクトに 1〜2 件の TestCase を用意する。Gherkin は日本語で記述し、対応する既存 Spec と `specId` で紐付ける。
+各プロダクトに 1〜2 件の TestCase を用意する。Gherkin は日本語で記述し、対応する既存 Specification と `specificationId` で紐付ける。
 
 例（aurora/login.ts）:
 

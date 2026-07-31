@@ -1,4 +1,4 @@
-# SpecVault — 要望〜完成までの会話履歴
+# SpecificationVault — 要望〜完成までの会話履歴
 
 ---
 

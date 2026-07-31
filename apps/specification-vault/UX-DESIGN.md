@@ -1,4 +1,4 @@
-# UX-DESIGN.md — SpecVault (docs-vault) 体験設計
+# UX-DESIGN.md — SpecificationVault (specification-vault) 体験設計
 
 このドキュメントは `DESIGN.md`（見た目・トークン仕様）より **前段** にある、
 「誰の、どんな感情を動かしたいのか」を定義するものです。UI・実装の判断に迷ったら

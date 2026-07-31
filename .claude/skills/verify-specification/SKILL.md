@@ -1,43 +1,43 @@
 ---
-name: verify-spec
+name: verify-specification
 description: >
-  docs-vault の既存 Spec を対象ソースコードと突き合わせ、記述内容がコードの現状と一致しているか検証するスキル。
+  specification-vault の既存 Specification を対象ソースコードと突き合わせ、記述内容がコードの現状と一致しているか検証するスキル。
   ユーザーが「仕様を検証したい」「コードと仕様が合っているか確認して」「Specを検証して」「仕様の正しさを確認して」
-  「/verify-spec」と言ったときに使う。乖離が見つかれば Spec を修正し、`codeRefs` と `source`（検証コミット・日時）
-  を更新する。新しい画面や機能を Spec に追加することはしない（それは /extract-spec の役割）。
+  「/verify-specification」と言ったときに使う。乖離が見つかれば Specification を修正し、`codeRefs` と `source`（検証コミット・日時）
+  を更新する。新しい画面や機能を Specification に追加することはしない（それは /extract-specification の役割）。
 ---
 
 # verify-spec
 
-`apps/docs-vault/specs/<productId>/<spec>.ts` の内容を、対応するソースコード（`product.ts` の `repo.path`）
+`apps/specification-vault/specifications/<projectId>/<spec>.ts` の内容を、対応するソースコード（`project.ts` の `repo.path`）
 と突き合わせて正しさを検証し、`codeRefs` / `source` を更新するスキル。
 
 ## 前提
 
-- `product.ts` に `repo: { path, defaultBranch }` が設定されていること。
+- `project.ts` に `repo: { path, defaultBranch }` が設定されていること。
   未設定の場合はユーザーにリポジトリのローカルパスを確認してから追記する。
 - 検証はローカルにチェックアウト済みのコードを直接読んで行う。ネットワークアクセスやリモート取得は行わない。
 
 ## 呼び出し方
 
 ```
-/verify-spec --product <productId> --spec <specId>
+/verify-specification --project <projectId> --spec <specificationId>
 ```
 
-`--spec` を省略した場合はそのプロダクトの全 Spec を対象にする。
+`--spec` を省略した場合はそのプロジェクトの全 Specification を対象にする。
 
 ## 手順
 
 ### Step 1 — 対象を確定する
 
-`apps/docs-vault/specs/<productId>/product.ts` を読み、`repo.path` を取得する（`~` はホームディレクトリに展開）。
+`apps/specification-vault/specifications/<projectId>/project.ts` を読み、`repo.path` を取得する（`~` はホームディレクトリに展開）。
 `repo` が無ければユーザーに尋ねて追記してから進める。
 
-対象 Spec ファイル（`apps/docs-vault/specs/<productId>/<spec>.ts`）を読む。
+対象 Specification ファイル（`apps/specification-vault/specifications/<projectId>/<spec>.ts`）を読む。
 
 ### Step 2 — 検証項目を洗い出す
 
-Spec の `content`（Markdown）から次の主張を抽出する:
+Specification の `content`（Markdown）から次の主張を抽出する:
 
 - `## 画面構成` — 表示される UI 要素
 - `## 使用コンポーネント` / `## 使用フック` — 参照しているファイルパス（存在する場合）
@@ -53,7 +53,7 @@ Spec の `content`（Markdown）から次の主張を抽出する:
 
 - **存在しない場合**: `find` / `grep` でファイル名から実際の場所を探す。移動・リネームであれば
   正しいパスに置き換える。見つからなければ「コードから判断不能」として記録する。
-- **存在する場合**: ファイルの中身を読み、Spec の主張（画面構成・ユーザーアクション・Gherkin の
+- **存在する場合**: ファイルの中身を読み、Specification の主張（画面構成・ユーザーアクション・Gherkin の
   Given/When/Then）がコードの実装と一致しているか確認する。
 
 判定は3種類:
@@ -61,12 +61,12 @@ Spec の `content`（Markdown）から次の主張を抽出する:
 | 判定         | 意味                                                                       |
 | ------------ | -------------------------------------------------------------------------- |
 | 確認済み     | コードを読んで主張の正しさが裏付けられた                                   |
-| コードと乖離 | コードの実装が Spec の記述と異なる（パス・挙動どちらも含む）               |
+| コードと乖離 | コードの実装が Specification の記述と異なる（パス・挙動どちらも含む）      |
 | 判断不能     | 対応するコードが見つからない、または画面単位の主張でコードから判定できない |
 
-### Step 4 — Spec を修正する
+### Step 4 — Specification を修正する
 
-乖離が見つかった箇所は Spec の `content`（該当する箇条書きや Gherkin の記述）を実態に合わせて修正する。
+乖離が見つかった箇所は Specification の `content`（該当する箇条書きや Gherkin の記述）を実態に合わせて修正する。
 **新しい画面や機能の追加はしない** — 既存の記述を正すことだけがこのスキルの役割。
 
 `codeRefs` を実在する正しいパスで更新する（無ければ新規追加）:
@@ -88,7 +88,7 @@ source: {
 
 ### Step 5 — 型チェックとレポート
 
-`apps/docs-vault` で `npx tsc --noEmit -p tsconfig.json` を実行し、壊れていないか確認する。
+`apps/specification-vault` で `npx tsc --noEmit -p tsconfig.json` を実行し、壊れていないか確認する。
 
 以下を報告する:
 
@@ -97,6 +97,6 @@ source: {
 
 ## 関連
 
-- ドリフト検知（コード変更後に再検証が必要な Spec を機械的に洗い出す）:
-  `node scripts/check-spec-drift.mjs`
-- 新しい画面の Spec を新規生成する場合は `/discover-screens` → `/extract-spec` を使う（このスキルの対象外）。
+- ドリフト検知（コード変更後に再検証が必要な Specification を機械的に洗い出す）:
+  `node scripts/check-specification-drift.mjs`
+- 新しい画面の Specification を新規生成する場合は `/discover-screens` → `/extract-specification` を使う（このスキルの対象外）。

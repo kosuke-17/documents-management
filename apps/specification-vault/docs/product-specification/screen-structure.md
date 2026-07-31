@@ -1,6 +1,6 @@
-# SpecVault 画面構成
+# SpecificationVault 画面構成
 
-SpecVault の画面構成は、PC とモバイルで分岐する。PC は左サイドバー + メインパネル、モバイルはリスト画面と詳細画面の切り替えで構成する。
+SpecificationVault の画面構成は、PC とモバイルで分岐する。PC は左サイドバー + メインパネル、モバイルはリスト画面と詳細画面の切り替えで構成する。
 
 ## PC 画面構成
 
@@ -150,7 +150,7 @@ Gherkin ブロックは通常のコードブロックとは別の見た目で、
 表示要素:
 
 - 戻る矢印
-- `SpecVault` ラベル
+- `SpecificationVault` ラベル
 - 現在のプロダクト名または仕様書タイトル
 - プロダクト切り替えアイコン
 - 詳細画面の閉じるボタン
@@ -188,7 +188,7 @@ list -> 仕様書選択 -> detail -> 戻る -> list
 
 ## 実装上の前提
 
-- `SpecVault.dc.html` が `support.js` を読み込む。
-- `SpecVault.dc.html` の `x-import` が `spec-manager.jsx` の `SpecManager` を読み込む。
+- `SpecificationVault.dc.html` が `support.js` を読み込む。
+- `SpecificationVault.dc.html` の `x-import` が `spec-manager.jsx` の `SpecManager` を読み込む。
 - `spec-manager.jsx` は `module.exports = { SpecManager }` でコンポーネントを公開する。
 - React と ReactDOM は `support.js` が CDN から読み込む。

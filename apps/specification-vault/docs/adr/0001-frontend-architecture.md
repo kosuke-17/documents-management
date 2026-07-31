@@ -108,9 +108,9 @@ src/
 ### 5. Colocation（同一ディレクトリ集約）
 
 ```
-src/features/spec/
-  SpecDetail.tsx
-  SpecDetail.test.tsx
+src/features/specification/
+  SpecificationDetail.tsx
+  SpecificationDetail.test.tsx
   useSpec.ts
   spec.types.ts
 ```
@@ -132,7 +132,7 @@ Feature-based をベースとし、各 feature ディレクトリ内では Coloc
 
 ### 理由
 
-- SpecVault の機能ドメインが **Markdown表示・フロービューア・仕様書管理** の3つに明確に分かれており、Feature-based との相性が良い
+- SpecificationVault の機能ドメインが **Markdown表示・フロービューア・仕様書管理** の3つに明確に分かれており、Feature-based との相性が良い
 - チームが小規模（個人〜数人）で FSD のような厳格なルールは不要
 - Colocation により各機能の関連ファイルを近くに置き、削除・変更のコストを下げる
 
@@ -145,7 +145,7 @@ src/
       index.ts   # public API（外部からはここ経由でimport）
     markdown/    # MarkdownView, GherkinLine, parseInline
       index.ts
-    spec/        # SpecList, SpecDetail, MobileSpecCards, FirstView
+    spec/        # SpecificationList, SpecificationDetail, MobileSpecCards, FirstView
       index.ts
     tokens/      # TokensView
       index.ts

@@ -1,6 +1,6 @@
 # コードベースから仕様書を作る手順
 
-ドキュメントが整っていないプロダクトのコードベースを読み取り、SpecVault に仕様書として表示するまでの手順。
+ドキュメントが整っていないプロジェクトのコードベースを読み取り、SpecificationVault に仕様書として表示するまでの手順。
 
 ---
 
@@ -15,7 +15,7 @@
 ## 前提
 
 - 対象のコードベースがローカルに存在すること
-- SpecVault (`docs-vault`) のプロジェクトで作業していること
+- SpecificationVault (`specification-vault`) のプロジェクトで作業していること
 
 ---
 
@@ -49,7 +49,7 @@
 ```
 検出されたフレームワーク: React Router v7
 アプリ種別: multi-screen
-プロダクト候補: okamu-agent (okamu-agent)
+プロジェクト候補: okamu-agent (okamu-agent)
 
 ## 発見した画面（2件）
 ※ components/ hooks/ は画面設計書の記述対象として収集済み（仕様化対象外）
@@ -60,47 +60,47 @@
 | 2 | チャット画面   | web/src/pages/ChatPage.tsx        | チャット・メッセージング | high   |
 
 ## 次のステップ
-/extract-spec --target <targetPath> --product okamu-agent --screens "session-list,chat"
+/extract-specification --target <targetPath> --project okamu-agent --screens "session-list,chat"
 ```
 
 ---
 
-## Step 2 — 仕様書を生成して specs/ に追加する
+## Step 2 — 仕様書を生成して specifications/ に追加する
 
 Step 1 の表を見て、このバッチで仕様化する画面の `id` を選んで実行する。
 
 ```
-/extract-spec --target <パス> --product <productId> --screens "<id1,id2,...>"
+/extract-specification --target <パス> --project <projectId> --screens "<id1,id2,...>"
 ```
 
 **例:**
 
 ```
-/extract-spec --target ~/okamu-agent --product okamu-agent --screens "session-list,chat"
+/extract-specification --target ~/okamu-agent --project okamu-agent --screens "session-list,chat"
 ```
 
 ### 内部で行われること
 
 1. `screens-inventory.json` を読んで指定した id の画面情報を取得する
-2. `specs/<productId>/product.ts` と `types.ts` を確認してプロダクトが新規かどうかを判定する
-3. **新規プロダクトの場合**: 変更内容を表示してユーザーに確認を取る（`types.ts` の `ProductId` 型更新を含む）
-4. 各画面を並列エージェントが読んで `SpecFile` オブジェクトを生成する（Workflow）
+2. `specifications/<projectId>/project.ts` と `types.ts` を確認してプロジェクトが新規かどうかを判定する
+3. **新規プロジェクトの場合**: 変更内容を表示してユーザーに確認を取る（`types.ts` の `ProjectId` 型更新を含む）
+4. 各画面を並列エージェントが読んで `SpecificationFile` オブジェクトを生成する（Workflow）
    - 各設計書に「使用コンポーネント」「使用フック」セクションを自動記述する
 5. 生成された仕様書のプレビューを表示して書き込み確認を取る
 6. 確認後、以下の順で書き込む:
-   - `types.ts` の `ProductId` 型を更新（新規プロダクトのみ）
-   - `specs/<productId>/product.ts` を作成（新規プロダクトのみ）
-   - `specs/<productId>/<screen-id>.ts` を 1 ファイルずつ作成
+   - `types.ts` の `ProjectId` 型を更新（新規プロジェクトのみ）
+   - `specifications/<projectId>/project.ts` を作成（新規プロジェクトのみ）
+   - `specifications/<projectId>/<screen-id>.ts` を 1 ファイルずつ作成
 7. `vp check` で型チェックを実行してエラーを報告する
 
 ---
 
 ## Step 3 — 残りの画面を順次追加する
 
-同じ `--product` を指定して繰り返す。2回目以降はプロダクトエントリの生成がスキップされ、Spec のみ追記される。
+同じ `--project` を指定して繰り返す。2回目以降はプロジェクトエントリの生成がスキップされ、Specification のみ追記される。
 
 ```
-/extract-spec --target ~/okamu-agent --product okamu-agent --screens "settings"
+/extract-specification --target ~/okamu-agent --project okamu-agent --screens "settings"
 ```
 
 ---
@@ -127,7 +127,7 @@ Step 1 を先に実行していない。`/discover-screens <パス>` を実行�
 
 `vp check` 後にエラーが報告された場合、エラー内容を確認して手動で修正する。よくある原因:
 
-- `productId` に使えない文字（ハイフンは OK、スペース・大文字は NG）
+- `projectId` に使えない文字（ハイフンは OK、スペース・大文字は NG）
 - `content` 文字列内にエスケープされていないバックティックがある
 
 ### 生成された仕様書の内容が薄い
@@ -135,5 +135,5 @@ Step 1 を先に実行していない。`/discover-screens <パス>` を実行�
 画面が小さい（50行以下）か、コンポーネントへの委譲が多い場合は usecase が空になることがある。これは正常。`--dry-run` オプションで書き込み前に確認できる。
 
 ```
-/extract-spec --target ... --product ... --screens "..." --dry-run
+/extract-specification --target ... --project ... --screens "..." --dry-run
 ```

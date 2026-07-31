@@ -1,4 +1,4 @@
-# SpecVault — 設計判断の記録
+# SpecificationVault — 設計判断の記録
 
 ## 技術選定
 
