@@ -23,14 +23,18 @@ export type QueryParam = {
   description?: string;
 };
 
-/** documentType を問わず全ドキュメントが持つフィールド。 */
+/**
+ * documentType を問わず全ドキュメントが持つフィールド。
+ *
+ * `updatedAt` はここに置かない。Specification は必須（一覧を更新日で並べる）だが
+ * TestCase は任意（更新日を持たない実データがある）で、要求水準が型ごとに異なるため。
+ */
 export type DocumentBase = {
   documentId: DocumentId;
   documentType: DocumentType;
   projectId: ProjectId;
   title: string;
   tags: string[];
-  updatedAt: string;
   /** 任意: 対応画面の URL（パス）とクエリパラメータ */
   url?: string;
   queryParams?: QueryParam[];

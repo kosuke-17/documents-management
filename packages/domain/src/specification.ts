@@ -53,6 +53,8 @@ export type SpecificationSource = {
 
 export type Specification = DocumentBase & {
   documentType: "SPECIFICATION";
+  /** 最終更新日（YYYY-MM-DD）。一覧の並び順に使うため必須。 */
+  updatedAt: string;
   category: string;
   status: SpecificationStatus;
   /** Markdown 本文（Gherkin ブロックを含みうる） */
