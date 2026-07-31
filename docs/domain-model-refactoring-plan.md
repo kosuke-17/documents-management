@@ -293,11 +293,12 @@ export type Document = Specification | TestCase; // documentType による判別
 
 ## 6. スコープ外（今回やらないこと）
 
+> ⚠️ **2026-07-31 更新**: 下記のうち「ディレクトリ名のリネーム」「アプリ名・package 名の
+> リネーム」は **第 9 節（Phase 7〜10）でスコープに戻した**。ブランド改称も併せて決定済み。
+
 - **UI への documentId 表示**（バッジ等）— 価値はあるが別デザイン判断が必要
-- **ディレクトリ名 `specs/` `testcases/` のリネーム** — `documents/` 等への統合は
-  `.gitignore` パターンと import.meta.glob に波及するため段階を分ける
-- **アプリ名 `docs-vault` / `test-vault` と package 名のリネーム** — 開発ポート・
-  クロスリンク origin 定数・wiki 記録に広く波及するため別途
+- ~~**ディレクトリ名 `specs/` `testcases/` のリネーム**~~ → Phase 8 で実施（第 9 節）
+- ~~**アプリ名 `docs-vault` / `test-vault` と package 名のリネーム**~~ → Phase 8・9 で実施（第 9 節）
 - **`loader.ts` の共通化** — Phase 1 で型は共有するが、glob パスがアプリ固有なため
   実装統合は後続とする
 - **番号の永続レジストリ** — 現状は「ファイル内の documentId が正」で足りる。
@@ -327,3 +328,301 @@ export type Document = Specification | TestCase; // documentType による判別
 - [ ] `specId` が消え、全クロスリンクが `specificationId` 経由で動作する（`okamu-chat-001` 解消）
 - [ ] `product` 系の語がドメイン語彙として残っていない（`forge` / `lumis` も削除済み）
 - [ ] スキル・スクリプト・ドキュメントが新語彙に追随している
+
+---
+
+# 第 II 部 — 略語の全廃とブランド改称
+
+追記日: 2026-07-31
+動機: 「`spec` / `docs` / `test` という省略をやめ、`specification` / `testcase` に統一したい。
+ブランド名も変えたい」（ユーザー指示）
+
+---
+
+## 9. 追記の決定事項
+
+| 項目         | 現在                                  | 変更後                                               |
+| ------------ | ------------------------------------- | ---------------------------------------------------- |
+| ブランド名   | `SpecVault` / `TestVault`             | **`SpecificationVault`**                             |
+| npm スコープ | `@specvault/*`                        | **`@specificationvault/*`**                          |
+| workspace 名 | `specvault-workspace`                 | **`specificationvault-workspace`**                   |
+| アプリ 1     | `apps/docs-vault`（pkg `specvault`）  | **`apps/specification-vault`**（pkg 同名）           |
+| アプリ 2     | `apps/test-vault`（pkg `test-vault`） | **`apps/testcase-vault`**（pkg 同名）                |
+| データ dir 1 | `apps/docs-vault/specs/`              | **`apps/specification-vault/specifications/`**       |
+| データ dir 2 | `apps/test-vault/testcases/`          | **`apps/testcase-vault/testcases/`**（語はそのまま） |
+| URL 1        | `/spec/:projectId/:fileId`            | **`/specification/:projectKey/:sequence`**           |
+| URL 2        | `/test/...`（basename `/test`）       | **`/testcase/...`**（basename `/testcase`）          |
+| ポート       | 5173 / 5174                           | **据え置き**（開発環境の記憶を壊さない）             |
+
+**ポートを据え置く理由**: `dev-ports.md` の記憶・ブックマーク・クロスリンク origin が
+すべて 5173/5174 前提。命名の一貫性とは無関係な変更なので混ぜない。
+
+### 現在地（第 I 部の進捗）
+
+| Phase                           | 状態      | 根拠                                                       |
+| ------------------------------- | --------- | ---------------------------------------------------------- |
+| 1. `packages/domain` 新設       | ✅ 完了   | `89688a2`                                                  |
+| 2. `product` → `project`        | ✅ 完了   | `ab10742`                                                  |
+| 3. `documentId` の明示付与      | ✅ 完了   | `8b6dd1c`。32 ファイルが `documentId` を持ち loader が検証 |
+| 4. `specId` → `specificationId` | ❌ 未着手 | `schema.ts` / `types.ts` / 15 テストケースに `specId` 残存 |
+| 5. URL 体系の切り替え           | ❌ 未着手 | `id.slice(projectId.length + 1)` が 4 箇所生存             |
+| 6. 周辺追随                     | ❌ 未着手 | スキル 3 件・`check-spec-drift.mjs`・各 md                 |
+
+**未完了 Phase 4〜6 は本追記に統合して再編する**（下記 10 節）。
+
+---
+
+## 10. フェーズの再編 — なぜ順序を組み替えるか
+
+素直に「Phase 4→5→6 を終わらせてから 7 以降」を行うと、**URL とドキュメントを 2 回書き換える**。
+
+- Phase 5 で `/spec/TAMUSITE/1` に変えた直後、Phase 7 で `/specification/TAMUSITE/1` に再変更
+- Phase 6 で全ドキュメントを新語彙に追随させた直後、Phase 9 のブランド改称で再度全書き換え
+
+そこで **URL は最終形に一度で移行**し、**ドキュメント追随は語彙が全確定してから一度だけ**行う。
+
+| 新 Phase | 内容                                                       | 統合元                     |
+| -------- | ---------------------------------------------------------- | -------------------------- |
+| **4**    | `specId` → `specificationId`                               | 旧 Phase 4 のまま          |
+| **5**    | URL を**最終形**へ（`/specification` `/testcase`）         | 旧 Phase 5 + 7 の URL 部分 |
+| **6**    | アプリ層の識別子から略語を排除（`Spec*`→`Specification*`） | 新規                       |
+| **7**    | ディレクトリ・アプリ名のリネーム                           | 新規                       |
+| **8**    | ブランド改称（`@specvault/*` → `@specificationvault/*`）   | 新規                       |
+| **9**    | 周辺追随（スキル・スクリプト・ドキュメント・wiki）         | 旧 Phase 6                 |
+
+各 Phase 終了時に `pnpm typecheck` と両アプリの実機確認を行い、**Phase 単位でコミットを分離**する。
+
+---
+
+## 11. Phase 4 — `specId` → `specificationId`（旧計画どおり）
+
+第 I 部 5 節の Phase 4 をそのまま実施する。要点の再掲と実測の補足のみ:
+
+- `apps/test-vault/src/schema.ts` の `TestCaseFile.specId?: string`
+  → `specificationId?: DocumentId`
+- `apps/test-vault/src/types.ts` の `TestCase.specId?: string` → 同上
+- `apps/test-vault/src/loader.ts` の受け渡しを追随
+- テストケース 15 ファイルの `specId` 値をパス由来 id から **documentId** へ変換
+  （`apps/test-vault/testcases/okamu-agent/chat.ts` の壊れた `okamu-chat-001` をここで解消）
+- `apps/test-vault/src/features/tests/TestCaseDetail.tsx:16-18` のクロスリンクを documentId 参照へ
+
+**注意**: `specificationId` の値は「対応する SPECIFICATION の documentId」である。
+テストケースとその仕様は **同一 project 内で番号が一致しない**（同一番号空間の連番のため）。
+変換は「`specId` のパス由来 id → 対応する `specs/` ファイルの `documentId` を引く」で機械的に行う。
+変換表を生成するワンショットスクリプトを scratchpad に作り、結果を目視確認してから適用する。
+
+**検証**: 全 15 件の双方向リンクを実機で踏む。`AURORA-1` の not-found ケースも確認。
+
+---
+
+## 12. Phase 5 — URL を最終形へ
+
+| アプリ            | 現在                               | 最終形                                          |
+| ----------------- | ---------------------------------- | ----------------------------------------------- |
+| docs-vault (5173) | `/spec/:projectId/:fileId/*`       | `/specification/:projectKey/:sequence/*`        |
+| test-vault (5174) | basename `/test` + `/:project/:id` | basename `/testcase` + `/:projectKey/:sequence` |
+
+- `apps/docs-vault/src/App.tsx:20` の `useMatch` パターンを変更
+- **`id.slice(projectId.length + 1)` 4 箇所を削除**し `parseDocumentId` / `formatDocumentId` に一元化
+  - `apps/docs-vault/src/App.tsx:85`
+  - `apps/docs-vault/src/features/spec/SpecDetail.tsx:19`
+  - `apps/test-vault/src/App.tsx:23`
+  - `apps/test-vault/src/features/tests/TestCaseDetail.tsx:18`
+- `apps/test-vault/src/main.tsx:9` の `basename="/test"` → `"/testcase"`
+- パス由来の旧 `id` フィールド（`types.ts` に「Phase 5 で廃止予定」とコメント済み）を
+  **`Spec` / `TestCase` 型から削除**し、React の `key` も `documentId` に統一する
+- 解決不能な URL は既存方針どおり not-found を明示（別 project へフォールバックしない）
+
+**検証**: deep link・戻る/進む・状態復元・クロスリンクを両アプリで確認。
+
+---
+
+## 13. Phase 6 — アプリ層の識別子から略語を排除
+
+ドメイン層（`packages/domain`）は Phase 1 で既に `Specification` / `TestCase` / `Document` に
+なっている。**略語が残っているのはアプリ層だけ**。
+
+### 6-a. 型のドメイン統合（重複解消を兼ねる）
+
+`apps/docs-vault/src/types.ts` の `Spec` は `@specificationvault/domain` の `Specification` と
+**ほぼ同一定義の重複**（旧 `id` フィールドの有無だけが差分で、それは Phase 5 で消える）。
+`SpecStatus` / `NodeType` / `Usecase` / `CodeRef` / `QueryParam` も同様。
+
+→ **アプリ側 `types.ts` の重複型を削除し、domain から re-export する**。
+これで `Spec` という略語型そのものが消える。`apps/test-vault/src/types.ts` の
+`TestCase` / `QueryParam` / `Project` も同じ扱い。
+
+> 補足: test-vault 固有の `ScenarioRun`（実行タブのライブ状態）は
+> ドメインではなく UI 状態なので **アプリ側に残す**。
+
+### 6-b. 識別子・ファイル名のリネーム
+
+| 現在                                         | 変更後                                                       |
+| -------------------------------------------- | ------------------------------------------------------------ |
+| `src/features/spec/`                         | `src/features/specification/`                                |
+| `SpecList.tsx` / `SpecDetail.tsx`            | `SpecificationList.tsx` / `SpecificationDetail.tsx`          |
+| `src/features/tests/`                        | `src/features/testcase/`                                     |
+| `SpecFile` / `SpecFileNode` …（`schema.ts`） | `SpecificationFile` / `SpecificationFileNode` …              |
+| `SpecStatus` / `SpecSource`                  | domain の `SpecificationStatus` / `SpecificationSource` へ   |
+| 変数 `specs` / `spec` / `initialSpecs`       | `specifications` / `specification` / `initialSpecifications` |
+| `TEST_VAULT_ORIGIN` / `DOCS_VAULT_ORIGIN`    | `TESTCASE_VAULT_ORIGIN` / `SPECIFICATION_VAULT_ORIGIN`       |
+| `DOCS_TOUR_KEY` / `docsTourSteps`            | `SPECIFICATION_TOUR_KEY` / `specificationTourSteps`          |
+| localStorage `docs-vault:*`                  | `specification-vault:*`（test 側は `testcase-vault:*`）      |
+| `scripts/check-spec-drift.mjs`               | `scripts/check-specification-drift.mjs`（Phase 9 で実施可）  |
+
+> ⚠️ **localStorage キーの改名でユーザー設定（選択中プロジェクト・フロー向き）が
+> 1 回だけリセットされる。** 移行コードは書かない（個人ツールであり、失うのは
+> 再選択 1 回分のため）。この判断を Phase 6 のコミットメッセージに明記する。
+
+**検証**: `pnpm typecheck` が通り、両アプリが起動し、`grep -rn "\bSpec\b" apps/*/src` が
+0 件になること。
+
+---
+
+## 14. Phase 7 — ディレクトリ・アプリ名のリネーム
+
+```
+apps/docs-vault/            → apps/specification-vault/
+apps/docs-vault/specs/      → apps/specification-vault/specifications/
+apps/test-vault/            → apps/testcase-vault/
+apps/test-vault/testcases/  → apps/testcase-vault/testcases/   （語はそのまま移動のみ）
+```
+
+### 追随が必要な箇所（実測）
+
+| 箇所                                            | 内容                                                                     |
+| ----------------------------------------------- | ------------------------------------------------------------------------ |
+| **`.gitignore`**                                | `apps/docs-vault/specs/*` / `!.../aurora` / `apps/test-vault/testcases/` |
+| `apps/*/src/loader.ts` の `import.meta.glob`    | `"../specs/*/project.ts"` 等 4 箇所。**静的文字列必須**（変数不可）      |
+| `apps/*/package.json` の `name`                 | `specvault` → `specification-vault`、`test-vault` → `testcase-vault`     |
+| root `package.json` の `--filter` 8 箇所        | `--filter specvault` → `--filter specification-vault` 等                 |
+| `apps/*/tsconfig.json` の `references` 相対パス | 深さは変わらないため `../../packages/*` のまま（要確認のみ）             |
+| `pnpm-workspace.yaml`                           | `apps/*` のままで追随不要                                                |
+| `apps/*/index.html` の `<title>`                | Phase 8 のブランド名に合わせて設定                                       |
+
+### 🔴 最重要リスク — `.gitignore` の追随漏れ
+
+`apps/docs-vault/specs/*`（`aurora` 除く）と `apps/test-vault/testcases/` は
+**git 管理外の個人仕様書 30 ファイル**。ディレクトリを移動した瞬間、
+`.gitignore` のパスが実体を指さなくなり、**30 ファイルが untracked として
+突然コミット候補に現れる**（＝非公開のはずの内容を誤って push しうる）。
+
+**手順を固定する**:
+
+1. 移動 **前** に `apps/specification-vault/specifications/*` などの新パターンを
+   `.gitignore` へ **追記**（旧パターンは残したまま）
+2. `git status --porcelain` が clean であることを確認
+3. ディレクトリを移動（**untracked ファイルは `git mv` できないため `mv` を使う**。
+   追跡済みの `specs/aurora/` のみ `git mv`）
+4. `git status --porcelain` を再確認し、**個人仕様書が 1 件も現れないこと**を検証
+5. 旧パターンを `.gitignore` から削除
+
+移動前に `apps/*/specs` `apps/*/testcases` を scratchpad へ丸ごとコピーしてバックアップする
+（第 I 部 7 節と同じ方針。`.backup/` は既に `.gitignore` 済み）。
+
+**検証**: `git status` に個人ファイルが出ない・`pnpm install` 後に両アプリが起動する。
+
+---
+
+## 15. Phase 8 — ブランド改称
+
+```
+@specvault/domain         → @specificationvault/domain
+@specvault/design-system  → @specificationvault/design-system
+@specvault/onboarding     → @specificationvault/onboarding
+specvault-workspace       → specificationvault-workspace
+SpecVault / TestVault     → SpecificationVault
+```
+
+### 追随箇所
+
+| 箇所                                | 内容                                                               |
+| ----------------------------------- | ------------------------------------------------------------------ |
+| `packages/*/package.json` の `name` | 3 件                                                               |
+| `apps/*/package.json` の依存宣言    | `"@specvault/design-system": "workspace:*"` × 6                    |
+| 全 `import` 文                      | 79 箇所（`packages/domain` 内の相対 import は影響なし）            |
+| `apps/*/src/styles.css`             | `@import "@specvault/design-system/theme.css";`                    |
+| `apps/*/tailwind.config.ts`         | `import preset from "@specvault/design-system/preset";`            |
+| `apps/*/src/constants.ts`           | `@specvault/design-system/semantic`                                |
+| `apps/*/index.html` の `<title>`    | `SpecVault` / `TestVault` → `SpecificationVault`（アプリ名で区別） |
+| `packages/*/README`・JSDoc          | `@specvault/domain — …` のヘッダーコメント等                       |
+
+**手順**: package 名を変更したら **`pnpm install` を必ず実行**して workspace リンクを
+張り直す（改名は `node_modules/.pnpm` のシンボリックリンクを無効化するため、
+これを忘れると解決不能な import エラーになる）。
+
+**検証**: `pnpm install && pnpm typecheck && pnpm build` が通り、両アプリが起動して
+デザイントークンが正しく当たっていること（CSS import の追随漏れは**画面が素の HTML に
+なる**ので目視で即わかる）。
+
+---
+
+## 16. Phase 9 — 周辺追随
+
+語彙がすべて確定してから **一度だけ** 実施する。
+
+| 対象                                                                | 内容                                                     |
+| ------------------------------------------------------------------- | -------------------------------------------------------- |
+| `.claude/skills/extract-spec/`                                      | → `extract-specification/`。引数・生成ロジック・SKILL.md |
+| `.claude/skills/extract-testcases/`                                 | 出力先パス・語彙                                         |
+| `.claude/skills/verify-spec/`                                       | → `verify-specification/`                                |
+| `.claude/skills/HOWTO-spec-extraction.md`                           | → `HOWTO-specification-extraction.md`。パス記述          |
+| `.claude/skills/discover-screens/`                                  | 出力先パスの記述                                         |
+| `.claude/agents/senior-pdm-spec-designer.md`                        | → `senior-pdm-specification-designer.md`                 |
+| `.claude/agents/specvault-design-partner.md`                        | → `specificationvault-design-partner.md`                 |
+| `scripts/check-spec-drift.mjs`                                      | → `check-specification-drift.mjs`。パス・語彙            |
+| `scripts/assign-document-ids.mjs`                                   | glob パス（`specs/` → `specifications/`）                |
+| `CLAUDE.md`                                                         | 全面改訂（後述）                                         |
+| `AGENTS.md` / `README.md`                                           | ブランド名・パス                                         |
+| `apps/*/DESIGN.md` / `UX-DESIGN.md` / `docs/*`                      | ブランド名・パス・語彙                                   |
+| `docs/design-system-migration.md` / `code-spec-integration-plan.md` | 同上                                                     |
+| **projects-wiki**                                                   | `index.md` / `decisions.md` に本決定を記録               |
+
+### `CLAUDE.md` の扱い
+
+現在の `CLAUDE.md` は **Artifact 版（単一 `spec-manager.jsx`・`PRODUCTS[id].tokens`）前提の
+記述が大量に残っており**、自ら「本文は古い」と警告している状態。ブランド改称のついでに
+機械置換するのは無意味なので、**Phase 9 で全面的に書き直す**。
+
+- 削除: 「起動手順（zip を受け取ったとき）」「分割生成ルール」「1 ファイル完結を維持する」
+  「スタイルはすべてインライン」「外部ライブラリを追加しない」（lucide-react を既に使用）
+- 維持・更新: デザインシステム SSoT、ドメイン語彙（第 I 部の成果）、localStorage 方針、
+  やってはいけないこと、未実装・将来検討事項
+
+### `.claude/agent-memory/`
+
+`.gitignore` 済み（`decisions.md` 2026-07-03）だが、`project-specvault-arch.md` など
+**旧ブランド名のファイルがローカルに残る**。git 管理外なので追随は任意。
+内容が古くなる方が問題なので、**リネームせず削除**してエージェントに再蓄積させる。
+
+---
+
+## 17. 追記分のリスクと対策
+
+| リスク                                                                                  | 対策                                                                                       |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| 🔴 **ディレクトリ移動で `.gitignore` が外れ、非公開の個人仕様書 30 件が追跡候補になる** | 14 節の 5 手順を厳守。移動前に新パターンを追記し、移動後に `git status --porcelain` を検証 |
+| untracked ファイルは `git mv` できず、git で巻き戻せない                                | 移動前に `.backup/` へ丸ごとコピー（`.gitignore` 済み）                                    |
+| package 改名後に pnpm リンクが切れ、import が全滅する                                   | Phase 8 で `pnpm install` を必ず実行。`pnpm build` まで通して確認                          |
+| `import.meta.glob` はビルド時静的解析のため、パス誤りが**実行時の空配列**になる         | `assertUniqueDocumentIds` が空配列を素通りしないか確認。ロード件数 32 を明示的に検証       |
+| CSS / tailwind preset の import 追随漏れ                                                | 画面が素の HTML になるため目視で即判明。両アプリを必ず起動確認                             |
+| localStorage キー改名でユーザー設定がリセットされる                                     | **許容**（再選択 1 回分）。移行コードは書かない。コミットメッセージに明記                  |
+| ブックマーク済み URL が全て変わる                                                       | 個人利用ツールのため許容（第 I 部と同方針）                                                |
+| 1,000 箇所超の一括置換による取りこぼし                                                  | Phase を「純粋リネーム」単位で分離し、各 Phase で `pnpm typecheck` を通す                  |
+| 単純な文字列置換が**関係ない語まで壊す**（`spec` は `respect` 等に含まれる）            | 単語境界付き（`\bspec\b`）で置換し、置換前に必ず件数を目視。`.md` の散文も個別確認         |
+
+---
+
+## 18. 追記分の完了条件
+
+- [ ] `grep -rn "@specvault" apps packages scripts docs .claude *.json *.md` が 0 件
+- [ ] `grep -rniE "\b(spec|docs|test)-vault\b" .` が 0 件（新名のみ残る）
+- [ ] `grep -rn "\bSpec\b\|\bspecs\b" apps/*/src` が 0 件（`Specification` に統一済み）
+- [ ] `specId` が 0 件、`specificationId` 経由で全クロスリンクが動作する
+- [ ] `id.slice(` による長さベース抽出が 0 件
+- [ ] URL が `/specification/TAMUSITE/1` / `/testcase/TAMUSITE/16` で動作する
+- [ ] `git status --porcelain` に個人仕様書 30 件が現れない
+- [ ] `pnpm install && pnpm typecheck && pnpm build && pnpm test` が通る
+- [ ] 両アプリが 5173 / 5174 で起動し、デザイン・オンボーディング・クロスリンクが動く
+- [ ] `CLAUDE.md` から Artifact 版前提の記述が消えている
+- [ ] projects-wiki の `decisions.md` に本決定が記録されている
