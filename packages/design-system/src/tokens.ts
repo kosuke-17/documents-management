@@ -6,7 +6,7 @@
  * いまはこの 1 ファイルだけが実値を持ち、`theme.css` の `:root` と
  * Tailwind preset がここを基準に組み立てられる。
  *
- * canonical な見た目は test-vault のライトグラス調。
+ * canonical な見た目は testcase-vault のライトグラス調。
  */
 
 export type DesignTokens = {

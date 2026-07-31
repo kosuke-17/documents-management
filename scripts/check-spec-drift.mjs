@@ -21,7 +21,7 @@ import { execFileSync } from "node:child_process";
 import { homedir } from "node:os";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const specsDir = join(root, "apps/docs-vault/specs");
+const specsDir = join(root, "apps/specification-vault/specifications");
 
 function expandHome(p) {
   return p.startsWith("~") ? join(homedir(), p.slice(1)) : p;

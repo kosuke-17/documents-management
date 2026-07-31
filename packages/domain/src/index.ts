@@ -1,5 +1,5 @@
 /**
- * @specvault/domain — docs-vault / test-vault が共有するドメインモデルの SSoT。
+ * @specvault/domain — specification-vault / testcase-vault が共有するドメインモデルの SSoT。
  *
  * このパッケージが唯一の正となる語彙:
  * - Project      … ドキュメントをまとめる最上位のグルーピング

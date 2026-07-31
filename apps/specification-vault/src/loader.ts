@@ -2,15 +2,21 @@ import { assertUniqueDocumentIds } from "@specvault/domain";
 import type { ProjectFile, SpecificationFile } from "./schema";
 import type { Project, ProjectId, Specification } from "./types";
 
-// specs/**/project.ts を全て eager import
-const projectModules = import.meta.glob<{ default: ProjectFile }>("../specs/*/project.ts", {
-  eager: true,
-});
+// specifications/**/project.ts を全て eager import
+const projectModules = import.meta.glob<{ default: ProjectFile }>(
+  "../specifications/*/project.ts",
+  {
+    eager: true,
+  },
+);
 
-// specs/**/*.ts のうち project.ts を除いた仕様書ファイルを全て eager import
-const specificationModules = import.meta.glob<{ default: SpecificationFile }>("../specs/*/*.ts", {
-  eager: true,
-});
+// specifications/**/*.ts のうち project.ts を除いた仕様書ファイルを全て eager import
+const specificationModules = import.meta.glob<{ default: SpecificationFile }>(
+  "../specifications/*/*.ts",
+  {
+    eager: true,
+  },
+);
 
 // ProjectFile と Project は構造が同一なのでそのまま使用できる
 export const projects: Record<string, Project> = Object.fromEntries(
@@ -23,12 +29,12 @@ export const projects: Record<string, Project> = Object.fromEntries(
 export const specifications: Specification[] = Object.entries(specificationModules)
   .filter(([path]) => !path.endsWith("/project.ts"))
   .map(([path, mod]) => {
-    // projectId はディレクトリ名。例: ../specs/aurora/auth-flow.ts → "aurora"
-    const projectId = path.replace("../specs/", "").split("/")[0] as ProjectId;
+    // projectId はディレクトリ名。例: ../specifications/aurora/auth-flow.ts → "aurora"
+    const projectId = path.replace("../specifications/", "").split("/")[0] as ProjectId;
     const s = mod.default;
     return {
       // documentId はファイルが明示的に持つ正準キー。documentType は
-      // specs/ 配下にあることで決まるためここで補う。
+      // specifications/ 配下にあることで決まるためここで補う。
       documentId: s.documentId,
       documentType: "SPECIFICATION" as const,
       projectId,

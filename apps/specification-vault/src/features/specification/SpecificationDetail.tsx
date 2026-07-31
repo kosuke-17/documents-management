@@ -10,16 +10,16 @@ import { ScreenInfo } from "./ScreenInfo";
 
 const MONO = "'JetBrains Mono',monospace";
 
-// 対応する test-vault（テスト）アプリのオリジン。dev/preview とも固定ポート。
+// 対応する testcase-vault（テスト）アプリのオリジン。dev/preview とも固定ポート。
 const TESTCASE_VAULT_ORIGIN = "http://127.0.0.1:5174";
 
 // 対応するテストケースへのリンク。
 //
 // Specification と TestCase は project 内の同一番号空間を共有するため、
 // 番号が一致しない（例 TAMUSITE-1 の仕様に対しテストは TAMUSITE-15）。
-// docs-vault は test-vault のデータを持たないので相手の documentId を知り得ない。
+// specification-vault は testcase-vault のデータを持たないので相手の documentId を知り得ない。
 // そこで「この仕様に対応するテスト」という**問い合わせ**を URL で表現し、
-// 解決は specificationId を持つ test-vault 側に委ねる。
+// 解決は specificationId を持つ testcase-vault 側に委ねる。
 const testcaseVaultUrl = (specification: Specification) =>
   `${TESTCASE_VAULT_ORIGIN}/testcase/by-specification/${specification.documentId}`;
 

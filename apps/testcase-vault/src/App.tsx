@@ -41,11 +41,11 @@ const keyOfProjectId = (pid: string) =>
   projectKeyOf(projects.find((p) => p.id === pid) ?? { id: pid });
 
 // projectKey から projectId を引く。未知のキーは小文字化して最善努力で返す
-// （test-vault に無いプロジェクトへの直リンクでも、要求された対象を提示するため）。
+// （testcase-vault に無いプロジェクトへの直リンクでも、要求された対象を提示するため）。
 const projectIdOfKey = (key: string) =>
   projects.find((p) => projectKeyOf(p) === key)?.id ?? key.toLowerCase();
 
-// docs-vault からの「この仕様に対応するテストを開く」問い合わせ用セグメント。
+// specification-vault からの「この仕様に対応するテストを開く」問い合わせ用セグメント。
 // projectKey は必ず大文字なので、小文字のこの語と衝突しない。
 const BY_SPECIFICATION = "by-specification";
 
@@ -150,9 +150,9 @@ export function App() {
       : null;
   const selectedDocumentId = current?.documentId ?? null;
 
-  // URL がプロジェクトを指す場合は（test-vault に存在しなくても）それを採用する。
+  // URL がプロジェクトを指す場合は（testcase-vault に存在しなくても）それを採用する。
   // 存在しない projectId へ無関係な既定プロジェクトでフォールバックすると、
-  // 別アプリ（docs-vault）からの直リンクが誤ったプロジェクトを表示してしまう。
+  // 別アプリ（specification-vault）からの直リンクが誤ったプロジェクトを表示してしまう。
   const requestedProjectKey =
     bySpecificationId !== null
       ? (parseDocumentId(bySpecificationId)?.projectKey ?? null)
@@ -165,7 +165,7 @@ export function App() {
     defaultProjectId;
 
   // 特定のテストケースを指すディープリンクなのに解決できなかった場合。
-  // （対応 testcase 未作成 / プロジェクト自体が test-vault に無い等）
+  // （対応 testcase 未作成 / プロジェクト自体が testcase-vault に無い等）
   const notFound = Boolean((bySpecificationId ?? routeDocumentId) && !current);
   const activeTab: Tab = urlTab === "history" ? "history" : "gherkin";
   const mobileScreen: "list" | "detail" = selectedDocumentId || notFound ? "detail" : "list";
@@ -362,7 +362,7 @@ export function App() {
 
   const newCase = () => {
     // 暫定の documentId。project 内の連番は SPECIFICATION と共有する番号空間だが、
-    // test-vault からは docs-vault 側の採番済み番号が見えないため確定値にできない。
+    // testcase-vault からは specification-vault 側の採番済み番号が見えないため確定値にできない。
     // ファイルとして保存する際に `node scripts/assign-document-ids.mjs` が正式な
     // 番号を割り当てる。
     const projectKey = projectKeyOf(projects.find((p) => p.id === projectId) ?? { id: projectId });

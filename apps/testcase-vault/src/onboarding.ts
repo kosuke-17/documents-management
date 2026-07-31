@@ -1,6 +1,6 @@
 import type { TourStep } from "@specvault/onboarding";
 
-/** test-vault のオンボーディングツアー定義。内容を変えたら storageKey の版を上げる。 */
+/** testcase-vault のオンボーディングツアー定義。内容を変えたら storageKey の版を上げる。 */
 export const TESTCASE_TOUR_KEY = "testcase-vault:onboarding:v1";
 
 export const testcaseTourSteps: TourStep[] = [

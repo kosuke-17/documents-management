@@ -1,5 +1,5 @@
 /**
- * specs/ ディレクトリ配下のファイルが準拠すべき型定義。
+ * specifications/ ディレクトリ配下のファイルが準拠すべき型定義。
  *
  * YAML で表現した場合の対応イメージ:
  *
@@ -92,7 +92,7 @@ export type SpecificationFile = {
   /**
    * `<PROJECT_KEY>-<連番>` 形式の一意識別子（例 "TAMUSITE-1"）。
    * 新規作成時は `node scripts/assign-document-ids.mjs --next <projectId>` で
-   * 次の空き番号を取得する。documentType は specs/ 配下にあることで
+   * 次の空き番号を取得する。documentType は specifications/ 配下にあることで
    * SPECIFICATION と決まるため、ファイル側には書かない。
    */
   documentId: DocumentId;

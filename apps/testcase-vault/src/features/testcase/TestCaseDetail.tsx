@@ -8,10 +8,10 @@ import { ScreenInfo } from "./ScreenInfo";
 
 export type Tab = "gherkin" | "history";
 
-// 対応する docs-vault（仕様）アプリのオリジン。dev/preview とも固定ポート。
+// 対応する specification-vault（仕様）アプリのオリジン。dev/preview とも固定ポート。
 const SPECIFICATION_VAULT_ORIGIN = "http://127.0.0.1:5173";
 
-// 対応する仕様（Specification）の documentId から docs-vault の URL を組み立てる。
+// 対応する仕様（Specification）の documentId から specification-vault の URL を組み立てる。
 // 最後のハイフンで分割するため、projectKey がハイフンを含んでも安全。
 // 形式が不正なら null を返し、リンク自体を出さない。
 const specificationPath = (specificationId: string) => {

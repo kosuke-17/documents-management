@@ -2,8 +2,8 @@
  * Document — このリポジトリが扱うドキュメントのコア抽象。
  *
  * 具体は documentType で判別する:
- * - SPECIFICATION … 仕様書（docs-vault が表示する）
- * - TESTCASE      … テストケース（test-vault が表示する）
+ * - SPECIFICATION … 仕様書（specification-vault が表示する）
+ * - TESTCASE      … テストケース（testcase-vault が表示する）
  *
  * 「spec」「test」「docs」はアプリの名前であってドメインの名前ではないため、
  * ドメイン語彙としては Document / Specification / TestCase を使う。

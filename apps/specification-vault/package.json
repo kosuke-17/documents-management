@@ -1,12 +1,12 @@
 {
-  "name": "test-vault",
+  "name": "specification-vault",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vp dev --host 127.0.0.1 --port 5174 --strictPort",
+    "dev": "vp dev --host 127.0.0.1 --port 5173 --strictPort",
     "build": "tsc -b && vp build",
-    "preview": "vp preview --host 127.0.0.1 --port 5174 --strictPort",
+    "preview": "vp preview --host 127.0.0.1 --port 5173 --strictPort",
     "typecheck": "tsc -b"
   },
   "dependencies": {

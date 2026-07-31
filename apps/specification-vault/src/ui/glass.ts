@@ -1,15 +1,15 @@
 import type { CSSProperties } from "react";
 
 /**
- * test-vault のライトグラス調シェルをピクセル一致で移植するための
- * インラインスタイル定義（SSoT は test-vault の各コンポーネント）。
+ * testcase-vault のライトグラス調シェルをピクセル一致で移植するための
+ * インラインスタイル定義（SSoT は testcase-vault の各コンポーネント）。
  *
  * デザイントークン（色・角丸）は本来 @specvault/design-system が正だが、
- * ここでは「見た目を test-vault に完全一致させる」という要件のため、
- * test-vault と同じ生の rgba/hex をそのまま採用している。
+ * ここでは「見た目を testcase-vault に完全一致させる」という要件のため、
+ * testcase-vault と同じ生の rgba/hex をそのまま採用している。
  */
 
-// test-vault が多用する確定色（inkColor 系）
+// testcase-vault が多用する確定色（inkColor 系）
 export const c = {
   ink: "#1A1A22",
   dim: "#71717A",
@@ -19,7 +19,7 @@ export const c = {
   tagText: "#52525E",
 } as const;
 
-// 詳細パネル（test-vault App.tsx panelStyle）
+// 詳細パネル（testcase-vault App.tsx panelStyle）
 export const panelStyle: CSSProperties = {
   flex: 1,
   display: "flex",
@@ -35,7 +35,7 @@ export const panelStyle: CSSProperties = {
   boxShadow: "0 8px 24px rgba(20,20,35,0.10), inset 0 1px 0 rgba(255,255,255,0.8)",
 };
 
-// リストパネル（test-vault TestCaseList 外枠）
+// リストパネル（testcase-vault TestCaseList 外枠）
 export const listPanelStyle = (isMobile: boolean): CSSProperties => ({
   width: isMobile ? "100%" : 220,
   flex: isMobile ? "1 1 auto" : "0 0 220px",
@@ -52,7 +52,7 @@ export const listPanelStyle = (isMobile: boolean): CSSProperties => ({
   minHeight: 0,
 });
 
-// 検索ボックス／セレクト（test-vault TestCaseList inputStyle）
+// 検索ボックス／セレクト（testcase-vault TestCaseList inputStyle）
 export const inputStyle: CSSProperties = {
   width: "100%",
   background: "rgba(255,255,255,0.7)",
@@ -65,7 +65,7 @@ export const inputStyle: CSSProperties = {
   boxShadow: "0 1px 2px rgba(20,20,35,0.04)",
 };
 
-// 詳細パネルのタブ（test-vault TestCaseDetail tabStyle）
+// 詳細パネルのタブ（testcase-vault TestCaseDetail tabStyle）
 export const tabStyle = (active: boolean): CSSProperties => ({
   background: "transparent",
   border: "none",
@@ -78,7 +78,7 @@ export const tabStyle = (active: boolean): CSSProperties => ({
   transition: "color 0.12s",
 });
 
-// 外側コンテナ（test-vault App.tsx）
+// 外側コンテナ（testcase-vault App.tsx）
 export const shellStyle = (isMobile: boolean): CSSProperties =>
   isMobile
     ? { display: "flex", padding: 12, height: "100vh", width: "100vw", overflow: "hidden" }

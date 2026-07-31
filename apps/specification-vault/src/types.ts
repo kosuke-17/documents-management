@@ -5,7 +5,7 @@
  * `Specification` とほぼ同一の重複だった。定義は domain に一本化し、
  * ここは import 経路を短く保つための再エクスポートに徹する。
  *
- * ProjectId は specs/ 配下のディレクトリ名がそのまま id になるため、
+ * ProjectId は specifications/ 配下のディレクトリ名がそのまま id になるため、
  * リテラルの union ではなく string で受ける。
  */
 

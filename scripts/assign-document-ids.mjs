@@ -2,7 +2,7 @@
 /**
  * documentId 採番スクリプト。
  *
- * 各ドキュメントファイル（specs/ の Specification、testcases/ の TestCase）に
+ * 各ドキュメントファイル（specifications/ の Specification、testcases/ の TestCase）に
  * `<PROJECT_KEY>-<連番>` 形式の `documentId` を付与する。
  * 採番規則は @specvault/domain が唯一の正で、このスクリプトはその実装を再利用する。
  *
@@ -10,7 +10,7 @@
  * - 割り当て順は project ごとに「SPECIFICATION（パス昇順）→ TESTCASE（パス昇順）」。
  * - 既に documentId を持つファイルは再採番しない（冪等）。その番号は使用済みとして予約する。
  *
- * ⚠️ specs/ と testcases/ の大半は .gitignore 済みで git の巻き戻しが効かないため、
+ * ⚠️ specifications/ と testcases/ の大半は .gitignore 済みで git の巻き戻しが効かないため、
  *    --write 時は書き込み前にバックアップを取る。
  *
  * 使い方:
@@ -35,8 +35,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 /** ドキュメント種別ごとの格納場所。割り当て順もこの配列の順に従う。 */
 const SOURCES = [
-  { documentType: "SPECIFICATION", dir: join(root, "apps/docs-vault/specs") },
-  { documentType: "TESTCASE", dir: join(root, "apps/test-vault/testcases") },
+  { documentType: "SPECIFICATION", dir: join(root, "apps/specification-vault/specifications") },
+  { documentType: "TESTCASE", dir: join(root, "apps/testcase-vault/testcases") },
 ];
 
 const write = process.argv.includes("--write");
@@ -138,8 +138,10 @@ if (verify) {
 if (write) {
   const stamp = execFileSync("date", ["+%Y%m%d-%H%M%S"], { encoding: "utf8" }).trim();
   const backupDir = join(root, ".backup", `document-ids-${stamp}`);
-  cpSync(join(root, "apps/docs-vault/specs"), join(backupDir, "specs"), { recursive: true });
-  cpSync(join(root, "apps/test-vault/testcases"), join(backupDir, "testcases"), {
+  cpSync(join(root, "apps/specification-vault/specifications"), join(backupDir, "specs"), {
+    recursive: true,
+  });
+  cpSync(join(root, "apps/testcase-vault/testcases"), join(backupDir, "testcases"), {
     recursive: true,
   });
   console.log(`バックアップ: ${backupDir}\n`);
