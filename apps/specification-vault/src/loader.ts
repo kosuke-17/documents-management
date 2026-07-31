@@ -1,4 +1,4 @@
-import { assertUniqueDocumentIds } from "@specvault/domain";
+import { assertUniqueDocumentIds } from "@specificationvault/domain";
 import type { ProjectFile, SpecificationFile } from "./schema";
 import type { Project, ProjectId, Specification } from "./types";
 

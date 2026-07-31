@@ -1,1 +1,1 @@
-export { cx } from "@specvault/design-system";
+export { cx } from "@specificationvault/design-system";

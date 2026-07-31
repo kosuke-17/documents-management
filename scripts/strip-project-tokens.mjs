@@ -3,7 +3,7 @@
  * 移行補助スクリプト：ローカルの specifications/<project>/project.ts から
  * 旧 `tokens: { ... }` フィールドを取り除く。
  *
- * デザイントークンは root の @specvault/design-system が唯一の正に
+ * デザイントークンは root の @specificationvault/design-system が唯一の正に
  * なったため、各 project.ts は id / name / description / icon のみを持つ。
  * `tokens` が残っていると ProjectFile 型の余剰プロパティエラーになる。
  *

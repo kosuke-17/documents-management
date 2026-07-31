@@ -1,7 +1,7 @@
 import { Tag } from "lucide-react";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { OnboardingSettings } from "@specvault/onboarding";
+import { OnboardingSettings } from "@specificationvault/onboarding";
 import { statuses } from "../../constants";
 import type { Project, ProjectId, Specification } from "../../types";
 import { c, inputStyle, listPanelStyle } from "../../ui/glass";
@@ -142,7 +142,9 @@ export function SpecificationList({
         >
           S
         </div>
-        <div style={{ fontSize: 16, fontWeight: 700, letterSpacing: "-0.01em" }}>SpecVault</div>
+        <div style={{ fontSize: 16, fontWeight: 700, letterSpacing: "-0.01em" }}>
+          Specifications
+        </div>
       </div>
 
       <div style={{ padding: "0 12px 8px" }}>

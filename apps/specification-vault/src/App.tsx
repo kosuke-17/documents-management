@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMatch, useNavigate } from "react-router-dom";
-import { parseDocumentId } from "@specvault/domain";
-import { OnboardingProvider } from "@specvault/onboarding";
+import { parseDocumentId } from "@specificationvault/domain";
+import { OnboardingProvider } from "@specificationvault/onboarding";
 import { projects, specifications as initialSpecifications } from "./loader";
 import { useIsMobile } from "./hooks/useIsMobile";
 import { usePersistedState } from "./hooks/usePersistedState";

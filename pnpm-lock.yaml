@@ -24,13 +24,13 @@ importers:
 
   apps/specification-vault:
     dependencies:
-      '@specvault/design-system':
+      '@specificationvault/design-system':
         specifier: workspace:*
         version: link:../../packages/design-system
-      '@specvault/domain':
+      '@specificationvault/domain':
         specifier: workspace:*
         version: link:../../packages/domain
-      '@specvault/onboarding':
+      '@specificationvault/onboarding':
         specifier: workspace:*
         version: link:../../packages/onboarding
       '@vitejs/plugin-react':
@@ -76,13 +76,13 @@ importers:
 
   apps/testcase-vault:
     dependencies:
-      '@specvault/design-system':
+      '@specificationvault/design-system':
         specifier: workspace:*
         version: link:../../packages/design-system
-      '@specvault/domain':
+      '@specificationvault/domain':
         specifier: workspace:*
         version: link:../../packages/domain
-      '@specvault/onboarding':
+      '@specificationvault/onboarding':
         specifier: workspace:*
         version: link:../../packages/onboarding
       '@vitejs/plugin-react':

@@ -4,12 +4,12 @@ import {
   runStatusColor as runStatusColorMap,
   scenarioStatusColor as scenarioStatusColorMap,
   stepStatusColor,
-} from "@specvault/design-system/semantic";
+} from "@specificationvault/design-system/semantic";
 import type { RunStatus, ScenarioStatus, StepResult, StepStatus } from "./types";
 
 /**
  * デザイントークン・意味の固定色は root の共有デザインシステム
- * (@specvault/design-system) を唯一の正とする。ここでは testcase-vault の
+ * (@specificationvault/design-system) を唯一の正とする。ここでは testcase-vault の
  * 型に合わせた薄いラッパーとして公開し、コンポーネントの import は変えない。
  */
 export const colors = inkColor;

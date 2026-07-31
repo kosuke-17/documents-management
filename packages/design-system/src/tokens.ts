@@ -1,5 +1,5 @@
 /**
- * SpecVault デザインシステムの **唯一の正（Single Source of Truth）**。
+ * SpecificationVault デザインシステムの **唯一の正（Single Source of Truth）**。
  *
  * かつてはプロダクトごとに `tokens` を持ち `themeStyle()` で CSS 変数へ
  * 注入していたが、その「プロダクト別テーマ」機構は廃止した。

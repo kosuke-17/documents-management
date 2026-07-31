@@ -1,6 +1,6 @@
 import type { CSSProperties, KeyboardEvent, RefObject, UIEvent } from "react";
 import { ArrowLeft, FileText } from "lucide-react";
-import { parseDocumentId } from "@specvault/domain";
+import { parseDocumentId } from "@specificationvault/domain";
 import type { ScenarioRun, TestCase, TestRun } from "../../types";
 import { GherkinEditor } from "./GherkinEditor";
 import { TestRunHistory } from "./TestRunHistory";

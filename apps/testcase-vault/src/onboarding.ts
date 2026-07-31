@@ -1,11 +1,11 @@
-import type { TourStep } from "@specvault/onboarding";
+import type { TourStep } from "@specificationvault/onboarding";
 
 /** testcase-vault のオンボーディングツアー定義。内容を変えたら storageKey の版を上げる。 */
 export const TESTCASE_TOUR_KEY = "testcase-vault:onboarding:v1";
 
 export const testcaseTourSteps: TourStep[] = [
   {
-    title: "TestVault へようこそ 👋",
+    title: "Testcases へようこそ 👋",
     body: "仕様から起こしたテストケースを管理・実行するツールです。主な使い方を 1 分でご案内します。",
   },
   {

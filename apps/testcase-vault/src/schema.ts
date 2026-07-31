@@ -17,7 +17,7 @@
  * runs: []                       # 省略可。初期実行履歴
  */
 
-import type { DocumentId } from "@specvault/domain";
+import type { DocumentId } from "@specificationvault/domain";
 import type { QueryParam, RunStatus, StepResult } from "./types";
 
 export type TestRunFile = {

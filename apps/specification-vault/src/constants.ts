@@ -1,4 +1,4 @@
-import { specificationStatusColor } from "@specvault/design-system/semantic";
+import { specificationStatusColor } from "@specificationvault/design-system/semantic";
 import type { FlowNodeType, SpecificationStatus } from "./types";
 
 export const nodeTypes: Record<FlowNodeType, { label: string }> = {

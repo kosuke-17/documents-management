@@ -4,7 +4,7 @@
  *
  * 各ドキュメントファイル（specifications/ の Specification、testcases/ の TestCase）に
  * `<PROJECT_KEY>-<連番>` 形式の `documentId` を付与する。
- * 採番規則は @specvault/domain が唯一の正で、このスクリプトはその実装を再利用する。
+ * 採番規則は @specificationvault/domain が唯一の正で、このスクリプトはその実装を再利用する。
  *
  * - 採番スコープは project 単位。SPECIFICATION と TESTCASE は同一番号空間を共有する。
  * - 割り当て順は project ごとに「SPECIFICATION（パス昇順）→ TESTCASE（パス昇順）」。

@@ -1,8 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, UIEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { formatDocumentId, nextSequence, parseDocumentId, projectKeyOf } from "@specvault/domain";
-import { OnboardingProvider } from "@specvault/onboarding";
+import {
+  formatDocumentId,
+  nextSequence,
+  parseDocumentId,
+  projectKeyOf,
+} from "@specificationvault/domain";
+import { OnboardingProvider } from "@specificationvault/onboarding";
 import { projects, testcases as initialTestcases } from "./loader";
 import { TESTCASE_TOUR_KEY, testcaseTourSteps } from "./onboarding";
 import { getScenarios } from "./features/testcase/gherkinParser";

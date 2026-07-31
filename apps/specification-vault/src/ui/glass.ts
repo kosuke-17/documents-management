@@ -4,7 +4,7 @@ import type { CSSProperties } from "react";
  * testcase-vault のライトグラス調シェルをピクセル一致で移植するための
  * インラインスタイル定義（SSoT は testcase-vault の各コンポーネント）。
  *
- * デザイントークン（色・角丸）は本来 @specvault/design-system が正だが、
+ * デザイントークン（色・角丸）は本来 @specificationvault/design-system が正だが、
  * ここでは「見た目を testcase-vault に完全一致させる」という要件のため、
  * testcase-vault と同じ生の rgba/hex をそのまま採用している。
  */

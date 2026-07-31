@@ -1,5 +1,5 @@
 /**
- * ドメイン型は `@specvault/domain` が唯一の正。
+ * ドメイン型は `@specificationvault/domain` が唯一の正。
  *
  * 以前はこのファイルが `Specification` 等をアプリ独自に定義していたが、domain の
  * `Specification` とほぼ同一の重複だった。定義は domain に一本化し、
@@ -23,4 +23,4 @@ export type {
   SpecificationSource,
   SpecificationStatus,
   Usecase,
-} from "@specvault/domain";
+} from "@specificationvault/domain";

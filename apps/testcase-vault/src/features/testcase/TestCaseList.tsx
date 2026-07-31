@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { Tag } from "lucide-react";
-import { OnboardingSettings } from "@specvault/onboarding";
+import { OnboardingSettings } from "@specificationvault/onboarding";
 import { scenarioStatusColor } from "../../constants";
 import type { Project, TestCase } from "../../types";
 import { getScenarios } from "./gherkinParser";
@@ -169,7 +169,7 @@ export function TestCaseList({
         >
           V
         </div>
-        <div style={{ fontSize: 16, fontWeight: 700, letterSpacing: "-0.01em" }}>TestVault</div>
+        <div style={{ fontSize: 16, fontWeight: 700, letterSpacing: "-0.01em" }}>Testcases</div>
       </div>
 
       <div style={{ padding: "0 12px 8px" }}>

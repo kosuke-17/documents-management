@@ -8,7 +8,7 @@
  * name: Aurora
  * description: ミニマルなBtoCアプリ
  * icon: "✦"
- * # デザイントークンは持たない（root の @specvault/design-system が唯一の正）
+ * # デザイントークンは持たない（root の @specificationvault/design-system が唯一の正）
  * repo:                      # 省略可。ドリフト検知・コード参照解決に使う
  *   path: ~/aurora
  *   defaultBranch: main
@@ -47,7 +47,7 @@
  *         label: ""
  */
 
-import type { DocumentId } from "@specvault/domain";
+import type { DocumentId } from "@specificationvault/domain";
 import type { FlowNodeType, QueryParam, SpecificationStatus } from "./types";
 
 export type SpecificationFileNode = {
