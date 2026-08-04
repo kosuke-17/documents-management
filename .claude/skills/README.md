@@ -56,12 +56,31 @@ SpecificationVault に表示される
 
 ## Skills
 
-| Skill                   | 用途                                                                     |
-| ----------------------- | ------------------------------------------------------------------------ |
-| `discover-screens`      | コードベースを探索して画面リストを作る                                   |
-| `extract-specification` | 選んだ画面の仕様を生成して data.ts に追記する                            |
-| `extract-testcases`     | 既存 Specification の Gherkin を testcase-vault のテストケースに変換する |
-| `viteplus-check-setup`  | vite-plus プロジェクトに oxlint + oxfmt を一括セットアップ               |
+| Skill                                    | 用途                                                                     |
+| ---------------------------------------- | ------------------------------------------------------------------------ |
+| `discover-screens`                       | コードベースを探索して画面リストを作る                                   |
+| `extract-specification`                  | 選んだ画面の仕様を生成して data.ts に追記する                            |
+| `extract-testcases`                      | 既存 Specification の Gherkin を testcase-vault のテストケースに変換する |
+| `verify-specification`                   | 既存 Specification をコードと突き合わせて乖離を是正する                  |
+| `screen-spec-coverage`                   | 画面仕様書の「書かれていないこと」を重大度付きで洗い出す                 |
+| `specificationvault-ubiquitous-language` | ドメイン語彙の辞書。禁止語と旧語彙の対応表を引く                         |
+| `specificationvault-domain-model`        | コンテキスト・集約の地図と、未解決の問い（ホットスポット台帳）           |
+| `ux-experience-design`                   | UI を描く前の体験設計（誰の・どんな感情を動かすか）                      |
+| `web-design-craft`                       | 見た目・レイアウト・モーションの作り込み                                 |
+| `viteplus-check-setup`                   | vite-plus プロジェクトに oxlint + oxfmt を一括セットアップ               |
+
+## Subagents との対応
+
+各 skill は `.claude/agents/` の 6 役から呼ばれることを前提にしている。
+
+| Agent       | 役割               | 主に使う skill                                                                              |
+| ----------- | ------------------ | ------------------------------------------------------------------------------------------- |
+| `kuranushi` | PdM（蔵主）        | `ux-experience-design` / `screen-spec-coverage` / `specificationvault-ubiquitous-language`  |
+| `shitsurae` | デザイナー（設え） | `web-design-craft`                                                                          |
+| `fushin`    | FE 実装（普請）    | `web-design-craft` / `viteplus-check-setup`                                                 |
+| `ishizue`   | 基盤（礎）         | `specificationvault-domain-model` / `specificationvault-ubiquitous-language`                |
+| `utsushi`   | 仕様データ（写）   | `discover-screens` → `extract-specification` → `extract-testcases` / `verify-specification` |
+| `kenbun`    | QA（検分）         | `screen-spec-coverage`                                                                      |
 
 ## Workflow Script
 

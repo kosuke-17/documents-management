@@ -213,7 +213,31 @@ tailwind preset の解決に失敗している。package 改名後は `pnpm inst
 
 ---
 
-## 9. 関連ドキュメント
+## 9. サブエージェント（6 役）
+
+`.claude/agents/` に 6 つの役割エージェントを置いている。**責務の重なりを作らないことが
+この構成の要点**で、書き込み権限は領域ごとに 1 人に固定している。
+
+| Agent       | 役割               | 唯一のオーナーである領域                                 |
+| ----------- | ------------------ | -------------------------------------------------------- |
+| `kuranushi` | PdM（蔵主）        | `docs/features/<機能名>/spec.md` / `apps/*/UX-DESIGN.md` |
+| `shitsurae` | デザイナー（設え） | `packages/design-system/**` / `apps/*/DESIGN.md`         |
+| `fushin`    | FE 実装（普請）    | `apps/*/src/**`                                          |
+| `ishizue`   | 基盤（礎）         | `packages/domain/**` / `scripts/**`                      |
+| `utsushi`   | 仕様データ（写）   | `apps/*/specifications/**` / `apps/*/testcases/**`       |
+| `kenbun`    | QA（検分）         | **書き込み権限なし**（Read / Glob / Grep / Bash のみ）   |
+
+運用ルール:
+
+- **`packages/domain` が唯一の結合点。** 型を変えられるのは `ishizue` だけで、変更は
+  実装より先に契約側（domain）へ入れる。`fushin` と `utsushi` は消費する側
+- **maker ≠ checker。** 完了報告の裏取りは `kenbun` が機械的に行い、`kenbun` は直さない
+- 各エージェントはコミットしない。判断が割れる論点は「選択肢＋推奨＋理由」で親に返す
+- 担当外の領域は読み取り専用。変更が必要ならオーナーのエージェントへ差し戻す
+
+---
+
+## 10. 関連ドキュメント
 
 | パス                                          | 内容                                       |
 | --------------------------------------------- | ------------------------------------------ |
@@ -222,4 +246,4 @@ tailwind preset の解決に失敗している。package 改名後は `pnpm inst
 | `docs/design-system-migration.md`             | デザインシステム移行記録                   |
 | `apps/specification-vault/DESIGN.md`          | デザイントークン・コンポーネント仕様       |
 | `apps/*/UX-DESIGN.md`                         | 各アプリの体験設計                         |
-| `.claude/skills/README.md`                    | 仕様抽出スキルの全体像                     |
+| `.claude/skills/README.md`                    | スキルの全体像とサブエージェントとの対応   |
