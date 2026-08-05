@@ -99,7 +99,7 @@ CLAUDE.md の「デバッグTips」は「同じ `x, y` 座標を持つノード�
 **推奨: 案A。** 理由は3点。
 
 1. 1-2 で明らかにした通り、現状の `extract-spec` 系は「存在するが壊れている」状態であり、これを放置したままスキャフォールドCLIだけ足しても、AI主導の導線とCLI主導の導線が矛盾したまま並走する。両方を同じスキーマ理解の上に揃える必要がある。
-2. `documentId` の採番ロジック（`formatDocumentId` / `nextSequence` / `projectKeyOf`）はすでに `packages/domain/src/documentId.ts` と `packages/domain/src/project.ts` に実装済みで、`scripts/assign-document-ids.mjs` がそれを import して使っている（`documentId.mjs` 26〜32行目のimport文）。新設する `scaffold-spec.mjs` も同じ関数を import するだけでよく、採番ロジックの二重実装は発生しない。
+2. `documentId` の採番ロジック（`formatDocumentId` / `nextSequence` / `projectKeyOf`）はすでに `packages/domain/src/documentId.ts` と `packages/domain/src/project.ts` に実装済みで、`scripts/assign-document-ids.mjs` がそれを import して使っている（`assign-document-ids.mjs` 26〜32行目のimport文）。新設する `scaffold-spec.mjs` も同じ関数を import するだけでよく、採番ロジックの二重実装は発生しない。
 3. 検証（`validate-specs.mjs`）も同様に `assertUniqueDocumentIds` を再利用でき、「必須フィールドが揃っているか」「ノード座標が重複していないか」「DAGが崩れていないか」という、これまで CLAUDE.md の"デバッグTips"（人間の記憶）に頼っていたチェックを、`check-spec-drift.mjs` と同じ立ち位置の独立CLIとして機械化できる。
 
 ## 4. スコープ
