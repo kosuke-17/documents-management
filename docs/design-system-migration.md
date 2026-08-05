@@ -2,17 +2,17 @@
 
 > プロダクトごとにデザイントークンを当てる仕様を**完全に廃止**し、
 > 単一のデザインシステムを **root の共有ワークスペース package** に昇格させて
-> docs-vault / test-vault 両アプリへ適用する移行作業の、ゴール逆算チェックリスト。
+> specification-vault / testcase-vault 両アプリへ適用する移行作業の、ゴール逆算チェックリスト。
 >
 > **状態: 完了**（PR #1 / branch `claude/access-check-rqylda`）
 
 ## 確定した方針
 
-| 項目          | 決定内容                                                   |
-| ------------- | ---------------------------------------------------------- |
-| 正となる値    | **test-vault のライトグラス調**を canonical とする         |
-| root 昇格の形 | 共有ワークスペース package `packages/design-system` を新設 |
-| 適用範囲      | docs-vault・test-vault の**両方**を root SSoT に統一       |
+| 項目          | 決定内容                                                          |
+| ------------- | ----------------------------------------------------------------- |
+| 正となる値    | **testcase-vault のライトグラス調**を canonical とする            |
+| root 昇格の形 | 共有ワークスペース package `packages/design-system` を新設        |
+| 適用範囲      | specification-vault・testcase-vault の**両方**を root SSoT に統一 |
 
 ---
 
@@ -20,7 +20,7 @@
 
 - [x] デザイントークンの**実値が存在する場所が `packages/design-system` の 1 箇所だけ**になっている
 - [x] `ProductTokens` / `product.tokens` / `themeStyle()` という「プロダクト別テーマ」機構が**コードベースから消えている**
-- [x] docs-vault・test-vault が**同一の値（ライトグラス）**で描画される
+- [x] specification-vault・testcase-vault が**同一の値（ライトグラス）**で描画される
 - [x] 両アプリが共有 package を import して値を参照している（直書き・重複定義なし）
 - [x] `vp build` / typecheck が両アプリで通る
 
@@ -31,18 +31,18 @@
 ### G. 検証して確定させる
 
 - [x] `pnpm install`（`vp install`）で workspace link を解決
-- [x] docs-vault typecheck / build 成功
-- [x] test-vault typecheck / build 成功
+- [x] specification-vault typecheck / build 成功
+- [x] testcase-vault typecheck / build 成功
 - [x] `git commit` & `git push -u origin claude/access-check-rqylda`
 
-### F. test-vault を SSoT へ接続（前提: A 完了）
+### F. testcase-vault を SSoT へ接続（前提: A 完了）
 
 - [x] `constants.ts` の色定義（`colors` / `kwColor` / `statusColor` 系）を package から re-export に置換
 - [x] `styles.css` を共有 `theme.css` の import に置換（body グラデ等は package 側へ）
 - [x] `tailwind.config.ts` を共有 preset 利用に変更
-- [x] `package.json` に `@specvault/design-system` を workspace 依存追加
+- [x] `package.json` に `@specificationvault/design-system` を workspace 依存追加
 
-### E. docs-vault を SSoT へ接続（前提: A 完了）
+### E. specification-vault を SSoT へ接続（前提: A 完了）
 
 - [x] `utils/theme.ts` から `themeStyle()` を削除（`cx` は残す）
 - [x] `App.tsx` の `style={themeStyle(product.tokens)}`（PC/モバイル 2 箇所）と import を削除
@@ -53,7 +53,7 @@
 - [x] `constants.ts` の status 色を package の semantic から取得
 - [x] `tailwind.config.ts` を共有 preset 利用に変更
 - [x] `styles.css` を共有 `theme.css` の import に置換（`:root` 重複定義を撤去）
-- [x] `package.json` に `@specvault/design-system` を workspace 依存追加
+- [x] `package.json` に `@specificationvault/design-system` を workspace 依存追加
 
 ### D. ワークスペース登録（前提: A 完了）
 
@@ -61,7 +61,7 @@
 
 ### A. SSoT package を作る（最優先・他の全ステップの前提）
 
-- [x] `packages/design-system/package.json`（name: `@specvault/design-system`, exports 定義）
+- [x] `packages/design-system/package.json`（name: `@specificationvault/design-system`, exports 定義）
 - [x] `packages/design-system/tsconfig.json`
 - [x] `src/tokens.ts` … `DesignTokens` 型 + ライトグラス値（`app-*` 全キー）
 - [x] `src/semantic.ts` … 意味固定色（spec status / test status / gherkin keyword）
@@ -73,7 +73,7 @@
 
 ## 追加で実施（作り込み・仕上げ）
 
-### グラスモーフィズム（docs-vault をライトグラスへ作り込み）
+### グラスモーフィズム（specification-vault をライトグラスへ作り込み）
 
 - [x] `theme.css` に共有ユーティリティ `.glass` / `.glass-card` を追加（半透明 + `backdrop-filter`）
 - [x] surface/card の透過率を glass 向けに調整（`tokens.ts` と `:root` を同期）
@@ -88,7 +88,7 @@
 
 ### ドキュメント追従
 
-- [x] `apps/docs-vault/DESIGN.md` を SSoT 前提に全面改訂
+- [x] `apps/specification-vault/DESIGN.md` を SSoT 前提に全面改訂
 - [x] 本チェックリストの完了反映
 - [x] `CLAUDE.md` / `AGENTS.md` に SSoT を反映
 - [x] ローカル product.ts 移行用スクリプト `scripts/strip-product-tokens.mjs` を追加
@@ -109,5 +109,5 @@ node scripts/strip-product-tokens.mjs --write  # 実際に削除
 
 ## 残りの後続候補（任意）
 
-- test-vault コンポーネント内に散在する一回限りの inline hex の全置換（視覚回帰防止のため、現状は定義の一元化に留めている）
-- docs-vault の Gherkin ブロック配色（「テーマ非依存の固定値」のため現状維持）
+- testcase-vault コンポーネント内に散在する一回限りの inline hex の全置換（視覚回帰防止のため、現状は定義の一元化に留めている）
+- specification-vault の Gherkin ブロック配色（「テーマ非依存の固定値」のため現状維持）

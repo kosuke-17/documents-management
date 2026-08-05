@@ -1,5 +1,5 @@
 /**
- * SpecVault 共有グローバルスタイル（SSoT）。
+ * SpecificationVault 共有グローバルスタイル（SSoT）。
  * 各アプリの styles.css はこのファイルを @import し、その後で
  * `@tailwind base/components/utilities` を展開する。
  *

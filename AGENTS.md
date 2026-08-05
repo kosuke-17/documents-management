@@ -18,19 +18,30 @@ Docs are local at `node_modules/vite-plus/docs` or online at https://viteplus.de
 ## Design System (Single Source of Truth)
 
 Design tokens live in **one** place: the shared workspace package
-`packages/design-system` (`@specvault/design-system`). There is no per-product
-theming — `ProductTokens` / `product.tokens` / `themeStyle()` were removed. Both
-apps (`docs-vault`, `test-vault`) consume the same package and render in one
-light-glass theme. Components reference tokens via Tailwind `app-*` classes or
+`packages/design-system` (`@specificationvault/design-system`). There is no per-project
+theming — `project.ts` carries only `id` / `name` / `description` / `icon`, never tokens.
+Both apps (`specification-vault`, `testcase-vault`) consume the same package and render in
+one light-glass theme. Components reference tokens via Tailwind `app-*` classes or
 CSS variables (`var(--*)`), never raw color codes. To change the design, edit
 `packages/design-system/src/tokens.ts` and `theme.css` `:root` with the same
-values. See `apps/docs-vault/DESIGN.md` and `docs/design-system-migration.md`.
+values. See `apps/specification-vault/DESIGN.md` and `docs/design-system-migration.md`.
 
-## SpecVault App References
+## SpecificationVault App References
 
-The SpecVault app (`apps/docs-vault`) has the following documentation:
+The SpecificationVault app (`apps/specification-vault`) has the following documentation:
 
-- Design tokens and component specs: `apps/docs-vault/DESIGN.md`
-- Architecture Decision Records: `apps/docs-vault/docs/adr/`
-- Product specifications: `apps/docs-vault/docs/product-spec/`
-- Development notes (chat history, feature specs, design decisions): `apps/docs-vault/docs/specvault-dev/`
+- Design tokens and component specs: `apps/specification-vault/DESIGN.md`
+- Architecture Decision Records: `apps/specification-vault/docs/adr/`
+- Product specifications: `apps/specification-vault/docs/product-specification/`
+- Development notes (chat history, feature specs, design decisions): `apps/specification-vault/docs/specificationvault-dev/`
+
+## Domain Vocabulary (Single Source of Truth)
+
+Domain types live in `packages/domain` (`@specificationvault/domain`): `Project`,
+`Document` (`Specification | TestCase`), `DocumentType`, and `documentId`
+(`<PROJECT_KEY>-<sequence>`, e.g. `TAMUSITE-1`). Apps must import or re-export these
+rather than redefining them.
+
+`spec` / `test` / `docs` are app names, not domain names — do not reintroduce them as
+abbreviations. Parse a documentId by splitting on the **last** hyphen
+(`parseDocumentId`), never by slicing a known prefix length.

@@ -50,6 +50,7 @@ export type TestCase = DocumentBase & {
   /** Gherkin テキスト全文 */
   gherkin: string;
   createdAt?: string;
+  updatedAt?: string;
   /** 過去の実行履歴 */
   runs: TestRun[];
   /** チェック済みシナリオの id（サイドバーの完了/実行中表示に連動） */

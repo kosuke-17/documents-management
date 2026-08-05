@@ -1,7 +1,7 @@
 export type { DesignTokens } from "./tokens";
 export { tokens, cssVarNames } from "./tokens";
 export {
-  specStatusColor,
+  specificationStatusColor,
   stepStatusColor,
   runStatusColor,
   scenarioStatusColor,

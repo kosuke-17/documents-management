@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * 移行補助スクリプト：ローカルの specs/<project>/project.ts から
+ * 移行補助スクリプト：ローカルの specifications/<project>/project.ts から
  * 旧 `tokens: { ... }` フィールドを取り除く。
  *
- * デザイントークンは root の @specvault/design-system が唯一の正に
+ * デザイントークンは root の @specificationvault/design-system が唯一の正に
  * なったため、各 project.ts は id / name / description / icon のみを持つ。
  * `tokens` が残っていると ProjectFile 型の余剰プロパティエラーになる。
  *
@@ -20,7 +20,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const specsDir = join(root, "apps/docs-vault/specs");
+const specsDir = join(root, "apps/specification-vault/specifications");
 const write = process.argv.includes("--write");
 
 /** `tokens` プロパティを、波括弧の対応を数えて 1 ブロックだけ取り除く。 */

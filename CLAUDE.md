@@ -1,159 +1,107 @@
-# CLAUDE.md — SpecVault 開発ガイド
+# CLAUDE.md — SpecificationVault 開発ガイド
 
-このファイルはClaudeがSpecVaultを開発・改修する際に必ず最初に読むガイドです。
-
----
-
-## ⚠️ デザインシステムは root の SSoT（最重要・最新仕様）
-
-デザイントークンは **root の共有ワークスペース package
-`packages/design-system`（`@specvault/design-system`）が唯一の正（SSoT）** である。
-
-- **プロダクトごとに別テーマを当てる仕組みは廃止された。**
-  旧 `ProductTokens` / `product.tokens` / `themeStyle()` は存在しない。
-  `project.ts` は `id` / `name` / `description` / `icon` のみを持つ（`tokens` を持たない）。
-- docs-vault・test-vault は同じ package を参照し、**同一のライトグラス調**で描画される。
-- 色・フォント・角丸の参照は **Tailwind の `app-*` クラス**（例 `bg-app-card`・`text-app-muted`）
-  か **CSS 変数**（例 `var(--accent)`、SVG 内）経由。生のカラーコード直書きは禁止。
-- 値を変えるときは `packages/design-system/src/tokens.ts` と `theme.css` の `:root` を
-  **同じ値で**編集する。アプリ側コンポーネントは変更不要。
-- 詳細は `apps/docs-vault/DESIGN.md`、移行記録は `docs/design-system-migration.md` を参照。
-
-> ⚠️ 以下の本文には Artifact 版（単一 `spec-manager.jsx`・`PRODUCTS[id].tokens`）
-> 前提の記述が残っている。現行は `apps/*` + `packages/design-system` 構成であり、
-> トークン関連は本セクションが優先する。
+Claude が SpecificationVault を開発・改修する際に最初に読むガイド。
 
 ---
 
-## ⚡ 起動手順（新チャットでzipを受け取ったとき）
+## 1. プロジェクト概要
 
-このzipを渡された場合、**最初に必ず以下の順序で読んでから作業を開始すること。**
+**SpecificationVault** は、コードベースから起こした**仕様書**と、そこから導出した
+**テストケース**を、同じデザインシステム上で閲覧・管理するツール。
+pnpm workspace の monorepo で、2 つの Vite アプリと 3 つの共有 package からなる。
 
-```
-1. CLAUDE.md      ← 今読んでいるこのファイル（全体把握）
-2. SKILL.md       ← 再構築の実行手順・禁止事項・チェックリスト
-3. DESIGN.md      ← デザイントークン・コンポーネント仕様
-4. feature-spec.md ← 実装済み機能の全仕様
-```
-
-読み終えたら、ユーザーへの確認は **SKILL.md に記載の最大2問のみ** 行い、すぐに実装を開始する。
-`spec-manager.jsx` の既存コードは参照用として使ってよいが、コピペではなく理解した上で再実装すること。
-
-### 分割生成ルール（トークン切れ防止）
-
-`spec-manager.jsx` は1,000行を超えるため、一度に全部出力しようとすると途中で切れる。
-**必ず以下のセクション単位で分けて生成し、最後にbashで結合する。**
-
-```
-Section A: import + PRODUCTS（トークン定義）+ NODE_TYPES + STATUS
-Section B: INITIAL_SPECS（サンプルデータ）
-Section C: layoutNodes + edgePath + nodeStyle + FlowCanvas
-Section D: NodePanel + FlowView
-Section E: GHERKIN_KEYWORDS + renderGherkinLine + renderMd
-Section F: useIsMobile + SpecList + SpecDetail + SpecManager（メインApp）
-```
-
-結合コマンド（bash_tool で実行）：
+| パス                       | 役割                                                      | ポート |
+| -------------------------- | --------------------------------------------------------- | ------ |
+| `apps/specification-vault` | 仕様書ビューア。Markdown / フロー図 / FirstView           | 5173   |
+| `apps/testcase-vault`      | テストケース管理。Gherkin 編集・実行シミュレーション      | 5174   |
+| `packages/domain`          | **ドメインモデルの SSoT**（`@specificationvault/domain`） | —      |
+| `packages/design-system`   | **デザイントークンの SSoT**                               | —      |
+| `packages/onboarding`      | 依存ゼロのスポットライト型ツアー                          | —      |
 
 ```bash
-cat section_a.jsx section_b.jsx section_c.jsx \
-    section_d.jsx section_e.jsx section_f.jsx \
-    > /mnt/user-data/outputs/spec-manager.jsx
+pnpm dev                  # 両アプリ同時起動
+pnpm dev:specification    # 5173 のみ
+pnpm dev:testcase         # 5174 のみ
+pnpm typecheck            # tsc -b（両アプリ）
+pnpm check / check:fix    # oxlint + oxfmt（vite-plus）
+pnpm test                 # domain の単体テスト
+pnpm build                # verify:ids → 両アプリ build
 ```
 
 ---
 
-## プロジェクト概要
+## 2. ⚠️ ドメイン語彙は `packages/domain` が SSoT
 
-**SpecVault** は、複数プロダクトの仕様書をプロダクトごとのデザイントークンで表示する閲覧・管理ツールです。Claude.ai の React Artifact として動作します。
+**`spec` / `test` / `docs` はアプリの名前であってドメインの名前ではない。**
+ドメイン語彙としては次を使い、**略語を新たに持ち込まない**。
 
-### 主要ファイル
+| 語             | 意味                                                         |
+| -------------- | ------------------------------------------------------------ |
+| `Project`      | ドキュメントをまとめる最上位のグルーピング                   |
+| `Document`     | コアの抽象（`Specification \| TestCase` の判別可能ユニオン） |
+| `DocumentType` | `"SPECIFICATION"` \| `"TESTCASE"`                            |
+| `documentId`   | `<PROJECT_KEY>-<連番>` 形式の一意識別子（例 `TAMUSITE-1`）   |
 
-| ファイル              | 役割                                 |
-| --------------------- | ------------------------------------ |
-| `spec-manager.jsx`    | アプリ本体。これ1ファイルで完結      |
-| `DESIGN.md`           | デザイントークン・コンポーネント仕様 |
-| `feature-spec.md`     | 実装済み機能の仕様まとめ             |
-| `design-decisions.md` | 設計判断の背景・見送り機能の理由     |
-| `chat-history.md`     | 要望〜完成までの会話履歴             |
+型はすべて `@specificationvault/domain` から import する。
+**アプリ側 `src/types.ts` でドメイン型を再定義しない**（再エクスポートのみ）。
+
+### documentId
+
+```
+TAMUSITE-1
+└──┬───┘ └┬┘
+   │       └─ project 内の連番（1 始まり）
+   └───────── project キー（projectId の大文字化。project.ts の `key` で上書き可）
+```
+
+- **パースは「最後のハイフンで分割」**（`parseDocumentId`）。`OKAMU-AGENT-1` のような
+  ハイフン含みキーでも安全。**長さベースの `slice` を書かない。**
+- 採番スコープは **project 単位**で、SPECIFICATION と TESTCASE は**同一番号空間を共有する**。
+  そのため仕様とテストの番号は一致しない（`TAMUSITE-1` の仕様に対しテストは `TAMUSITE-15`）。
+- 新規作成時は `node scripts/assign-document-ids.mjs --next <projectId>` で採番する。
+- `assertUniqueDocumentIds` がロード時に走る。**欠落・重複・形式不正はアプリが起動しない。**
+
+### URL
+
+| アプリ              | ルート                                                     |
+| ------------------- | ---------------------------------------------------------- |
+| specification-vault | `/specification/:projectKey/:sequence`（`/flow` サブタブ） |
+| testcase-vault      | `/:projectKey/:sequence`（basename `/testcase`）           |
+
+2 セグメントを連結したものが documentId そのもの。変換は連結と最終ハイフン分割だけ。
+
+**クロスリンク**: testcase → specification は `specificationId`（相手の documentId）から
+直接 URL を組み立てる。specification → testcase は番号が一致しないうえ相手のデータを
+持たないため、`/testcase/by-specification/:documentId` へ**問い合わせ**、解決は
+testcase-vault 側に委ねる（解決後は正準 URL へ `replace`）。
 
 ---
 
-## アーキテクチャ
+## 3. ⚠️ デザインシステムは `packages/design-system` が SSoT
 
-### コンポーネント構成
+- **プロジェクトごとに別テーマを当てる仕組みは無い。** `project.ts` は
+  `id` / `name` / `description` / `icon` / `key?` / `repo?` のみを持つ（`tokens` は持たない）。
+- 両アプリは同じ package を参照し、**同一のライトグラス調**で描画される。
+- 参照経路は **Tailwind の `app-*` クラス**（例 `bg-app-card`・`text-app-muted`）か
+  **CSS 変数**（例 `var(--accent)`、SVG の `fill` 等）。**生のカラーコード直書きは禁止。**
+- 意味の固定色（ステータス・Gherkin キーワード等）は
+  `@specificationvault/design-system/semantic` から取る
+  （`specificationStatusColor` / `stepStatusColor` / `runStatusColor` /
+  `scenarioStatusColor` / `gherkinKeywordColor` / `inkColor`）。
+- 値を変えるときは `packages/design-system/src/tokens.ts` と `theme.css` の `:root` を
+  **同じ値で**編集する。アプリ側コンポーネントは変更不要。
 
-```
-SpecManager（メインApp）
-  ├─ useIsMobile()               # レスポンシブ判定フック
-  ├─ SpecList                    # 仕様書カード一覧（PC/スマホ共用）
-  ├─ SpecDetail                  # 仕様書詳細（PC/スマホ共用）
-  │    ├─ renderMd()             # Markdownレンダラー
-  │    │    └─ renderGherkinLine() # Gherkin行ハイライト
-  │    └─ FlowView               # フロービューア
-  │         ├─ FlowCanvas        # SVGフロー図
-  │         └─ NodePanel         # ノード詳細パネル
-  └─ [PC layout / Mobile layout] # 768px境界でレイアウト分岐
-```
-
-### データ構造
-
-```javascript
-// プロダクト
-PRODUCTS[id] = {
-  id, name, description, icon,
-  tokens: { bg, bgSurface, bgCard, border, accent, accentSoft,
-            accentText, text, textMuted, textDim, radius, radiusSm,
-            fontDisplay, fontMono, tagBg, tagText, shadow,
-            nodeStart, nodeEnd, nodeError }
-}
-
-// 仕様書
-spec = {
-  id, productId, title, category, tags[],
-  updatedAt, status,           // "approved" | "review" | "draft"
-  content,                     // Markdown文字列（Gherkinブロック含む可）
-  usecases: [usecase]
-}
-
-// ユースケース
-usecase = {
-  id, title, description,
-  nodes: [node],
-  edges: [edge]
-}
-
-// ノード
-node = {
-  id,
-  type,        // "start" | "screen" | "decision" | "end" | "error"
-  label,       // 表示名（12文字以上は自動truncate）
-  x, y,        // グリッド座標（列・行）整数値
-  description, // 詳細テキスト
-  imageUrl     // スクリーンショット画像URL（省略可）
-}
-
-// エッジ
-edge = {
-  id,
-  from,  // node.id
-  to,    // node.id
-  label  // 条件ラベル（例: "成功", "失敗"）
-}
-```
+詳細は `apps/specification-vault/DESIGN.md`、移行記録は `docs/design-system-migration.md`。
 
 ---
 
-## コーディングルール
-
-### 絶対に守ること
+## 4. コーディングルール
 
 1. **トークンの直書き禁止**
 
    ```jsx
    // NG
    <div style={{ color: "#A78BFA" }}>
-
    // OK（Tailwind の app-* クラス）
    <div className="text-app-accent-text">
    // OK（CSS 変数。SVG の fill 等）
@@ -161,125 +109,141 @@ edge = {
    ```
 
 2. **テンプレートリテラル内にバックティックを書かない**
-   コードブロック（` ``` `）を含む文字列データは必ず配列join形式で書く。
+   コードブロック（` ``` `）を含む文字列データは配列 `.join("\n")` 形式で書く。
 
    ```javascript
    // NG（パースエラーになる）
    content: `## コード例\n\`\`\`bash\necho hello\n\`\`\``;
-
    // OK
    content: ["## コード例", "\`\`\`bash", "echo hello", "\`\`\`"].join("\n");
    ```
 
-3. **外部ライブラリを追加しない**
-   フロー図はSVG自前実装、Markdownは自前パーサーを使う。依存関係ゼロが前提。
+3. **フロー図と Markdown は自前実装を維持する**
+   フロー図は SVG 自前描画、Markdown は自前パーサー。この 2 つに外部ライブラリを足さない。
+   （アイコンは `lucide-react`、ルーティングは `react-router-dom` を使っている。
+   「依存ゼロ」は現行の方針ではない。）
 
-4. **スタイルはすべてインライン**
-   CSS classや外部スタイルシートは使わない。
+4. **ドメイン型をアプリ側で再定義しない**
+   `@specificationvault/domain` から import または再エクスポートする。
 
-5. **1ファイル完結を維持する**
-   `spec-manager.jsx` を分割しない。Artifact上で動く単一ファイルである必要がある。
+5. **ステートをコンポーネント外のグローバル変数に持たない**
 
-### 推奨パターン
-
-**新しいコンポーネントを作る場合:**
-
-```jsx
-function MyComponent({ tokens, ...props }) {
-  // tokensを受け取り、すべての色・フォントはここから参照
-}
-```
-
-**条件付きスタイル:**
-
-```jsx
-style={{
-  background: isActive ? tokens.accentSoft : "transparent",
-  border: `1px solid ${isActive ? tokens.accent + "66" : tokens.border}`,
-}}
-```
-
-**フロント/モバイル共用コンポーネント:**
-`SpecList` や `SpecDetail` のように、PCとスマホで同じコンポーネントを再利用する。レイアウトの分岐は `SpecManager` 側で行う。
+6. **`localStorage` は使ってよい**
+   ユーザー設定の永続化には `apps/specification-vault/src/hooks/usePersistedState.ts` を使う。
+   `useState` と同じ使い勝手で、read/write を try/catch で握りつぶすためストレージ不可環境でも動く。
+   キーは `specification-vault:<name>` / `testcase-vault:<name>` の名前空間で付ける。
 
 ---
 
-## よくある修正パターン
+## 5. よくある修正パターン
 
-### 新しいプロダクトを追加する
+### 新しいプロジェクトを追加する
 
-`specs/<id>/project.ts` を置く（`id` / `name` / `description` / `icon` のみ。**`tokens` は持たない**）。`specs/<id>/*.ts` に Spec を追加すれば `import.meta.glob` が自動ロードする。`ProjectId` は `@specvault/domain` の `string` 型なので、id の追記は不要（ディレクトリを置けば自動で認識される）。旧仕様の名残で `tokens` が残る project.ts は `node scripts/strip-project-tokens.mjs --write` で除去できる。
+`apps/specification-vault/specifications/<id>/project.ts` を置き、同じディレクトリに
+Specification ファイルを追加すれば `import.meta.glob` が自動ロードする。
+`ProjectId` は `string` 型なので型定義への追記は不要。
+`documentId` は `node scripts/assign-document-ids.mjs --next <id>` で採番する。
 
 ### 新しいノードタイプを追加する
 
-1. `NODE_TYPES` にエントリ追加
-2. `nodeStyle()` 関数にケース追加
-3. `FlowCanvas` のノード描画部分に形状追加（必要な場合）
+1. `packages/domain/src/specification.ts` の `FlowNodeType` に追加
+2. `apps/specification-vault/src/constants.ts` の `nodeTypes` にエントリ追加
+3. `FlowCanvas` の描画部分に形状追加（必要な場合）
 
-### Markdownに新しい要素を対応させる
+### Markdown に新しい要素を対応させる
 
-`renderMd()` 関数の `while` ループ内に条件分岐を追加する。既存のパターンを参考に実装する。
+`MarkdownView.tsx` のパーサーの `while` ループ内に条件分岐を追加する。
 
-### デザイントークンを変更する
+### 仕様とコードの乖離を検知する
 
-`packages/design-system/src/tokens.ts` と `theme.css` の `:root` を**同じ値で**変更する（SSoT は 1 箇所）。全プロダクト・両アプリ（docs-vault / test-vault）に一括反映され、コンポーネント側の変更は不要。
+```bash
+node scripts/check-specification-drift.mjs
+```
 
----
-
-## やってはいけないこと
-
-| 禁止事項                                                     | 理由                                     |
-| ------------------------------------------------------------ | ---------------------------------------- |
-| `accentSoft` を独自計算で上書きする                          | `accent + "22"` の規則が崩れる           |
-| フロー図にループエッジを追加する                             | DAG前提のレイアウト計算が破綻する        |
-| `NODE_W` / `NODE_H` / `COL_GAP` / `ROW_GAP` を動的に変えるUI | キャンバスサイズ計算が複雑になる         |
-| AI自動生成フロー機能を実装する                               | ユーザーが明示的に「使わない」と決定済み |
-| ステートをコンポーネント外のグローバル変数に持つ             | React の状態管理フローが壊れる           |
-
-> ℹ️ **`localStorage` について（旧禁止事項の更新）**
-> Artifact 版では `localStorage` / `sessionStorage` が動作しないため禁止していたが、
-> 現行の `apps/*`（Vite アプリ）構成では実 DOM 上で動作するため利用してよい。
-> ユーザー設定（選択中プロダクト・フローの縦/横など）の永続化には
-> `apps/docs-vault/src/hooks/usePersistedState.ts` を使う。`useState` と同じ使い勝手で、
-> read/write を try/catch で握りつぶすためストレージ不可環境でも通常動作する。
-> キーは `docs-vault:<name>` の名前空間で付与する（例 `docs-vault:activeProductId`）。
+`project.repo` を基準に `codeRefs` の鮮度（`source.commit`）を照合する。
+仕様の内容そのものを直すのは `/verify-specification` スキルの役割。
 
 ---
 
-## 未実装・将来検討事項
+## 6. やってはいけないこと
 
-以下は設計上の議論で挙がったが**意図的に未実装**にしている機能。ユーザーの要望なく勝手に実装しないこと。
+| 禁止事項                                                      | 理由                                               |
+| ------------------------------------------------------------- | -------------------------------------------------- |
+| `documentId` を手で採番する                                   | 重複するとロード時に throw する                    |
+| 長さベースの id 抽出（`id.slice(projectId.length + 1)`）      | ハイフン含みキーで壊れる。`parseDocumentId` を使う |
+| 仕様とテストの番号が一致する前提を置く                        | 同一番号空間の連番なので一致しない                 |
+| `accentSoft` を独自計算で上書きする                           | `accent + "22"` の規則が崩れる                     |
+| フロー図にループエッジを追加する                              | DAG 前提のレイアウト計算が破綻する                 |
+| `NODE_W` / `NODE_H` / `COL_GAP` / `ROW_GAP` を動的に変える UI | キャンバスサイズ計算が複雑になる                   |
+| AI 自動生成フロー機能を実装する                               | ユーザーが明示的に「使わない」と決定済み           |
+| ドメイン語彙に新しい略語を持ち込む                            | 2026-07-31 に全廃した                              |
+
+---
+
+## 7. 未実装・将来検討事項
+
+設計上の議論で挙がったが**意図的に未実装**。ユーザーの要望なく実装しないこと。
 
 - ドラッグ&ドロップでのノード移動
 - ノードのループ・後戻りエッジ
-- AI自然言語→フロー自動生成
-- Mermaidインポート
-- フローとGherkinの自動連携
+- AI 自然言語 → フロー自動生成
+- Mermaid インポート
+- フローと Gherkin の自動連携
 - ファイルシステムへの書き出し・読み込み（ローカルファイル連携）
+- UI への documentId 表示（バッジ等）
 
 ---
 
-## デバッグTips
+## 8. デバッグ Tips
 
-### Artifactでエラーが出たとき
+**アプリが起動せず documentId のエラーが出る**
+→ 追加したファイルに `documentId` が無いか、既存と重複している。
+`node scripts/assign-document-ids.mjs --verify` で全件検査する。
 
-**"Unexpected token, expected ','"** の場合:
-→ テンプレートリテラル内にバックティックが含まれていないか確認。`].join("\n"),` のカンマ忘れも疑う。
+**クロスリンクが not-found になる**
+→ TestCase の `specificationId` が対応する Specification の `documentId` と
+一致しているか確認する（ファイル名の一致では紐付かない）。
 
-**コンポーネントが描画されないとき:**
-→ `tokens` が `undefined` になっていないか確認。プロダクト切り替え時に古い `tokens` を参照していないか確認。
+**画面が素の HTML になる**
+→ `styles.css` の `@import "@specificationvault/design-system/theme.css"` か
+tailwind preset の解決に失敗している。package 改名後は `pnpm install` が必要。
 
-**フロー図のノードが重なるとき:**
-→ 同じ `x, y` 座標を持つノードがないか確認。`x` は列番号（0始まり）、`y` は行番号（0始まり）。
+**フロー図のノードが重なる**
+→ 同じ `x, y` を持つノードがないか確認する（`x` は列番号、`y` は行番号。ともに 0 始まり）。
 
 ---
 
-## 変更履歴
+## 9. サブエージェント（6 役）
 
-| バージョン | 主な変更                                             |
-| ---------- | ---------------------------------------------------- |
-| v1         | 仕様書一覧・検索・タグフィルター・Markdownプレビュー |
-| v2         | フロービューア・ユースケース管理・GUIエディタ        |
-| v3         | Gherkinシンタックスハイライト                        |
-| v3.1       | バックティックエスケープバグ修正                     |
-| v3.2       | スマホ対応（スタック型ナビゲーション）               |
+`.claude/agents/` に 6 つの役割エージェントを置いている。**責務の重なりを作らないことが
+この構成の要点**で、書き込み権限は領域ごとに 1 人に固定している。
+
+| Agent       | 役割               | 唯一のオーナーである領域                                 |
+| ----------- | ------------------ | -------------------------------------------------------- |
+| `kuranushi` | PdM（蔵主）        | `docs/features/<機能名>/spec.md` / `apps/*/UX-DESIGN.md` |
+| `shitsurae` | デザイナー（設え） | `packages/design-system/**` / `apps/*/DESIGN.md`         |
+| `fushin`    | FE 実装（普請）    | `apps/*/src/**`                                          |
+| `ishizue`   | 基盤（礎）         | `packages/domain/**` / `scripts/**`                      |
+| `utsushi`   | 仕様データ（写）   | `apps/*/specifications/**` / `apps/*/testcases/**`       |
+| `kenbun`    | QA（検分）         | **書き込み権限なし**（Read / Glob / Grep / Bash のみ）   |
+
+運用ルール:
+
+- **`packages/domain` が唯一の結合点。** 型を変えられるのは `ishizue` だけで、変更は
+  実装より先に契約側（domain）へ入れる。`fushin` と `utsushi` は消費する側
+- **maker ≠ checker。** 完了報告の裏取りは `kenbun` が機械的に行い、`kenbun` は直さない
+- 各エージェントはコミットしない。判断が割れる論点は「選択肢＋推奨＋理由」で親に返す
+- 担当外の領域は読み取り専用。変更が必要ならオーナーのエージェントへ差し戻す
+
+---
+
+## 10. 関連ドキュメント
+
+| パス                                          | 内容                                       |
+| --------------------------------------------- | ------------------------------------------ |
+| `docs/domain-model-refactoring-plan.md`       | ドメイン語彙・略語全廃・ブランド改称の計画 |
+| `docs/code-specification-integration-plan.md` | コードと仕様の連携ロードマップ             |
+| `docs/design-system-migration.md`             | デザインシステム移行記録                   |
+| `apps/specification-vault/DESIGN.md`          | デザイントークン・コンポーネント仕様       |
+| `apps/*/UX-DESIGN.md`                         | 各アプリの体験設計                         |
+| `.claude/skills/README.md`                    | スキルの全体像とサブエージェントとの対応   |

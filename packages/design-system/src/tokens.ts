@@ -1,12 +1,12 @@
 /**
- * SpecVault デザインシステムの **唯一の正（Single Source of Truth）**。
+ * SpecificationVault デザインシステムの **唯一の正（Single Source of Truth）**。
  *
  * かつてはプロダクトごとに `tokens` を持ち `themeStyle()` で CSS 変数へ
  * 注入していたが、その「プロダクト別テーマ」機構は廃止した。
  * いまはこの 1 ファイルだけが実値を持ち、`theme.css` の `:root` と
  * Tailwind preset がここを基準に組み立てられる。
  *
- * canonical な見た目は test-vault のライトグラス調。
+ * canonical な見た目は testcase-vault のライトグラス調。
  */
 
 export type DesignTokens = {
