@@ -8,24 +8,23 @@ Claude が SpecificationVault を開発・改修する際に最初に読むガ�
 
 **SpecificationVault** は、コードベースから起こした**仕様書**と、そこから導出した
 **テストケース**を、同じデザインシステム上で閲覧・管理するツール。
-pnpm workspace の monorepo で、2 つの Vite アプリと 3 つの共有 package からなる。
+pnpm workspace の monorepo で、1 つの Vite アプリと 4 つの共有 package からなる。
 
-| パス                       | 役割                                                      | ポート |
-| -------------------------- | --------------------------------------------------------- | ------ |
-| `apps/specification-vault` | 仕様書ビューア。Markdown / フロー図 / FirstView           | 5173   |
-| `apps/testcase-vault`      | テストケース管理。Gherkin 編集・実行シミュレーション      | 5174   |
-| `packages/domain`          | **ドメインモデルの SSoT**（`@specificationvault/domain`） | —      |
-| `packages/design-system`   | **デザイントークンの SSoT**                               | —      |
-| `packages/onboarding`      | 依存ゼロのスポットライト型ツアー                          | —      |
+| パス                       | 役割                                                            | ポート |
+| -------------------------- | --------------------------------------------------------------- | ------ |
+| `apps/specification-vault` | 仕様書・テストケース統合ビューア。Markdown / フロー図 / Gherkin | 5173   |
+| `packages/domain`          | **ドメインモデルの SSoT**（`@specificationvault/domain`）       | —      |
+| `packages/design-system`   | **デザイントークンの SSoT**                                     | —      |
+| `packages/onboarding`      | 依存ゼロのスポットライト型ツアー                                | —      |
 
 ```bash
-pnpm dev                  # 両アプリ同時起動
+pnpm dev                  # 統合アプリ起動
 pnpm dev:specification    # 5173 のみ
-pnpm dev:testcase         # 5174 のみ
-pnpm typecheck            # tsc -b（両アプリ）
+pnpm dev:testcase         # 統合アプリ起動（互換エイリアス）
+pnpm typecheck            # tsc -b（統合アプリ）
 pnpm check / check:fix    # oxlint + oxfmt（vite-plus）
 pnpm test                 # domain の単体テスト
-pnpm build                # verify:ids → 両アプリ build
+pnpm build                # verify:ids → 統合アプリ build
 ```
 
 ---

@@ -36,7 +36,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 /** ドキュメント種別ごとの格納場所。割り当て順もこの配列の順に従う。 */
 const SOURCES = [
   { documentType: "SPECIFICATION", dir: join(root, "apps/specification-vault/specifications") },
-  { documentType: "TESTCASE", dir: join(root, "apps/testcase-vault/testcases") },
+  { documentType: "TESTCASE", dir: join(root, "apps/specification-vault/testcases") },
 ];
 
 const write = process.argv.includes("--write");
@@ -141,7 +141,7 @@ if (write) {
   cpSync(join(root, "apps/specification-vault/specifications"), join(backupDir, "specs"), {
     recursive: true,
   });
-  cpSync(join(root, "apps/testcase-vault/testcases"), join(backupDir, "testcases"), {
+  cpSync(join(root, "apps/specification-vault/testcases"), join(backupDir, "testcases"), {
     recursive: true,
   });
   console.log(`バックアップ: ${backupDir}\n`);

@@ -15,7 +15,7 @@ export default defineConfig({
     options: { typeAware: true, typeCheck: true },
     overrides: [
       {
-        files: ["apps/specification-vault/**", "apps/testcase-vault/**"],
+        files: ["apps/specification-vault/**"],
         plugins: ["typescript", "react"],
       },
     ],

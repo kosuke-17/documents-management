@@ -3,7 +3,7 @@
 このドキュメントは `docs/DESIGN-TEST-VAULT.md`（見た目・トークン仕様）より **前段** にある、
 「誰の、どんな感情を動かしたいのか」を定義するものです。UI・実装の判断に迷ったら
 まずここに立ち戻ること。specification-vault側の対応ドキュメントは
-`apps/specification-vault/UX-DESIGN.md`（実装着手前の仕様確認）を参照。testcase-vaultは
+`packages/docs/specification-vault/UX-DESIGN.md`（実装着手前の仕様確認）を参照。testcase-vaultは
 その延長線上にある「実装後の検証」を担う。
 
 > 🔶 印の項目はヒアリング未確定・推定です。実態と違う場合は書き換えてください。

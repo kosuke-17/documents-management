@@ -2,10 +2,13 @@ import { assertUniqueDocumentIds } from "@specificationvault/domain";
 import type { ProjectFile, TestCaseFile } from "./schema";
 import type { Project, TestCase } from "./types";
 
-// testcases/*/project.ts を全て eager import
-const projectModules = import.meta.glob<{ default: ProjectFile }>("../testcases/*/project.ts", {
-  eager: true,
-});
+// 仕様書とテストケースで同じプロジェクト定義を共有する。
+const projectModules = import.meta.glob<{ default: ProjectFile }>(
+  "../specifications/*/project.ts",
+  {
+    eager: true,
+  },
+);
 
 // testcases/*/*.ts のうち project.ts を除いたテストケースファイルを全て eager import
 const testcaseModules = import.meta.glob<{ default: TestCaseFile }>("../testcases/*/*.ts", {

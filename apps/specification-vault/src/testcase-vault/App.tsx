@@ -25,10 +25,13 @@ const defaultProjectId = firstCase?.projectId ?? projects[0]?.id ?? "";
 // documentId 起点の URL。/:projectKey/:sequence[/:tab]（basename "/testcase" 配下）。
 // 2 セグメントを連結したものが documentId そのものになる。
 // 例: documentId="TAMUSITE-15" → /TAMUSITE/15
+const TESTCASE_BASE = "/testcase";
+
 const pathFor = (c: TestCase, tab?: Tab) => {
   const parsed = parseDocumentId(c.documentId);
   if (!parsed) return "/";
   return (
+    TESTCASE_BASE +
     "/" +
     [parsed.projectKey, String(parsed.sequence), tab && tab !== "gherkin" ? tab : null]
       .filter((x): x is string => !!x)
@@ -39,7 +42,7 @@ const pathFor = (c: TestCase, tab?: Tab) => {
 
 // 一覧（プロジェクトのみ・詳細未選択）のパス。詳細と同じく projectKey（大文字）を
 // 使い、URL の第1セグメントの意味を1つに保つ。
-const listPath = (projectKey: string) => "/" + encodeURIComponent(projectKey);
+const listPath = (projectKey: string) => TESTCASE_BASE + "/" + encodeURIComponent(projectKey);
 
 // projectId（小文字ケバブ）から projectKey（大文字）を求める。
 const keyOfProjectId = (pid: string) =>
@@ -120,7 +123,7 @@ const panelStyle = {
   boxShadow: "0 8px 24px rgba(20,20,35,0.10), inset 0 1px 0 rgba(255,255,255,0.8)",
 };
 
-export function App() {
+export function TestCaseApp() {
   const isMobile = useIsMobile();
 
   const location = useLocation();
@@ -139,7 +142,8 @@ export function App() {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   // ---- URL から project / documentId / tab を導出（documentId 起点の画面遷移） ----
-  const seg = location.pathname.split("/").filter(Boolean).map(decodeURIComponent);
+  const localPath = location.pathname.replace(/^\/testcase(?:\/|$)/, "");
+  const seg = localPath.split("/").filter(Boolean).map(decodeURIComponent);
   const [urlFirst, urlSecond, urlTab] = seg;
 
   // 第1セグメントが "by-specification" なら、第2セグメントは相手アプリの

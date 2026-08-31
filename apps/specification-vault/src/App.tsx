@@ -13,7 +13,7 @@ import type { Tab } from "./features/specification";
 
 const projectList = Object.values(projects);
 
-export function App() {
+export function SpecificationApp() {
   const navigate = useNavigate();
   // documentId 起点のルーティング。/specification/:projectKey/:sequence と
   // 同 /flow を扱う。URL の 2 セグメントを連結したものが documentId そのもの

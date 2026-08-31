@@ -20,11 +20,11 @@ Docs are local at `node_modules/vite-plus/docs` or online at https://viteplus.de
 Design tokens live in **one** place: the shared workspace package
 `packages/design-system` (`@specificationvault/design-system`). There is no per-project
 theming — `project.ts` carries only `id` / `name` / `description` / `icon`, never tokens.
-Both apps (`specification-vault`, `testcase-vault`) consume the same package and render in
-one light-glass theme. Components reference tokens via Tailwind `app-*` classes or
+The unified app (`specification-vault`) consumes the shared package and renders in one
+light-glass theme. Components reference tokens via Tailwind `app-*` classes or
 CSS variables (`var(--*)`), never raw color codes. To change the design, edit
 `packages/design-system/src/tokens.ts` and `theme.css` `:root` with the same
-values. See `apps/specification-vault/DESIGN.md` and `docs/design-system-migration.md`.
+values. See `packages/docs/specification-vault/DESIGN.md` and `docs/design-system-migration.md`.
 
 ## SpecificationVault App References
 

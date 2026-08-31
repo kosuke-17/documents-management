@@ -28,7 +28,7 @@ Linear の設計思想から次の5原則を SpecificationVault に取り込む�
 
 ## 技術構成
 
-POC として `apps/testcase-vault/` を独立アプリとして作成し、動作確認済み。
+POC として `apps/specification-vault/` を独立アプリとして作成し、動作確認済み。
 本実装では `apps/specification-vault/` に統合する（下記アーキテクチャ方針参照）。
 
 | 項目               | 内容                                                           |
@@ -45,7 +45,7 @@ POC として `apps/testcase-vault/` を独立アプリとして作成し、動�
 ### ディレクトリ構成（POC 実績）
 
 ```
-apps/testcase-vault/
+apps/specification-vault/
   testcases/                   # テストケースデータ（.ts ファイル）
     {productId}/
       product.ts               # プロダクトメタデータ

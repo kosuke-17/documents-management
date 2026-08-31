@@ -4,12 +4,11 @@
 仕様書もテストケースも TypeScript のデータファイルとして管理し、フロー図・Markdown・Gherkin を
 自前レンダリングで表示する。
 
-pnpm workspace の monorepo で、2 つの Vite アプリと 3 つの共有 package からなる。
+pnpm workspace の monorepo で、1 つの Vite アプリと 4 つの共有 package からなる。
 
 | パス                       | パッケージ名                        | 役割                                                     | ポート |
 | -------------------------- | ----------------------------------- | -------------------------------------------------------- | ------ |
-| `apps/specification-vault` | `specification-vault`               | 仕様書ビューア。フロー図・Markdown・Gherkin を表示する   | 5173   |
-| `apps/testcase-vault`      | `testcase-vault`                    | テストケース管理。Gherkin の編集と実行履歴を扱う         | 5174   |
+| `apps/specification-vault` | `specification-vault`               | 仕様書とテストケースを統合して表示・管理する             | 5173   |
 | `packages/domain`          | `@specificationvault/domain`        | ドメインモデルの SSoT（Document / documentId / Project） | —      |
 | `packages/design-system`   | `@specificationvault/design-system` | デザイントークンの SSoT。両アプリが同じ見た目を共有する  | —      |
 | `packages/onboarding`      | `@specificationvault/onboarding`    | 依存ゼロのスポットライト型オンボーディングツアー         | —      |
@@ -24,15 +23,15 @@ pnpm install
 ## 開発
 
 ```bash
-pnpm dev                  # 両アプリを同時起動（5173 / 5174）
+pnpm dev                  # 統合アプリを起動（5173）
 pnpm dev:specification    # specification-vault のみ
-pnpm dev:testcase         # testcase-vault のみ
+pnpm dev:testcase         # 統合アプリを起動（互換エイリアス）
 ```
 
 ## ビルド・検証
 
 ```bash
-pnpm typecheck            # tsc -b（両アプリ）
+pnpm typecheck            # tsc -b（統合アプリ）
 pnpm check                # oxlint + oxfmt（vite-plus）
 pnpm test                 # domain の単体テスト
 pnpm build                # documentId 検証 → 両アプリをビルド
@@ -42,8 +41,11 @@ pnpm verify:ids           # documentId の欠落・重複・形式不正を検�
 ## ドキュメントの管理
 
 仕様書は `apps/specification-vault/specifications/<projectId>/`、
-テストケースは `apps/testcase-vault/testcases/<projectId>/` に置く。
-`src/loader.ts` が `import.meta.glob` で自動読み込みするため、ファイルを置くだけで一覧に反映される。
+テストケースは `apps/specification-vault/testcases/<projectId>/` に置く。
+各ローダーが `import.meta.glob` で自動読み込みするため、ファイルを置くだけで一覧に反映される。
+
+設計・機能仕様の Markdown は `packages/docs/<product>/<feature>/` に置く。
+たとえば `packages/docs/okamu-agent/okamu-agent-1/` のように機能単位で整理する。
 
 | ファイル         | 内容                                                                          |
 | ---------------- | ----------------------------------------------------------------------------- |

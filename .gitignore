@@ -9,7 +9,7 @@ dist
 # 個人の仕様書はローカル保持・非公開。サンプルの aurora のみデモ用に追跡する
 apps/specification-vault/specifications/*
 !apps/specification-vault/specifications/aurora
-apps/testcase-vault/testcases/
+apps/specification-vault/testcases/
 
 # Claude Code local config (machine-specific paths / permission allowlist)
 **/.claude/settings.local.json
