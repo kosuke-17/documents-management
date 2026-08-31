@@ -1,5 +1,8 @@
 # SpecificationVault Skills
 
+大きな変更は `ai-dlc` を使い、企画から検証までの成果物を
+`packages/documents/<product>/<product>-<number>/` に集約する。
+
 ## 全体パイプライン（仕様 → テスト）
 
 ```

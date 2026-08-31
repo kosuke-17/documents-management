@@ -1,6 +1,7 @@
 import { assertUniqueDocumentIds } from "@specificationvault/domain";
 import type { ProjectFile, SpecificationFile } from "./schema";
 import type { Project, ProjectId, Specification } from "./types";
+export { documentsById, featureDocuments } from "./documents";
 
 // specifications/**/project.ts を全て eager import
 const projectModules = import.meta.glob<{ default: ProjectFile }>(

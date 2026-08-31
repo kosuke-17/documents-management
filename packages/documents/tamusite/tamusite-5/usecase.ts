@@ -1,0 +1,90 @@
+export const usecases = [
+  {
+    id: "uc1",
+    title: "CSVアップロードと集計閲覧",
+    description:
+      "ユーザーがCSVファイルをアップロードし、使用イベントの集計結果を確認する一連の流れ",
+    nodes: [
+      {
+        id: "n1",
+        type: "start",
+        label: "開始",
+        x: 0,
+        y: 0,
+        description: "ユーザーが使用イベント分析ページを開く",
+      },
+      {
+        id: "n2",
+        type: "screen",
+        label: "未取込の初期画面",
+        x: 1,
+        y: 0,
+        description: "CSVアップロードエリアと「未取込」バッジが表示されている",
+      },
+      {
+        id: "n3",
+        type: "decision",
+        label: "CSVは正常か",
+        x: 2,
+        y: 0,
+        description: "アップロードされたファイルが正しいフォーマットかどうかを判定する",
+      },
+      {
+        id: "n4",
+        type: "screen",
+        label: "集計結果表示",
+        x: 3,
+        y: 0,
+        description: "「取込済み」バッジ、サマリーカード3枚、日付別テーブルが表示される",
+      },
+      {
+        id: "n5",
+        type: "error",
+        label: "エラー表示",
+        x: 3,
+        y: 1,
+        description: "エラーメッセージが画面に表示される",
+      },
+      {
+        id: "n6",
+        type: "end",
+        label: "完了",
+        x: 4,
+        y: 0,
+        description: "集計結果の閲覧またはデータのクリアが完了した状態",
+      },
+    ],
+    edges: [
+      {
+        id: "e1",
+        from: "n1",
+        to: "n2",
+        label: "",
+      },
+      {
+        id: "e2",
+        from: "n2",
+        to: "n3",
+        label: "CSVを選択/ドロップ",
+      },
+      {
+        id: "e3",
+        from: "n3",
+        to: "n4",
+        label: "正常",
+      },
+      {
+        id: "e4",
+        from: "n3",
+        to: "n5",
+        label: "不正",
+      },
+      {
+        id: "e5",
+        from: "n4",
+        to: "n6",
+        label: "閲覧完了",
+      },
+    ],
+  },
+];

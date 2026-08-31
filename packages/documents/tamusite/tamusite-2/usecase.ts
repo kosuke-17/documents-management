@@ -1,0 +1,135 @@
+export const usecases = [
+  {
+    id: "uc1",
+    title: "GitHub指標を取得して閲覧する",
+    description:
+      "ユーザーが指標取得ボタンを押してGitHubからデータを取得し、サマリーカードとアイテム一覧を確認するメインフロー",
+    nodes: [
+      {
+        id: "n1",
+        type: "start",
+        label: "開始",
+        x: 0,
+        y: 0,
+        description: "ユーザーがGitHub指標ページを開く",
+      },
+      {
+        id: "n2",
+        type: "screen",
+        label: "GitHub指標ページ",
+        x: 1,
+        y: 0,
+        description: "ナビゲーション・操作ボタン・ステータスバッジが表示されている初期状態",
+      },
+      {
+        id: "n3",
+        type: "decision",
+        label: "Settings設定済?",
+        x: 2,
+        y: 0,
+        description: "Settings画面で設定が保存されているかどうかを確認する",
+      },
+      {
+        id: "n4",
+        type: "screen",
+        label: "未設定メッセージ",
+        x: 2,
+        y: 1,
+        description:
+          "「Settings を保存してください」という注意メッセージとともに取得ボタンが無効化された状態",
+      },
+      {
+        id: "n5",
+        type: "screen",
+        label: "取得中表示",
+        x: 3,
+        y: 0,
+        description:
+          "「指標を取得」ボタンをクリック後、「取得中」と表示されボタンが無効化された状態",
+      },
+      {
+        id: "n6",
+        type: "decision",
+        label: "取得成功?",
+        x: 4,
+        y: 0,
+        description: "GitHubからのデータ取得が成功したかどうか",
+      },
+      {
+        id: "n7",
+        type: "error",
+        label: "エラー表示",
+        x: 4,
+        y: 1,
+        description: "取得失敗時にエラーメッセージがボタン横に表示される",
+      },
+      {
+        id: "n8",
+        type: "screen",
+        label: "指標・一覧表示",
+        x: 5,
+        y: 0,
+        description:
+          "PR数・コミット数・追加行数・削除行数のサマリーカードとプロジェクトアイテム一覧テーブルが表示された状態",
+      },
+      {
+        id: "n9",
+        type: "end",
+        label: "閲覧完了",
+        x: 6,
+        y: 0,
+        description: "ユーザーが指標を確認し終える",
+      },
+    ],
+    edges: [
+      {
+        id: "e1",
+        from: "n1",
+        to: "n2",
+        label: "",
+      },
+      {
+        id: "e2",
+        from: "n2",
+        to: "n3",
+        label: "取得ボタンをクリック",
+      },
+      {
+        id: "e3",
+        from: "n3",
+        to: "n4",
+        label: "未設定",
+      },
+      {
+        id: "e4",
+        from: "n3",
+        to: "n5",
+        label: "設定済み",
+      },
+      {
+        id: "e5",
+        from: "n5",
+        to: "n6",
+        label: "",
+      },
+      {
+        id: "e6",
+        from: "n6",
+        to: "n7",
+        label: "失敗",
+      },
+      {
+        id: "e7",
+        from: "n6",
+        to: "n8",
+        label: "成功",
+      },
+      {
+        id: "e8",
+        from: "n8",
+        to: "n9",
+        label: "",
+      },
+    ],
+  },
+];

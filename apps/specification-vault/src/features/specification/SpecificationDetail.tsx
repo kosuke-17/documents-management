@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { statuses } from "../../constants";
 
 import type { Specification } from "../../types";
+import type { FeatureDocument } from "../../documents";
 import { c, tabStyle } from "../../ui/glass";
 import { MarkdownView, splitSections } from "../markdown";
 import { FlowView } from "../flow";
@@ -40,7 +41,29 @@ function CodeRefsPanel({ specification }: { specification: Specification }) {
   );
 }
 
-export type Tab = "content" | "flow";
+export type Tab = "content" | "gherkin" | "testcase" | "flow" | "aidlc";
+
+function DocumentMarkdown({ document }: { document?: { content: string } }) {
+  const [open, setOpen] = useState<Set<number>>(() => new Set([0]));
+  if (!document)
+    return <div className="p-5 text-sm text-app-muted">この文書はまだ作成されていません。</div>;
+  return (
+    <main className="flex-1 overflow-auto px-4 py-5">
+      <MarkdownView
+        text={document.content}
+        open={open}
+        onToggle={(index) =>
+          setOpen((current) => {
+            const next = new Set(current);
+            if (next.has(index)) next.delete(index);
+            else next.add(index);
+            return next;
+          })
+        }
+      />
+    </main>
+  );
+}
 
 export function SpecificationDetail({
   specification,
@@ -49,6 +72,7 @@ export function SpecificationDetail({
   updateSpecification,
   onBack,
   isMobile,
+  document,
 }: {
   specification: Specification;
   activeTab: Tab;
@@ -56,6 +80,7 @@ export function SpecificationDetail({
   updateSpecification: (specification: Specification) => void;
   onBack?: () => void;
   isMobile?: boolean;
+  document?: FeatureDocument;
 }) {
   const status = statuses[specification.status];
 
@@ -127,9 +152,26 @@ export function SpecificationDetail({
             >
               仕様書
             </button>
+            <button
+              onClick={() => setActiveTab("gherkin")}
+              style={tabStyle(activeTab === "gherkin")}
+            >
+              Gherkin
+            </button>
+            <button
+              onClick={() => setActiveTab("testcase")}
+              style={tabStyle(activeTab === "testcase")}
+            >
+              テスト
+            </button>
             <button onClick={() => setActiveTab("flow")} style={tabStyle(activeTab === "flow")}>
               フロー ({specification.usecases.length})
             </button>
+            {document?.aidlc.length ? (
+              <button onClick={() => setActiveTab("aidlc")} style={tabStyle(activeTab === "aidlc")}>
+                AI-DLC
+              </button>
+            ) : null}
           </div>
           <div
             style={{
@@ -203,6 +245,12 @@ export function SpecificationDetail({
           <CodeRefsPanel specification={specification} />
           <MarkdownView text={specification.content} open={open} onToggle={toggleSection} />
         </main>
+      ) : activeTab === "gherkin" ? (
+        <DocumentMarkdown document={document?.gherkin} />
+      ) : activeTab === "testcase" ? (
+        <DocumentMarkdown document={document?.testcase} />
+      ) : activeTab === "aidlc" ? (
+        <DocumentMarkdown document={document?.aidlc[0]} />
       ) : (
         <FlowView specification={specification} updateSpecification={updateSpecification} />
       )}

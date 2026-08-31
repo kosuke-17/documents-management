@@ -1,0 +1,97 @@
+export const usecases = [
+  {
+    id: "uc1",
+    title: "カテゴリを選んでロードマップを探す",
+    description:
+      "ユーザーがカテゴリタブを切り替えながら目的のロードマップを見つけ、詳細ページへ移動する基本フロー",
+    nodes: [
+      {
+        id: "n1",
+        type: "start",
+        label: "開始",
+        x: 0,
+        y: 0,
+        description: "ユーザーがロードマップ一覧ページへアクセスする",
+      },
+      {
+        id: "n2",
+        type: "screen",
+        label: "ロードマップ一覧",
+        x: 1,
+        y: 0,
+        description: "ページタイトルとカテゴリタブ、ロードマップカード一覧が表示される",
+      },
+      {
+        id: "n3",
+        type: "decision",
+        label: "カテゴリ選択",
+        x: 2,
+        y: 0,
+        description: "ユーザーが7つのカテゴリタブから目的のカテゴリを選択するか判断する",
+      },
+      {
+        id: "n4",
+        type: "screen",
+        label: "絞り込み結果",
+        x: 3,
+        y: 0,
+        description: "選択したカテゴリのロードマップカードのみが表示される",
+      },
+      {
+        id: "n5",
+        type: "screen",
+        label: "詳細ページへ移動",
+        x: 4,
+        y: 0,
+        description: "クリックしたロードマップの詳細ページが開く",
+        url: "/roadmap/:id",
+      },
+      {
+        id: "n6",
+        type: "end",
+        label: "完了",
+        x: 5,
+        y: 0,
+        description: "ロードマップ詳細ページを閲覧できる状態になる",
+      },
+    ],
+    edges: [
+      {
+        id: "e1",
+        from: "n1",
+        to: "n2",
+        label: "",
+      },
+      {
+        id: "e2",
+        from: "n2",
+        to: "n3",
+        label: "",
+      },
+      {
+        id: "e3",
+        from: "n3",
+        to: "n4",
+        label: "タブを選ぶ",
+      },
+      {
+        id: "e4",
+        from: "n3",
+        to: "n5",
+        label: "そのまま選ぶ",
+      },
+      {
+        id: "e5",
+        from: "n4",
+        to: "n5",
+        label: "カードをクリック",
+      },
+      {
+        id: "e6",
+        from: "n5",
+        to: "n6",
+        label: "",
+      },
+    ],
+  },
+];

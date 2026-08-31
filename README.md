@@ -44,8 +44,9 @@ pnpm verify:ids           # documentId の欠落・重複・形式不正を検�
 テストケースは `apps/specification-vault/testcases/<projectId>/` に置く。
 各ローダーが `import.meta.glob` で自動読み込みするため、ファイルを置くだけで一覧に反映される。
 
-設計・機能仕様の Markdown は `packages/docs/<product>/<feature>/` に置く。
-たとえば `packages/docs/okamu-agent/okamu-agent-1/` のように機能単位で整理する。
+アプリの設計資料は `packages/docs/`、プロダクトの機能ドキュメントは
+`packages/documents/<product>/<feature>/` に置く。
+たとえば `packages/documents/okamu-agent/okamu-agent-1/` のように機能単位で整理する。
 
 | ファイル         | 内容                                                                          |
 | ---------------- | ----------------------------------------------------------------------------- |

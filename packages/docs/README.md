@@ -1,10 +1,7 @@
-# プロダクトドキュメント
+# SpecificationVault 開発ドキュメント
 
-Markdown の設計資料・機能仕様はこのディレクトリに集約する。
+このディレクトリは、統合アプリ `apps/specification-vault` 自体の設計・開発記録を置く場所です。
+プロダクトごとの仕様書やテストケースではありません。
 
-- `<product>/` — プロダクト固有の資料
-- `<product>/<feature>/` — 機能単位の仕様・設計・受け入れ条件
-- `specification-vault/` — 統合ビューア自体の設計資料
-- `testcase-vault/` — テストケース管理機能の設計資料
-
-例: `packages/docs/okamu-agent/okamu-agent-1/`
+- `specification-vault/` — 仕様書ビューア部分の設計資料
+- `testcase-vault/` — 統合アプリ内のテストケース機能の設計資料

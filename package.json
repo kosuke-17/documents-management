@@ -8,6 +8,8 @@
     "dev:testcase": "pnpm --filter specification-vault dev",
     "build": "pnpm verify:ids && pnpm --filter specification-vault build",
     "verify:ids": "node scripts/assign-document-ids.mjs --verify",
+    "documents:migrate": "node scripts/migrate-documents.mjs",
+    "documents:check": "node scripts/validate-document-bundles.mjs",
     "preview": "pnpm --filter specification-vault preview",
     "typecheck": "pnpm --filter specification-vault typecheck",
     "test": "pnpm --recursive --if-present test",

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useMatch, useNavigate } from "react-router-dom";
 import { parseDocumentId } from "@specificationvault/domain";
 import { OnboardingProvider } from "@specificationvault/onboarding";
-import { projects, specifications as initialSpecifications } from "./loader";
+import { documentsById, projects, specifications as initialSpecifications } from "./loader";
 import { useIsMobile } from "./hooks/useIsMobile";
 import { usePersistedState } from "./hooks/usePersistedState";
 import { SPECIFICATION_TOUR_KEY, specificationTourSteps } from "./onboarding";
@@ -23,7 +23,11 @@ export function SpecificationApp() {
   const routeSequence = match?.params.sequence ?? null;
   const routeDocumentId =
     routeProjectKey && routeSequence ? `${routeProjectKey}-${routeSequence}` : null;
-  const activeTab: Tab = match?.params["*"] === "flow" ? "flow" : "content";
+  const routeTab = match?.params["*"];
+  const activeTab: Tab =
+    routeTab === "flow" || routeTab === "gherkin" || routeTab === "testcase" || routeTab === "aidlc"
+      ? routeTab
+      : "content";
 
   // 既定は読み込まれた最初のプロジェクト。特定 id を直書きすると、その
   // プロジェクトが未同梱の環境（公開リポジトリのデモ等）で参照エラーになる。
@@ -47,7 +51,7 @@ export function SpecificationApp() {
 
   // 不正な documentId への直リンクはトップへ戻す。
   useEffect(() => {
-    if (routeDocumentId && !selectedSpecification) navigate("/", { replace: true });
+    if (routeDocumentId && !selectedSpecification) void navigate("/", { replace: true });
   }, [routeDocumentId, selectedSpecification, navigate]);
 
   // 別プロジェクトの Specification に直リンクされたら、そのプロジェクトへ自動で切り替える。
@@ -81,7 +85,7 @@ export function SpecificationApp() {
     setActiveProjectId(id);
     setSearch("");
     setActiveTag(null);
-    navigate("/");
+    void navigate("/");
   };
 
   // documentId から URL パスを生成する。最後のハイフンで分割するため、
@@ -93,13 +97,13 @@ export function SpecificationApp() {
 
   const selectSpecification = (documentId: string) => {
     const specification = specifications.find((s) => s.documentId === documentId);
-    if (specification) navigate(specificationPath(specification));
+    if (specification) void navigate(specificationPath(specification));
   };
 
   const setActiveTab = (tab: Tab) => {
     if (!routeProjectKey || !routeSequence) return;
     const base = `/specification/${routeProjectKey}/${routeSequence}`;
-    navigate(tab === "flow" ? `${base}/flow` : base);
+    void navigate(tab === "content" ? base : `${base}/${tab}`);
   };
 
   const updateSpecification = (updated: Specification) => {
@@ -149,6 +153,7 @@ export function SpecificationApp() {
         updateSpecification={updateSpecification}
         onBack={onBack}
         isMobile={isMobile}
+        document={documentsById[selectedSpecification.documentId]}
       />
     ) : isMobile || !project ? (
       emptyState
@@ -167,7 +172,7 @@ export function SpecificationApp() {
   const shell = isMobile ? (
     <div style={shellStyle(true)}>
       {selectedSpecification ? (
-        <div style={panelStyle}>{detailContent(() => navigate("/"))}</div>
+        <div style={panelStyle}>{detailContent(() => void navigate("/"))}</div>
       ) : (
         list
       )}

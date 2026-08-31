@@ -1,0 +1,76 @@
+export const usecases = [
+  {
+    id: "uc1",
+    title: "レポートを確認する",
+    description: "ユーザーがAI-ROIレポートページを開き、KPI・サマリー・リスクログを閲覧する",
+    nodes: [
+      {
+        id: "n1",
+        type: "start",
+        label: "開始",
+        x: 0,
+        y: 0,
+        description: "ユーザーがレポートページにアクセスする",
+      },
+      {
+        id: "n2",
+        type: "screen",
+        label: "レポート画面",
+        x: 1,
+        y: 0,
+        description: "タイトル・生成日時・サマリー・KPI・リスクログ・TODOが表示される",
+      },
+      {
+        id: "n3",
+        type: "decision",
+        label: "他画面へ移動?",
+        x: 2,
+        y: 0,
+        description: "ナビゲーションバーで別タブを選択するかどうか",
+      },
+      {
+        id: "n4",
+        type: "screen",
+        label: "他のAI-ROI画面",
+        x: 3,
+        y: 1,
+        description: "Dashboard / Settings / GitHub / Usage のいずれかに遷移",
+        url: "/ai-roi/*",
+      },
+      {
+        id: "n5",
+        type: "end",
+        label: "閲覧完了",
+        x: 3,
+        y: 0,
+        description: "ユーザーがレポートの確認を終了する",
+      },
+    ],
+    edges: [
+      {
+        id: "e1",
+        from: "n1",
+        to: "n2",
+        label: "",
+      },
+      {
+        id: "e2",
+        from: "n2",
+        to: "n3",
+        label: "",
+      },
+      {
+        id: "e3",
+        from: "n3",
+        to: "n4",
+        label: "移動する",
+      },
+      {
+        id: "e4",
+        from: "n3",
+        to: "n5",
+        label: "このまま終了",
+      },
+    ],
+  },
+];

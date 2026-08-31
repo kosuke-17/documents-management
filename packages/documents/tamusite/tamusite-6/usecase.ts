@@ -1,0 +1,75 @@
+export const usecases = [
+  {
+    id: "uc1",
+    title: "記事の閲覧",
+    description: "ユーザーがブログ記事の詳細ページを開き、記事の公開日と本文を確認する",
+    nodes: [
+      {
+        id: "n1",
+        type: "start",
+        label: "開始",
+        x: 0,
+        y: 0,
+        description: "ユーザーがブログ記事のURLにアクセスする",
+      },
+      {
+        id: "n2",
+        type: "decision",
+        label: "記事の存在確認",
+        x: 1,
+        y: 0,
+        description: "指定された記事が存在するか確認する",
+      },
+      {
+        id: "n3",
+        type: "screen",
+        label: "記事詳細画面",
+        x: 2,
+        y: 0,
+        description: "公開日と記事本文が表示される",
+      },
+      {
+        id: "n4",
+        type: "end",
+        label: "閲覧完了",
+        x: 3,
+        y: 0,
+        description: "ユーザーが記事を読み終える",
+      },
+      {
+        id: "n5",
+        type: "error",
+        label: "404ページ",
+        x: 2,
+        y: 1,
+        description: "記事が見つからない旨が表示される",
+      },
+    ],
+    edges: [
+      {
+        id: "e1",
+        from: "n1",
+        to: "n2",
+        label: "",
+      },
+      {
+        id: "e2",
+        from: "n2",
+        to: "n3",
+        label: "記事あり",
+      },
+      {
+        id: "e3",
+        from: "n2",
+        to: "n5",
+        label: "記事なし",
+      },
+      {
+        id: "e4",
+        from: "n3",
+        to: "n4",
+        label: "",
+      },
+    ],
+  },
+];

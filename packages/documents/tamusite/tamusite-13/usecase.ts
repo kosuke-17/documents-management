@@ -1,0 +1,91 @@
+export const usecases = [
+  {
+    id: "uc1",
+    title: "ステージ詳細を確認してマップに戻る",
+    description:
+      "ユーザーがステージ詳細ページでステージ名と準備中メッセージを確認し、マップ画面に戻る",
+    nodes: [
+      {
+        id: "n1",
+        type: "start",
+        label: "開始",
+        x: 0,
+        y: 0,
+        description: "ユーザーがステージ詳細ページのURLにアクセスする",
+      },
+      {
+        id: "n2",
+        type: "decision",
+        label: "機能が有効か",
+        x: 1,
+        y: 0,
+        description: "ワールドマップ機能のフラグが有効かどうかを判定する",
+      },
+      {
+        id: "n3",
+        type: "error",
+        label: "404ページ",
+        x: 1,
+        y: 1,
+        description: "機能が無効の場合、ページが存在しない画面を表示する",
+      },
+      {
+        id: "n4",
+        type: "screen",
+        label: "ステージ詳細",
+        x: 2,
+        y: 0,
+        description: "ステージ名・準備中メッセージ・マップへ戻るリンクが表示される",
+      },
+      {
+        id: "n5",
+        type: "screen",
+        label: "マップ一覧画面",
+        x: 3,
+        y: 0,
+        description: "ワールドマップの一覧画面に遷移する",
+        url: "/world-map",
+      },
+      {
+        id: "n6",
+        type: "end",
+        label: "完了",
+        x: 4,
+        y: 0,
+        description: "ユーザーがマップ画面に戻る",
+      },
+    ],
+    edges: [
+      {
+        id: "e1",
+        from: "n1",
+        to: "n2",
+        label: "",
+      },
+      {
+        id: "e2",
+        from: "n2",
+        to: "n3",
+        label: "無効",
+      },
+      {
+        id: "e3",
+        from: "n2",
+        to: "n4",
+        label: "有効",
+      },
+      {
+        id: "e4",
+        from: "n4",
+        to: "n5",
+        label: "マップに戻る",
+      },
+      {
+        id: "e5",
+        from: "n5",
+        to: "n6",
+        label: "",
+      },
+    ],
+  },
+];
