@@ -1,55 +1,42 @@
-# Intent: AI-DLC成果物とプロダクト文書の統合可視化
+# Intent: 統合Webアプリ基盤
 
-- Case ID: `CASE-01`
-- Change key: `document-artifact-visualization`
-- Gate: `4`
+- Document ID: `SPECIFICATION-VAULT-1`
+- Feature ID: `SPECVAULT-01`
+- Status: Review
+- 更新日: 2026-09-01
+- Change key: `unified-web-app-shell`
 
 ```mermaid
 flowchart LR
-  P[企画・要件] --> D[設計]
-  D --> I[実装]
-  I --> V[検証]
-  V --> R[レビュー・記録]
-  R --> P
+  A[単一Webアプリを起動] --> B[rootへReactをmount]
+  B --> C[BrowserRouterでpathnameを取得]
+  C --> D{testcase系か}
+  D -->|はい| E[TestCaseApp]
+  D -->|いいえ| F[SpecificationApp]
+  E --> G[同じ配信物で利用]
+  F --> G
 ```
 
-この図は、AI-DLCで企画から検証までを一方向に消費するのではなく、検証結果を次の企画へ戻せる循環として扱うことを示す。今回の変更では、この循環の各記録を1つの機能ディレクトリに集約する。
+## 図の読み方
+
+左から右へ読む。起動とReact mountは両アプリで共通し、pathname判定だけが分岐点になる。`/testcase`とその配下は上側の`TestCaseApp`へ進み、それ以外は下側の`SpecificationApp`へ進む。どちらも同じビルド成果物とportから提供される。
 
 ## 解きたい課題
 
-仕様書・Gherkin・テストケース・ユースケースと、AI-DLCの企画・設計・検証記録が別々の場所・形式に分散している。そのため、AIが企画から実装・検証まで進めても、成果物の関係と現在地を一つの機能単位で確認しにくい。
+Specification VaultとTestCase Vaultが別々の起動・配信単位になると、利用者は入口を使い分け、開発者は設定を重複管理しなければならない。さらにpathnameの所有境界が曖昧だと、同じURLで異なるアプリが競合する。
 
-## 期待する価値と成功条件
+## 期待する価値
 
-- 1機能の成果物が `packages/documents/<product>/<product>-<number>/` に集約される。
-- `specification.md`、`gherkin.md`、`testcase.md`、`usecase.ts` をSpecificationVault上で閲覧できる。
-- `usecase.ts` は既存のフロー可視化で表示できる。
-- `inception`、`construction`、`traceability.generated.json` も同じ機能コンテキストから確認できる。
-- AI-DLCのinception/construction Markdownには、文章の関係や流れを理解できるMermaid図を必ず含める。
-- AI-DLCの成果物ID・参照・必須ファイルを機械検証できる。
-- 既存の `specifications/` / `testcases/` と既存URLを壊さない。
+- 1つのURL起点と1つのworkspace操作で両アプリを利用できる。
+- `/testcase`という明確なpathname境界で表示アプリを予測できる。
+- 開発・ビルド・プレビューの設定重複を避けられる。
 
-## 背景・根拠
+## 成功条件
 
-- `engineering-coverage-map/.agents/skills/ai-dlc/` が、Inception、Construction、トレーサビリティ生成・検証の規約を定義している。
-- 現在のアプリはTypeScriptデータを中心に表示し、プロダクト機能単位のMarkdownコロケーションを直接読み込んでいない。
-- `packages/documents/okamu-agent/okamu-agent-1/` に4つの機能文書が存在する。
-
-## 前提と制約
-
-- AI-DLCの成果物は従来の `aidlc-docs/` ではなく、対象機能のドキュメントディレクトリ内に置く。
-- `usecase.ts` は実行時に安全にimportできる静的なデータモジュールとする。
-- Markdownは既存のMarkdown表示器を再利用する。
-- LLM呼び出し自体はこのリポジトリの責務に含めず、Codex / Claude等のAIがこの規約に従って成果物を生成する。
+- rootへのmountからアプリ選択までの責務が`main.tsx`と`AppRouter.tsx`で明確に分離される。
+- `SPECVAULT-01-REQ-01`〜`04`が`SPECVAULT-01-TC-01`〜`04`へ1対1で追跡できる。
+- `dev`、`build`、`preview`が同じ`specification-vault` workspaceを対象にする。
 
 ## 非スコープ
 
-- 外部LLM APIや自律エージェント実行基盤の実装
-- DB永続化・共同編集・権限管理
-- 既存の仕様書TypeScriptデータを一括でMarkdownへ変換する作業
-- AI-DLCの人間承認Gateを廃止すること
-
-## 未決事項
-
-- 補助資料を画面上でどの粒度まで表示するか
-- `traceability.generated.json` をグラフ表示するか、まずは検証結果とJSON閲覧に留めるか
+各アプリ内部の機能、domain/design/document loadingなどの共通基盤、認証、永続化、サーバーサイドルーティングは扱わない。

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-09-01",
+  "documentId": "SPECIFICATION-VAULT-17",
+  "featureId": "SPECVAULT-17",
+  "status": "Review",
+  "requirements": ["SPECVAULT-17-REQ-01", "SPECVAULT-17-REQ-02", "SPECVAULT-17-REQ-03"],
+  "stories": {
+    "SPECVAULT-17-STORY-01": ["SPECVAULT-17-REQ-01", "SPECVAULT-17-REQ-02", "SPECVAULT-17-REQ-03"],
+    "SPECVAULT-17-STORY-02": ["SPECVAULT-17-REQ-01", "SPECVAULT-17-REQ-02", "SPECVAULT-17-REQ-03"]
+  },
+  "units": {
+    "SPECVAULT-17-UNIT-01": ["SPECVAULT-17-REQ-01", "SPECVAULT-17-REQ-02", "SPECVAULT-17-REQ-03"],
+    "SPECVAULT-17-UNIT-02": ["SPECVAULT-17-REQ-01", "SPECVAULT-17-REQ-02", "SPECVAULT-17-REQ-03"],
+    "SPECVAULT-17-UNIT-03": ["SPECVAULT-17-REQ-01", "SPECVAULT-17-REQ-02", "SPECVAULT-17-REQ-03"]
+  },
+  "design": {
+    "SPECVAULT-17-DES-01": ["SPECVAULT-17-REQ-01", "SPECVAULT-17-REQ-02", "SPECVAULT-17-REQ-03"],
+    "SPECVAULT-17-DES-02": ["SPECVAULT-17-REQ-01", "SPECVAULT-17-REQ-02", "SPECVAULT-17-REQ-03"],
+    "SPECVAULT-17-DES-03": ["SPECVAULT-17-REQ-01", "SPECVAULT-17-REQ-02", "SPECVAULT-17-REQ-03"]
+  },
+  "tests": {
+    "SPECVAULT-17-TC-01": ["SPECVAULT-17-REQ-01"],
+    "SPECVAULT-17-TC-02": ["SPECVAULT-17-REQ-02"],
+    "SPECVAULT-17-TC-03": ["SPECVAULT-17-REQ-03"]
+  },
+  "coverage": {
+    "requirementsTotal": 3,
+    "requirementsWithStory": 3,
+    "requirementsWithUnit": 3,
+    "requirementsWithDesign": 3,
+    "requirementsWithTest": 3,
+    "missingReferences": [],
+    "orphanRequirements": []
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-09-01",
+  "documentId": "SPECIFICATION-VAULT-1",
+  "featureId": "SPECVAULT-01",
+  "requirements": [
+    "SPECVAULT-01-REQ-01",
+    "SPECVAULT-01-REQ-02",
+    "SPECVAULT-01-REQ-03",
+    "SPECVAULT-01-REQ-04"
+  ],
+  "stories": {
+    "SPECVAULT-01-STORY-01": ["SPECVAULT-01-REQ-01", "SPECVAULT-01-REQ-03", "SPECVAULT-01-REQ-04"],
+    "SPECVAULT-01-STORY-02": ["SPECVAULT-01-REQ-01", "SPECVAULT-01-REQ-02", "SPECVAULT-01-REQ-04"]
+  },
+  "units": {
+    "SPECVAULT-01-UNIT-01": ["SPECVAULT-01-REQ-01", "SPECVAULT-01-REQ-04"],
+    "SPECVAULT-01-UNIT-02": ["SPECVAULT-01-REQ-02", "SPECVAULT-01-REQ-03"],
+    "SPECVAULT-01-UNIT-03": [
+      "SPECVAULT-01-REQ-01",
+      "SPECVAULT-01-REQ-02",
+      "SPECVAULT-01-REQ-03",
+      "SPECVAULT-01-REQ-04"
+    ]
+  },
+  "design": {
+    "SPECVAULT-01-DES-01": ["SPECVAULT-01-REQ-01"],
+    "SPECVAULT-01-DES-02": ["SPECVAULT-01-REQ-02", "SPECVAULT-01-REQ-03"],
+    "SPECVAULT-01-DES-03": ["SPECVAULT-01-REQ-04"]
+  },
+  "tests": {
+    "SPECVAULT-01-TC-01": ["SPECVAULT-01-REQ-01"],
+    "SPECVAULT-01-TC-02": ["SPECVAULT-01-REQ-02"],
+    "SPECVAULT-01-TC-03": ["SPECVAULT-01-REQ-03"],
+    "SPECVAULT-01-TC-04": ["SPECVAULT-01-REQ-04"]
+  },
+  "coverage": {
+    "requirementsTotal": 4,
+    "requirementsWithStory": 4,
+    "requirementsWithUnit": 4,
+    "requirementsWithDesign": 4,
+    "requirementsWithTest": 4,
+    "missingReferences": [],
+    "orphanRequirements": []
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-09-01",
+  "documentId": "SPECIFICATION-VAULT-4",
+  "featureId": "SPECVAULT-04",
+  "status": "Review",
+  "requirements": ["SPECVAULT-04-REQ-01", "SPECVAULT-04-REQ-02", "SPECVAULT-04-REQ-03"],
+  "stories": {
+    "SPECVAULT-04-STORY-01": ["SPECVAULT-04-REQ-01"],
+    "SPECVAULT-04-STORY-02": ["SPECVAULT-04-REQ-02"],
+    "SPECVAULT-04-STORY-03": ["SPECVAULT-04-REQ-03"]
+  },
+  "units": {
+    "SPECVAULT-04-UNIT-01": ["SPECVAULT-04-REQ-01", "SPECVAULT-04-REQ-02", "SPECVAULT-04-REQ-03"],
+    "SPECVAULT-04-UNIT-02": ["SPECVAULT-04-REQ-01", "SPECVAULT-04-REQ-02", "SPECVAULT-04-REQ-03"],
+    "SPECVAULT-04-UNIT-03": ["SPECVAULT-04-REQ-01", "SPECVAULT-04-REQ-02", "SPECVAULT-04-REQ-03"]
+  },
+  "design": {
+    "SPECVAULT-04-DES-01": ["SPECVAULT-04-REQ-01", "SPECVAULT-04-REQ-02", "SPECVAULT-04-REQ-03"]
+  },
+  "tests": {
+    "SPECVAULT-04-TC-01": ["SPECVAULT-04-REQ-01"],
+    "SPECVAULT-04-TC-02": ["SPECVAULT-04-REQ-02"],
+    "SPECVAULT-04-TC-03": ["SPECVAULT-04-REQ-03"]
+  },
+  "coverage": {
+    "requirementsTotal": 3,
+    "requirementsWithStory": 3,
+    "requirementsWithUnit": 3,
+    "requirementsWithDesign": 3,
+    "requirementsWithTest": 3,
+    "missingReferences": [],
+    "orphanRequirements": []
+  }
+}

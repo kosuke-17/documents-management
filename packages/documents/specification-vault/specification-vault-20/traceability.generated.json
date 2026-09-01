@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-09-01",
+  "documentId": "SPECIFICATION-VAULT-20",
+  "featureId": "SPECVAULT-20",
+  "status": "Review",
+  "requirements": [
+    "SPECVAULT-20-REQ-01",
+    "SPECVAULT-20-REQ-02",
+    "SPECVAULT-20-REQ-03",
+    "SPECVAULT-20-REQ-04"
+  ],
+  "stories": {
+    "SPECVAULT-20-STORY-01": [
+      "SPECVAULT-20-REQ-01",
+      "SPECVAULT-20-REQ-02",
+      "SPECVAULT-20-REQ-03",
+      "SPECVAULT-20-REQ-04"
+    ],
+    "SPECVAULT-20-STORY-02": [
+      "SPECVAULT-20-REQ-01",
+      "SPECVAULT-20-REQ-02",
+      "SPECVAULT-20-REQ-03",
+      "SPECVAULT-20-REQ-04"
+    ]
+  },
+  "units": {
+    "SPECVAULT-20-UNIT-01": [
+      "SPECVAULT-20-REQ-01",
+      "SPECVAULT-20-REQ-02",
+      "SPECVAULT-20-REQ-03",
+      "SPECVAULT-20-REQ-04"
+    ],
+    "SPECVAULT-20-UNIT-02": [
+      "SPECVAULT-20-REQ-01",
+      "SPECVAULT-20-REQ-02",
+      "SPECVAULT-20-REQ-03",
+      "SPECVAULT-20-REQ-04"
+    ],
+    "SPECVAULT-20-UNIT-03": [
+      "SPECVAULT-20-REQ-01",
+      "SPECVAULT-20-REQ-02",
+      "SPECVAULT-20-REQ-03",
+      "SPECVAULT-20-REQ-04"
+    ]
+  },
+  "design": {
+    "SPECVAULT-20-DES-01": [
+      "SPECVAULT-20-REQ-01",
+      "SPECVAULT-20-REQ-02",
+      "SPECVAULT-20-REQ-03",
+      "SPECVAULT-20-REQ-04"
+    ],
+    "SPECVAULT-20-DES-02": [
+      "SPECVAULT-20-REQ-01",
+      "SPECVAULT-20-REQ-02",
+      "SPECVAULT-20-REQ-03",
+      "SPECVAULT-20-REQ-04"
+    ]
+  },
+  "tests": {
+    "SPECVAULT-20-TC-01": ["SPECVAULT-20-REQ-01"],
+    "SPECVAULT-20-TC-02": ["SPECVAULT-20-REQ-02"],
+    "SPECVAULT-20-TC-03": ["SPECVAULT-20-REQ-03"],
+    "SPECVAULT-20-TC-04": ["SPECVAULT-20-REQ-04"]
+  },
+  "coverage": {
+    "requirementsTotal": 4,
+    "requirementsWithStory": 4,
+    "requirementsWithUnit": 4,
+    "requirementsWithDesign": 4,
+    "requirementsWithTest": 4,
+    "missingReferences": [],
+    "orphanRequirements": []
+  }
+}

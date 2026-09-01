@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-09-01",
+  "documentId": "SPECIFICATION-VAULT-30",
+  "featureId": "SPECVAULT-30",
+  "requirements": ["SPECVAULT-30-REQ-01", "SPECVAULT-30-REQ-02", "SPECVAULT-30-REQ-03"],
+  "stories": {
+    "SPECVAULT-30-STORY-01": ["SPECVAULT-30-REQ-01", "SPECVAULT-30-REQ-02"],
+    "SPECVAULT-30-STORY-02": ["SPECVAULT-30-REQ-03"]
+  },
+  "units": {
+    "SPECVAULT-30-UNIT-01": ["SPECVAULT-30-REQ-01", "SPECVAULT-30-REQ-02", "SPECVAULT-30-REQ-03"],
+    "SPECVAULT-30-UNIT-02": ["SPECVAULT-30-REQ-01", "SPECVAULT-30-REQ-02", "SPECVAULT-30-REQ-03"]
+  },
+  "design": {
+    "SPECVAULT-30-DES-01": ["SPECVAULT-30-REQ-01", "SPECVAULT-30-REQ-02", "SPECVAULT-30-REQ-03"],
+    "SPECVAULT-30-DES-02": ["SPECVAULT-30-REQ-01", "SPECVAULT-30-REQ-02", "SPECVAULT-30-REQ-03"],
+    "SPECVAULT-30-DES-03": ["SPECVAULT-30-REQ-01", "SPECVAULT-30-REQ-02", "SPECVAULT-30-REQ-03"]
+  },
+  "tests": {
+    "SPECVAULT-30-TC-01": ["SPECVAULT-30-REQ-01"],
+    "SPECVAULT-30-TC-02": ["SPECVAULT-30-REQ-02"],
+    "SPECVAULT-30-TC-03": ["SPECVAULT-30-REQ-03"]
+  },
+  "coverage": {
+    "requirementsTotal": 3,
+    "requirementsWithStory": 3,
+    "requirementsWithUnit": 3,
+    "requirementsWithDesign": 3,
+    "requirementsWithTest": 3,
+    "missingReferences": [],
+    "orphanRequirements": []
+  }
+}

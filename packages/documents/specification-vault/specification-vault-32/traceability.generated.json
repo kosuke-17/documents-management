@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-09-01",
+  "documentId": "SPECIFICATION-VAULT-32",
+  "featureId": "SPECVAULT-32",
+  "requirements": [
+    "SPECVAULT-32-REQ-01",
+    "SPECVAULT-32-REQ-02",
+    "SPECVAULT-32-REQ-03",
+    "SPECVAULT-32-REQ-04",
+    "SPECVAULT-32-REQ-05"
+  ],
+  "stories": {
+    "SPECVAULT-32-STORY-01": [
+      "SPECVAULT-32-REQ-01",
+      "SPECVAULT-32-REQ-02",
+      "SPECVAULT-32-REQ-03",
+      "SPECVAULT-32-REQ-04"
+    ],
+    "SPECVAULT-32-STORY-02": ["SPECVAULT-32-REQ-05"]
+  },
+  "units": {
+    "SPECVAULT-32-UNIT-01": [
+      "SPECVAULT-32-REQ-01",
+      "SPECVAULT-32-REQ-02",
+      "SPECVAULT-32-REQ-03",
+      "SPECVAULT-32-REQ-04",
+      "SPECVAULT-32-REQ-05"
+    ],
+    "SPECVAULT-32-UNIT-02": [
+      "SPECVAULT-32-REQ-01",
+      "SPECVAULT-32-REQ-02",
+      "SPECVAULT-32-REQ-03",
+      "SPECVAULT-32-REQ-04",
+      "SPECVAULT-32-REQ-05"
+    ]
+  },
+  "design": {
+    "SPECVAULT-32-DES-01": [
+      "SPECVAULT-32-REQ-01",
+      "SPECVAULT-32-REQ-02",
+      "SPECVAULT-32-REQ-03",
+      "SPECVAULT-32-REQ-04",
+      "SPECVAULT-32-REQ-05"
+    ],
+    "SPECVAULT-32-DES-02": [
+      "SPECVAULT-32-REQ-01",
+      "SPECVAULT-32-REQ-02",
+      "SPECVAULT-32-REQ-03",
+      "SPECVAULT-32-REQ-04",
+      "SPECVAULT-32-REQ-05"
+    ],
+    "SPECVAULT-32-DES-03": [
+      "SPECVAULT-32-REQ-01",
+      "SPECVAULT-32-REQ-02",
+      "SPECVAULT-32-REQ-03",
+      "SPECVAULT-32-REQ-04",
+      "SPECVAULT-32-REQ-05"
+    ],
+    "SPECVAULT-32-DES-04": [
+      "SPECVAULT-32-REQ-01",
+      "SPECVAULT-32-REQ-02",
+      "SPECVAULT-32-REQ-03",
+      "SPECVAULT-32-REQ-04",
+      "SPECVAULT-32-REQ-05"
+    ]
+  },
+  "tests": {
+    "SPECVAULT-32-TC-01": ["SPECVAULT-32-REQ-01"],
+    "SPECVAULT-32-TC-02": ["SPECVAULT-32-REQ-02"],
+    "SPECVAULT-32-TC-03": ["SPECVAULT-32-REQ-03"],
+    "SPECVAULT-32-TC-04": ["SPECVAULT-32-REQ-04"],
+    "SPECVAULT-32-TC-05": ["SPECVAULT-32-REQ-05"]
+  },
+  "coverage": {
+    "requirementsTotal": 5,
+    "requirementsWithStory": 5,
+    "requirementsWithUnit": 5,
+    "requirementsWithDesign": 5,
+    "requirementsWithTest": 5,
+    "missingReferences": [],
+    "orphanRequirements": []
+  }
+}
